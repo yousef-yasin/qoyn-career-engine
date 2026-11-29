@@ -63,3 +63,12 @@ regressions, not as performance claims.
 | F9 | Real CVs: exact ESCO occupation R@10 is 20% (n = 5), against 80% at ISCO-4 family level | Open. Report the family plus top occupations, and build a gold set of real CVs. |
 | F10 | Arabic-only profile abstains (`ar-2`) | Open. ESCO has only 0.1% Arabic alternative labels. Index the Arabic preferred labels and measure on an Arabic gold set. |
 | F11 | Benchmarks cover job ads, not CVs | Open. All calibration is on the job-ad domain, and a CV-domain gold set is needed. |
+
+## M3 updates (details in M3_REPORT.md)
+| ID | Failure | Status |
+|---|---|---|
+| F8 | Linking precision is low | Partly addressed: e5-base. The reranker is unmeasured (memory), and the cascade is designed but unmeasured (no credentials). |
+| F9 | Exact occupation recall on real CVs | Opt-in O\*NET scorer improves 3 developer-authored profiles. Still no real CVs. |
+| F10 | Arabic | Cross-lingual retrieval +25.2 MRR (synthetic). Arabic-only authored profiles still abstain (segmentation). |
+| F12 | Mixing Arabic labels into the index | **New:** −54.6 MRR on held-out Arabic (synthetic). English-only index kept. |
+| F13 | The cascade trigger is not selective | **New:** 86–90% of segments would be sent to the LLM. |

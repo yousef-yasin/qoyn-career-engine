@@ -16,7 +16,11 @@ reproducible benchmark. The full catalogue of candidates is in
   it writes a sha256 manifest. The dumps are not committed (about 9.5 MB); the
   manifests are.
 
-## 2. Skill linking: RRF(BM25 + multilingual-e5-small)
+> **M3 update:** the default linker is now **RRF(BM25 + multilingual-e5-base)**, with a
+> memory-gated fallback to e5-small and then to lexical-only. See [M3_REPORT.md](M3_REPORT.md).
+> The section below is the M2 record.
+
+## 2. Skill linking (M2): RRF(BM25 + multilingual-e5-small)
 The benchmark is the TechWolf ESCO-linked job-ad sentences (CC BY 4.0), plus a synthetic
 Arabic→ESCO cross-lingual set built from ESCO's parallel labels (seed 13, n = 1,000).
 The table shows MRR on the test split.
@@ -81,8 +85,10 @@ residency requires self-hosting.
   worker and ship precomputed embeddings as a build artefact.
 - **Latency per CV:** recommend over 3,039 occupations takes 0.35 s, and analyze takes
   0.14 s.
-- **Memory:** the e5-small process is about 0.6 GB. Larger encoders need a sized host,
-  as this session's memory-pressure kill showed.
+- **Memory (measured in M3, peak RSS):** 1.28 GiB with e5-small and 2.31 GiB with e5-base.
+  M2's "≈ 0.6 GB" figure was not measured, and it was wrong. Every model load now goes
+  through `runtime/resources.check_model`, which needs 2 × fp32 weights + 1 GiB free in
+  both physical and commit memory.
 - **Degraded mode:** without the semantic extra (torch), the engine runs lexical-only and
   says so in every response.
 - **Caching:** embeddings are keyed by model and document-set hash (implemented). Profile
