@@ -57,29 +57,28 @@ class BM25Retriever:
     def __init__(self, docs: Sequence[Document], k1: float = 1.2, b: float = 0.75):
         self.docs = list(docs)
         self.k1, self.b = k1, b
-        self._tf = [Counter(tokenize(d.text)) for d in self.docs]
-        self._len = [sum(tf.values()) for tf in self._tf]
-        self._avg = (sum(self._len) / len(self._len)) if self._len else 0.0
-        df: Counter = Counter()
-        for tf in self._tf:
-            df.update(tf.keys())
+        tfs = [Counter(tokenize(d.text)) for d in self.docs]
+        lens = [sum(tf.values()) for tf in tfs]
+        avg = (sum(lens) / len(lens)) if lens else 1.0
         n = len(self.docs)
-        self._idf = {t: math.log(1 + (n - c + 0.5) / (c + 0.5)) for t, c in df.items()}
+        # Inverted index: term -> [(doc_idx, precomputed BM25 term weight without idf)]
+        self._post: Dict[str, List[tuple]] = {}
+        for i, tf in enumerate(tfs):
+            norm = self.k1 * (1 - self.b + self.b * lens[i] / (avg or 1))
+            for t, f in tf.items():
+                self._post.setdefault(t, []).append((i, f * (self.k1 + 1) / (f + norm)))
+        self._idf = {t: math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5)) for t, p in self._post.items()}
 
     def search(self, query: str, k: int = 10) -> List[Hit]:
-        q = tokenize(query)
-        scored = []
-        for i, tf in enumerate(self._tf):
-            s = 0.0
-            for t in q:
-                f = tf.get(t)
-                if f:
-                    norm = self.k1 * (1 - self.b + self.b * self._len[i] / (self._avg or 1))
-                    s += self._idf[t] * f * (self.k1 + 1) / (f + norm)
-            if s > 0:
-                scored.append(Hit(self.docs[i], round(s, 4), self.name))
-        scored.sort(key=lambda h: (-h.score, h.doc.id))
-        return scored[:k]
+        acc: Dict[int, float] = {}
+        for t in set(tokenize(query)):
+            idf = self._idf.get(t)
+            if idf is None:
+                continue
+            for i, w in self._post[t]:
+                acc[i] = acc.get(i, 0.0) + idf * w
+        top = sorted(acc.items(), key=lambda x: (-x[1], self.docs[x[0]].id))[:k]
+        return [Hit(self.docs[i], round(s, 4), self.name) for i, s in top]
 
 
 class HybridRetriever:

@@ -6,4 +6,8 @@ __pycache__/
 build/
 dist/
 .env
-eval/reports/
+
+.cache/
+data/esco/*/.pages_*
+data/esco/*/*.jsonl.gz
+.fetch_*.log

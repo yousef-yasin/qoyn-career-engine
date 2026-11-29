@@ -17,13 +17,16 @@ class Source:
     url: str
     license: str
     attribution: str
-    status: str  # selected | candidate | deferred
+    status: str  # selected | candidate | deferred | rejected
     license_conditions: Tuple[str, ...] = ()
+    kind: str = "dataset"
+    license_verified: str = "no"
 
     @property
     def usable(self) -> bool:
-        """Only 'selected' sources may back claims shown to users."""
-        return self.status == "selected"
+        """Only selected, licence-verified data sources may back claims shown to users."""
+        return (self.status == "selected" and self.license_verified != "no"
+                and self.kind in ("dataset", "user_data"))
 
 
 class SourceRegistry:
@@ -49,7 +52,8 @@ def registry_from_dict(data: dict) -> SourceRegistry:
         out[d["id"]] = Source(
             id=d["id"], name=d["name"], publisher=d["publisher"], version=d["version"],
             url=d["url"], license=d["license"], attribution=d["attribution"],
-            status=d["status"], license_conditions=tuple(d.get("license_conditions", ())))
+            status=d["status"], license_conditions=tuple(d.get("license_conditions", ())),
+            kind=d.get("kind", "dataset"), license_verified=d.get("license_verified", "no"))
     return SourceRegistry(out)
 
 
