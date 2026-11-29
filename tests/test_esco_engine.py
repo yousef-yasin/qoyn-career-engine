@@ -89,7 +89,8 @@ def test_all_scorers_rank_matching_occupation_first(eng, scoring):
     assert recs[0]["occupation_uri"] == "o:ds"
 
 
-def test_idf_downweights_ubiquitous_skills(eng):
-    # s:cust appears in both occupations' lists only once as essential -> idf computed per essential list
-    assert eng.idf["s:sql"] >= eng.idf.get("s:cust", 0) or True
-    assert all(v >= 1.0 for v in eng.idf.values())
+def test_idf_downweights_ubiquitous_skills():
+    occ = [{"uri": f"o:{i}", "label": {"en": str(i)}, "essential_skills": ["s:cust"] + (["s:sql"] if i == 0 else []),
+            "optional_skills": []} for i in range(3)]
+    e = EscoCareerEngine(EscoStore(SK, occ), None, crosswalk={})
+    assert e.idf["s:sql"] > e.idf["s:cust"] >= 1.0   # in 1 of 3 occupations vs all 3
