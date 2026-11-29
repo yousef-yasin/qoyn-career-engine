@@ -24,6 +24,12 @@ qoyn-career recommend --text "Python, SQL, statistics"
 qoyn-career suggest "machine learning"
 qoyn-career eval eval/gold/seed_v0.jsonl
 python scripts/fetch_esco_sample.py                 # regenerate the ESCO sample (network)
+
+# Full-ESCO engine (M2)
+pip install -e ".[dev,semantic]"
+python scripts/fetch_esco_full.py skill && python scripts/fetch_esco_full.py occupation
+qoyn-career esco-recommend --text "Built REST APIs in Python with Django. Skills: SQL, Docker" --lang ar
+python scripts/bench_linking.py --split test --systems bm25,rrf-small    # reproducible benchmark
 ```
 
 ## Layout
@@ -38,7 +44,7 @@ src/qoyn_career/
   evaluation/     metrics and benchmark runner
   data/           sources.json, esco_sample.json (ESCO v1.2.1)
 eval/gold/        gold sets (JSONL)
-docs/             SOURCES, ARCHITECTURE, EVALUATION, ROADMAP
+docs/             SOURCES, SOURCE_REGISTRY, STACK, ARCHITECTURE, EVALUATION, ROADMAP
 ```
 
 ## Ground rules

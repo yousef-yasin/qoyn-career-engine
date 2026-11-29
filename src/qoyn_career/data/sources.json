@@ -325,11 +325,11 @@
    "url": "https://huggingface.co/intfloat/multilingual-e5-small",
    "license": "mit",
    "license_verified": "2026-11-29",
-   "status": "candidate",
+   "status": "selected",
    "arabic": "see card",
    "access": "self-host (HF)",
    "limitations": "118M bi-encoder, 100 langs incl. ar",
-   "integration": "benchmarked",
+   "integration": "integrated: dense half of default RRF linker (best measured)",
    "license_conditions": [],
    "attribution": ""
   },
@@ -346,7 +346,7 @@
    "arabic": "see card",
    "access": "self-host (HF)",
    "limitations": "278M bi-encoder",
-   "integration": "benchmarked",
+   "integration": "benchmark started, stopped by host memory pressure - UNMEASURED",
    "license_conditions": [],
    "attribution": ""
   },
@@ -363,7 +363,7 @@
    "arabic": "see card",
    "access": "self-host (HF)",
    "limitations": "560M bi-encoder",
-   "integration": "benchmarked",
+   "integration": "not benchmarked",
    "license_conditions": [],
    "attribution": ""
   },
@@ -380,7 +380,7 @@
    "arabic": "see card",
    "access": "self-host (HF)",
    "limitations": "568M dense+sparse+multivector, 8k ctx",
-   "integration": "not benchmarked",
+   "integration": "benchmark started, stopped by host memory pressure - UNMEASURED",
    "license_conditions": [],
    "attribution": ""
   },
@@ -397,7 +397,7 @@
    "arabic": "see card",
    "access": "self-host (HF)",
    "limitations": "568M multilingual cross-encoder",
-   "integration": "benchmarked",
+   "integration": "queued after bge-m3; UNMEASURED",
    "license_conditions": [],
    "attribution": ""
   },
@@ -465,7 +465,7 @@
    "arabic": "see card",
    "access": "self-host (HF)",
    "limitations": "118M baseline",
-   "integration": "not benchmarked",
+   "integration": "benchmarked: ties e5-small RRF on tech/house/ar, worse on techwolf (-4.7 MRR)",
    "license_conditions": [],
    "attribution": ""
   },

@@ -121,11 +121,19 @@ M = [
     ("jinaai/jina-embeddings-v3", "cc-by-nc-4.0", "non-commercial", "rejected"),
     ("jinaai/jina-reranker-v2-base-multilingual", "cc-by-nc-4.0", "non-commercial", "rejected"),
 ]
+BENCH = {  # outcome of scripts/bench_linking.py (eval/results/linking_*.json)
+    "intfloat/multilingual-e5-small": ("selected", "integrated: dense half of default RRF linker (best measured)"),
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2":
+        ("candidate", "benchmarked: ties e5-small RRF on tech/house/ar, worse on techwolf (-4.7 MRR)"),
+    "intfloat/multilingual-e5-base": ("candidate", "benchmark started, stopped by host memory pressure - UNMEASURED"),
+    "BAAI/bge-m3": ("candidate", "benchmark started, stopped by host memory pressure - UNMEASURED"),
+    "BAAI/bge-reranker-v2-m3": ("candidate", "queued after bge-m3; UNMEASURED"),
+}
 for mid, lic, note, st in M:
+    st2, integ = BENCH.get(mid, (st.replace("selected-candidate", "candidate"), "not benchmarked"))
     add(id="model_" + mid.split("/")[-1].lower(), kind="model", name=mid, publisher=mid.split("/")[0],
         version="HF main", url=f"https://huggingface.co/{mid}", license=lic, license_verified=V,
-        status=st.replace("selected-candidate", "candidate"), arabic="see card", access="self-host (HF)",
-        limitations=note, integration="benchmarked" if "e5" in mid or "reranker-v2-m3" in mid else "not benchmarked")
+        status=st2, arabic="see card", access="self-host (HF)", limitations=note, integration=integ)
 add(id="llm_claude", kind="llm_api", name="Anthropic Claude (Opus/Sonnet/Haiku 5.5)", publisher="Anthropic",
     version="claude-*-5-5", url="https://docs.anthropic.com/", license="commercial API terms",
     license_verified="no", status="candidate", arabic="yes (strong multilingual)", access="paid API",
@@ -145,3 +153,16 @@ add(id="api_cohere_rerank", kind="api", name="Cohere Rerank", publisher="Cohere"
 out = Path(__file__).resolve().parents[1] / "src" / "qoyn_career" / "data" / "sources.json"
 out.write_text(json.dumps({"audited_on": V, "sources": R}, indent=1, ensure_ascii=False) + "\n", "utf-8")
 print(len(R), "entries ->", out)
+
+# ------------------------------------------------------------------ human-readable table
+md = ["# Source & stack registry", "",
+      f"Generated from `src/qoyn_career/data/sources.json` by `scripts/build_registry.py` (audited {V}). Do not edit by hand.",
+      "Only `selected` entries whose licence was verified (dated) can back user-facing claims.", "",
+      "| id | kind | name | version | licence | verified | status | Arabic | limitations | integration |",
+      "|---|---|---|---|---|---|---|---|---|---|"]
+for r in R:
+    cell = lambda x: str(x).replace("|", "/")  # noqa: E731
+    md.append("| " + " | ".join(cell(r[k]) for k in ("id", "kind")) + f" | [{cell(r['name'])}]({r['url']}) | "
+              + " | ".join(cell(r[k]) for k in ("version", "license", "license_verified", "status", "arabic",
+                                                 "limitations", "integration")) + " |")
+(Path(__file__).resolve().parents[1] / "docs" / "SOURCE_REGISTRY.md").write_text("\n".join(md) + "\n", "utf-8")

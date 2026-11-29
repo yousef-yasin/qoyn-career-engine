@@ -46,3 +46,20 @@ regressions, not as performance claims.
   Each will be labelled by two annotators, with Cohen's κ reported.
 - `v1` targets, set before measuring: extraction F1 ≥ 0.85 (en) and ≥ 0.75 (ar),
   ECE ≤ 0.10, citation validity = 1.0, and Recall@3 ≥ 0.70.
+
+## M2 benchmarks (reproducible; see docs/STACK.md for tables)
+| Benchmark | Command | Result file |
+|---|---|---|
+| ESCO skill linking (TechWolf tech/house/techwolf, CC BY 4.0) plus synthetic Arabic→ESCO | `python scripts/bench_linking.py --split test --systems bm25,e5-small,rrf-small` | `eval/results/linking_test.json` |
+| Calibration (fit on validation, ECE on test) | `python scripts/calibrate_linker.py rrf-small` | `src/qoyn_career/data/calibration_rrf-small.json` |
+| Occupation ranking (synthetic plus seed-real) | `python scripts/bench_occupations.py` | `eval/results/occupations.json` |
+
+### New and updated failure cases
+| ID | Failure | Status |
+|---|---|---|
+| F1 | Real ESCO occupations were 100% abstention, because of the exact crosswalk | **Fixed**: semantic linking over all 13,939 skills plus hierarchy evidence. Abstention now depends only on evidence volume (fewer than 3 linked skills). |
+| F5 | Miscalibrated confidence | **Fixed for semantic links**: test ECE is 0.013–0.030. Lexical priors are still hand-set. |
+| F8 | Top-1 linking precision is about 35%, and MRR on real job-ad sentences is 35–44 | Open. Next steps: a cross-encoder reranker (unmeasured) and an LLM cascade. |
+| F9 | Real CVs: exact ESCO occupation R@10 is 20% (n = 5), against 80% at ISCO-4 family level | Open. Report the family plus top occupations, and build a gold set of real CVs. |
+| F10 | Arabic-only profile abstains (`ar-2`) | Open. ESCO has only 0.1% Arabic alternative labels. Index the Arabic preferred labels and measure on an Arabic gold set. |
+| F11 | Benchmarks cover job ads, not CVs | Open. All calibration is on the job-ad domain, and a CV-domain gold set is needed. |

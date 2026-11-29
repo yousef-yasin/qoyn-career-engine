@@ -1,37 +1,44 @@
-# Source and licensing audit
+# Sources and licensing
 
-This audit was done on **2026-11-29**. The machine-readable registry is
-`src/qoyn_career/data/sources.json`. Only sources with status **selected** can back
-claims shown to users, and `citation_validity` enforces this.
-
-| Source | Licence (as verified) | Arabic | Status | Use |
-|---|---|---|---|---|
-| **ESCO v1.2.1** (European Commission) | Commission Decision 2011/833/EU. Free reuse, including commercial, on three conditions: acknowledge the source, don't distort the meaning, and the Commission accepts no liability. | **Yes**, full labels, portal and API since v1.0.2 | **selected** | Primary skill and occupation ontology, Arabic labels, and the essential/optional links between occupations and skills |
-| **O\*NET 30.3** (USDOL/ETA) | **CC BY 4.0**, covering the downloadable DB files only. Attribution must name the version. Use "includes information from the O\*NET 30.3 Database", not "includes O\*NET". Web Services and Career Exploration Tools have separate licences, and some content has third-party exceptions. | No | **selected** (connector in M2) | Importance and level ratings, technology skills, tasks. Crosswalk to ESCO via ISCO↔SOC. |
-| **ILOSTAT**, Jordan profile (ILO) | CC BY 4.0. Verify per dataset before ingest. | No | **selected** | Jordan indicators by ISCO occupation group |
-| **Jordan DoS**: Employment and Unemployment Survey, JLMPS 2025 | **Unverified.** JLMPS microdata comes through ERF registration terms. | Yes | candidate | Authoritative demand-side context for Jordan |
-| **Jordan Ministry of Labour**: National Labour Market Indicators 2019–2023, plus the LMIS pilot (Dec 2025, .Stat Suite) | **Unverified** | Yes | candidate | National indicators. The future LMIS API is the preferred Jordan feed. |
-| **opendata.gov.jo**, including legacy NCHRD/Al-Manar | Jordanian Open Data License (per dataset) | Yes | candidate | Historical only. No current Al-Manar series or API was found. |
-| **ETF Jordan reports** | EU reuse policy (verify per publication) | No | candidate | Qualitative RAG corpus on skills demand in Jordan |
-| Lightcast Open Skills | Proprietary API terms (*not re-verified this session*) | No | deferred | Commercial enrichment after licence review |
-| SFIA 9 | Product use needs a licence (*not re-verified this session*) | Partial | deferred | ICT proficiency levels |
+The full, generated registry of 33 entries (datasets, benchmarks, models and APIs) is in
+**[SOURCE_REGISTRY.md](SOURCE_REGISTRY.md)**. Its source of truth is
+`scripts/build_registry.py`, which writes `src/qoyn_career/data/sources.json`.
 
 ## Rules
-1. A source moves from **candidate** to **selected** only after its licence page is read and recorded here, with the date.
-2. Every ingested artefact records the source id, version and retrieval time (see `esco_sample.json`).
-3. The attribution strings in `sources.json` are shipped in every API response (`citations`).
-4. User profiles are evidence, not a source dataset. They are never committed or logged.
+1. Only entries that are **selected**, have a **dated licence verification**, and are of
+   kind dataset or user data can back user-facing claims. `citation_validity` enforces this.
+2. Every ingested artefact records the source id, version, retrieval time and sha256.
+3. The attribution strings are shipped in every API response.
+4. User profiles are evidence, not a dataset. They are never committed or logged.
+5. Share-alike data (UNESCO UIS, CC BY-SA 4.0) is used only as cited facts and is never
+   merged into proprietary datasets.
+6. Non-commercial licences are rejected: Jina embeddings v3 and Jina reranker v2 are
+   CC BY-NC 4.0.
 
-## Why ESCO is primary and O\*NET secondary
-ESCO is the only authoritative taxonomy with **native Arabic labels**, and it is keyed to
-ISCO-08, which Jordan's DoS and ILOSTAT report against. O\*NET adds what ESCO lacks:
-quantitative importance and level ratings, plus dense technology-skill lists. It can join
-ESCO through the official ISCO↔SOC crosswalk.
+## Key verified facts (2026-11-29)
+- **ESCO v1.2.1:** Commission Decision 2011/833/EU allows commercial reuse with
+  attribution, provided the meaning isn't distorted. The API's `offset` parameter is a
+  page index.
+- **O\*NET 30.3:** CC BY 4.0 covers the downloadable files only. Attribution must name the
+  version.
+- **World Bank:** CC BY 4.0, with no implied endorsement. Indicators that come from UIS may
+  carry different licences.
+- **TechWolf skill-extraction-tech, house and techwolf:** CC BY 4.0, labelled with ESCO
+  v1.1.0. 7 of their gold labels no longer resolve in v1.2.1, and these are excluded and
+  counted.
+- **Models:** multilingual-e5 is MIT. bge-m3 is MIT. bge-reranker-v2-m3 is Apache-2.0.
+  MiniLM-L12 is Apache-2.0. gte-multilingual, arctic-embed-l-v2 and Qwen3-Embedding are
+  Apache-2.0. JobBERT-v2 is MIT.
+- **An official ESCO–O\*NET crosswalk exists.** It was proposed by AI and validated by
+  humans, so it is used instead of building our own.
 
-## References
-- ESCO download and versions: https://esco.ec.europa.eu/en/use-esco/download · languages: https://esco.ec.europa.eu/en/escopedia/esco-languages · FAQ (reuse): https://esco.ec.europa.eu/en/about-esco/faq
-- Commission Decision 2011/833/EU: https://eur-lex.europa.eu/eli/dec/2011/833/oj
-- O\*NET database licence: https://www.onetcenter.org/license_db.html · database: https://www.onetcenter.org/database.html
-- ILOSTAT Jordan: https://ilostat.ilo.org/data/country-profiles/jor/
-- Jordan MoL indicators: https://mol.gov.jo/ · LMIS pilot: https://en.ammonnews.net/article/87829 · ILO LMIS note: https://www.ilo.org/resource/news/jordan-holds-technical-knowledge-transfer-workshop-labour-market
-- ETF, Unemployment in Jordan: https://www.etf.europa.eu/en/node/332 · Jordan open data: https://opendata.gov.jo/
+## Open licence checks (block integration)
+- ILOSTAT data API
+- Jordan Department of Statistics and the 2025 labour market panel survey
+- Jordan Ministry of Labour labour-market information system
+- opendata.gov.jo datasets
+- ETF publications
+- SkillSpan
+- ArabicMTEB
+- The open Arabic LLMs
+- Claude data-processing terms for CVs
