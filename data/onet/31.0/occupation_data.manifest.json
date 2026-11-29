@@ -1,0 +1,8 @@
+{
+ "url": "https://www.onetcenter.org/dl_files/database/db_31_0_csv/occupation_data.csv",
+ "source_id": "onet",
+ "licence": "CC BY 4.0 (O*NET 31.0 Database, USDOL/ETA)",
+ "bytes": 268030,
+ "sha256": "a09eae1d6609686e44e05b7290993a1c8b523d8ca224bc0eedc194c855c3ee02",
+ "retrieved_at": "2026-11-29T21:48:09Z"
+}

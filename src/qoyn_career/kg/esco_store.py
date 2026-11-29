@@ -42,12 +42,15 @@ class EscoStore:
         lab = self.skills.get(uri, {}).get("label", {})
         return lab.get(lang) or lab.get("en") or uri
 
-    def documents(self, fields: str = "labels", langs=("en", "ar")) -> List[Document]:
-        """Skill documents for retrieval. fields: 'labels' | 'labels+desc'."""
+    def documents(self, fields: str = "labels", langs=("en", "ar"), drop_ar: frozenset = frozenset()) -> List[Document]:
+        """Skill documents for retrieval. fields: 'labels' | 'labels+desc'.
+        ``drop_ar``: skill URIs whose Arabic labels are withheld (held-out evaluation)."""
         docs = []
         for uri, s in self.skills.items():
             parts = []
             for l in langs:
+                if l == "ar" and uri in drop_ar:
+                    continue
                 if s.get("label", {}).get(l):
                     parts.append(s["label"][l])
                 parts.extend(s.get("alt", {}).get(l, []) or [])

@@ -61,6 +61,11 @@ class EscoCareerEngine:
                 ev.setdefault(uri, []).extend(items)
         return ev
 
+    def tax_closure(self, text: str, declared: Iterable[str] = ()) -> List[str]:
+        """Canonical (qoyn-skill-intelligence) skills in the profile, incl. implied ones."""
+        ids = [it.canonical_id for it in self.lexical.extract(text or "", declared)]
+        return sorted(self.lexical.tax.closure(ids))
+
     def _requirement_conf(self, uri: str, ev: Dict[str, List[Evidence]]):
         direct = ev.get(uri, [])
         via = []
@@ -109,7 +114,27 @@ class EscoCareerEngine:
                 "'not_demonstrated' means no evidence found, not that the skill is absent."],
         }
 
-    SCORERS = ("coverage", "idf_coverage", "bm25")   # bm25 selected: eval/results/occupations.json
+    SCORERS = ("coverage", "idf_coverage", "bm25", "bm25+onet")
+    ONET_LAMBDA = 0.5   # fixed a priori (M3); NOT tuned on the 5 author-written profiles
+    onet = None         # optional OnetTech (kg/onet.py); enables "bm25+onet"
+
+    def attach_onet(self, onet_tech) -> None:
+        import math
+        self.onet = onet_tech
+        df: Dict[str, int] = {}
+        for skills in onet_tech.by_esco.values():
+            for sid in skills:
+                df[sid] = df.get(sid, 0) + 1
+        n = max(1, len(onet_tech.by_esco))
+        self.onet_idf = {sid: math.log((n + 1) / (c + 1)) + 1.0 for sid, c in df.items()}
+
+    def _onet_scores(self, canon: set) -> Dict[str, float]:
+        out = {}
+        for uri, tech in self.onet.by_esco.items():
+            hit = canon & tech
+            if hit:
+                out[uri] = sum(self.onet_idf[s] for s in hit) / (len(tech) ** 0.5)
+        return out   # bm25 selected: eval/results/occupations.json
 
     def _score(self, scoring: str, ess: List[str], c: List[float]) -> float:
         if scoring == "coverage":           # expected essential coverage, shrunk for short lists
@@ -117,7 +142,7 @@ class EscoCareerEngine:
         idf = [self.idf.get(u, 1.0) for u in ess]
         if scoring == "idf_coverage":       # specific (rare) skills weigh more
             return sum(x * w for x, w in zip(c, idf)) / (sum(idf) + 2.0)
-        if scoring == "bm25":               # profile-as-query; tf=1, length-normalised
+        if scoring in ("bm25", "bm25+onet"):  # profile-as-query; tf=1, length-normalised
             k1, b = 1.2, 0.75
             norm = (k1 + 1) / (1 + k1 * (1 - b + b * len(ess) / self.avg_ess))
             return sum(x * w for x, w in zip(c, idf)) * norm
@@ -145,6 +170,15 @@ class EscoCareerEngine:
             score = self._score(scoring, ess, c)
             if score > 0:
                 scored.append((score, uri, sum(1 for x in c if x >= SHOW)))
+        if scoring == "bm25+onet" and self.onet is not None:
+            canon = set(self.tax_closure(text, declared))
+            on = self._onet_scores(canon)
+            m_e = max((x[0] for x in scored), default=1.0) or 1.0
+            m_o = max(on.values(), default=1.0) or 1.0
+            base = {u: (sc / m_e, n) for sc, u, n in scored}
+            for u in on:
+                base.setdefault(u, (0.0, 0))
+            scored = [(b + self.ONET_LAMBDA * on.get(u, 0.0) / m_o, u, n) for u, (b, n) in base.items()]
         scored.sort(key=lambda x: (-x[0], x[1]))
         return [{"occupation_uri": u, "label": self.store.occupations[u]["label"].get(lang)
                  or self.store.occupations[u]["label"].get("en"),
@@ -177,3 +211,7 @@ def build_default_engine(semantic: bool = True) -> EscoCareerEngine:
         except ImportError:
             pl = None
     return EscoCareerEngine(store, pl)
+
+
+# LLM cascade (linking/cascade.py) stays OFF until docs/STACK.md records a measured gain.
+CASCADE_ENABLED = False

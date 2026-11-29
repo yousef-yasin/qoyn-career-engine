@@ -21,8 +21,9 @@ CACHE = Path(os.environ.get("QOYN_CACHE", Path(__file__).resolve().parents[3] / 
 class BM25Linker:
     name = "bm25"
 
-    def __init__(self, docs: Sequence[Document]):
-        self.r = BM25Retriever(docs)
+    def __init__(self, docs: Sequence[Document], arabic_stem: bool = False):
+        self.r = BM25Retriever(docs, arabic_stem=arabic_stem)
+        self.name = self.r.name
 
     def rank(self, texts: Sequence[str], k: int = 20) -> List[Ranked]:
         return [[(h.doc.id, h.score) for h in self.r.search(t, k)] for t in texts]

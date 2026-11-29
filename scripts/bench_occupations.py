@@ -7,7 +7,9 @@
    preferred). Gold = that occupation; lenient = same ISCO 4-digit group.
    Optimistic in absolute terms (labels come from ESCO itself) - use for
    *relative* comparison of scorers only.
-2. seed-real: hand-written seed_v0 profiles with a gold occupation.
+2. seed-authored: the 5 seed_v0 profiles with a gold occupation. These were WRITTEN BY
+   THE DEVELOPER (Claude) in M1 as illustrative cases - NOT real or consented CVs.
+   n=5: exploratory only; no tuning on them.
 
 Results -> eval/results/occupations.json
 """
@@ -61,7 +63,7 @@ def score(engine, cases, scoring, evs):
     m = {"recall@1": 0, "recall@10": 0, "mrr": 0.0, "isco4_recall@10": 0, "abstained": 0}
     ranks = []
     for c, ev in zip(cases, evs):
-        recs = engine.recommend(top_k=50, scoring=scoring, _ev=ev)
+        recs = engine.recommend(c["text"], top_k=50, scoring=scoring, _ev=ev)
         if not recs:
             m["abstained"] += 1
             ranks.append(None)
@@ -85,7 +87,9 @@ def main() -> int:
     ap.add_argument("--k", type=int, default=5)
     a = ap.parse_args()
     eng = build_default_engine()
-    sets = {"occ-synth": synth(eng, a.n, a.k), "seed-real": seed_real()}
+    from qoyn_career.kg import onet
+    eng.attach_onet(onet.build(eng.store.occupations, eng.lexical.tax.resolve))
+    sets = {"occ-synth": synth(eng, a.n, a.k), "seed-authored(n=5,exploratory)": seed_real()}
     res = {"_meta": {"seed": SEED, "n": a.n, "k": a.k, "linker": getattr(eng.linker, "system", None),
                      "esco_version": eng.store.version}}
     for name, cases in sets.items():
@@ -93,7 +97,7 @@ def main() -> int:
         for sc in EscoCareerEngine.SCORERS:
             r, ranks = score(eng, cases, sc, evs)
             res.setdefault(sc, {})[name] = r
-            if name == "seed-real":
+            if name.startswith("seed-authored"):
                 r["ranks"] = {c["id"]: rk for c, rk in zip(cases, ranks)}
             print(sc, name, json.dumps(r), flush=True)
     out = ROOT / "eval" / "results" / "occupations.json"

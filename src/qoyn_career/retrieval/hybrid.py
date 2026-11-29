@@ -30,6 +30,31 @@ def tokenize(text: str) -> List[str]:
     return _TOKEN.findall(normalize(text))
 
 
+_AR = re.compile(r"[؀-ۿ]")
+# Light stemming in the spirit of Larkey et al. "light10": strip frequent
+# prefixes/suffixes, never below 3 letters. Applied to Arabic-script tokens only.
+_AR_PREFIXES = ("وال", "بال", "كال", "فال", "لل", "ال", "و")
+_AR_SUFFIXES = ("ها", "ان", "ات", "ون", "ين", "يه", "ه", "ي")
+
+
+def light_stem_ar(tok: str) -> str:
+    if not _AR.search(tok):
+        return tok
+    for p in _AR_PREFIXES:
+        if tok.startswith(p) and len(tok) - len(p) >= 3:
+            tok = tok[len(p):]
+            break
+    for s in _AR_SUFFIXES:
+        if tok.endswith(s) and len(tok) - len(s) >= 3:
+            tok = tok[: -len(s)]
+            break
+    return tok
+
+
+def tokenize_stemmed(text: str) -> List[str]:
+    return [light_stem_ar(t) for t in tokenize(text)]
+
+
 @dataclass(frozen=True)
 class Document:
     id: str
@@ -54,10 +79,13 @@ class Retriever(Protocol):
 class BM25Retriever:
     name = "bm25"
 
-    def __init__(self, docs: Sequence[Document], k1: float = 1.2, b: float = 0.75):
+    def __init__(self, docs: Sequence[Document], k1: float = 1.2, b: float = 0.75, arabic_stem: bool = False):
         self.docs = list(docs)
         self.k1, self.b = k1, b
-        tfs = [Counter(tokenize(d.text)) for d in self.docs]
+        self._tok = tokenize_stemmed if arabic_stem else tokenize
+        if arabic_stem:
+            self.name = "bm25+arstem"
+        tfs = [Counter(self._tok(d.text)) for d in self.docs]
         lens = [sum(tf.values()) for tf in tfs]
         avg = (sum(lens) / len(lens)) if lens else 1.0
         n = len(self.docs)
@@ -71,7 +99,7 @@ class BM25Retriever:
 
     def search(self, query: str, k: int = 10) -> List[Hit]:
         acc: Dict[int, float] = {}
-        for t in set(tokenize(query)):
+        for t in set(self._tok(query)):
             idf = self._idf.get(t)
             if idf is None:
                 continue

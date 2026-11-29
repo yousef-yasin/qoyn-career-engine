@@ -26,8 +26,23 @@ os.environ.setdefault("HF_HOME", str(ROOT.parent / ".hf-cache"))   # keep models
 from qoyn_career.evaluation.skill_linking import HF, evaluate, load_cases, paired_bootstrap  # noqa: E402
 from qoyn_career.kg.esco_store import load_esco_store  # noqa: E402
 from qoyn_career.linking import linkers as L  # noqa: E402
+from qoyn_career.runtime.resources import check_model, peak_rss_bytes, GiB  # noqa: E402
+
+MODEL_OF = {"e5-small": "intfloat/multilingual-e5-small", "e5-base": "intfloat/multilingual-e5-base",
+            "bge-m3": "BAAI/bge-m3", "minilm-ml": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"}
+
+
+def models_needed(name: str) -> list:
+    if name.startswith("rrf:"):
+        return models_needed(name[4:])
+    if name.startswith("rrf-"):
+        return [MODEL_OF["e5-" + name.split("-")[1]]]
+    if name.startswith("rerank:"):
+        return models_needed(name[7:]) + ["BAAI/bge-reranker-v2-m3"]
+    return [MODEL_OF[name]] if name in MODEL_OF else []
 
 DATA = ROOT.parent / ".bench"
+LOADED: set = set()
 SEED = 13
 
 
@@ -99,13 +114,22 @@ def main() -> int:
                         "unresolved_labels": len(v["unresolved_labels"])} for k, v in sets.items()}}
     cache: dict = {}
     for s in a.systems.split(","):
+        gates = [check_model(m) for m in models_needed(s) if m not in LOADED]   # already-loaded models cost nothing extra
+        if not all(g["ok"] for g in gates):
+            results[s] = {"status": "skipped_insufficient_memory", "memory_gate": gates}
+            print(s, "SKIPPED", json.dumps(gates), flush=True)
+            out_path.write_text(json.dumps(results, indent=1) + "\n", "utf-8")
+            continue
         linker = build(s, store, cache)
+        LOADED.update(models_needed(s))
         results[s] = {d: evaluate(linker, v["cases"]) for d, v in sets.items()}
-        print(s, json.dumps({d: (r["mrr"], r["rp@5"], r["ms_per_query"]) for d, r in results[s].items()}), flush=True)
+        results[s]["_peak_rss_gib"] = round((peak_rss_bytes() or 0) / GiB, 2)
+        print(s, json.dumps({d: (r["mrr"], r["rp@5"], r["ms_per_query"]) for d, r in results[s].items()
+                             if not d.startswith("_")}), flush=True)
     base = a.baseline if a.baseline in results else None
     if base:  # paired bootstrap of MRR delta vs baseline, per dataset
         for s in results:
-            if s.startswith("_") or s == base:
+            if s.startswith("_") or s == base or "status" in results[s]:
                 continue
             results[s]["_vs_" + base] = {d: paired_bootstrap(results[s][d]["per_query_mrr"], results[base][d]["per_query_mrr"])
                                          for d in sets if d in results[s] and d in results[base]}

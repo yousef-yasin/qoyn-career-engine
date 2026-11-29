@@ -11,3 +11,5 @@ dist/
 data/esco/*/.pages_*
 data/esco/*/*.jsonl.gz
 .fetch_*.log
+data/onet/**/*.csv
+data/crosswalks/*.csv
