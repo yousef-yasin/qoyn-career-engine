@@ -1,0 +1,48 @@
+# QOYN Career Engine
+
+QOYN Career Engine is an evidence-based skill intelligence and career recommendation
+engine for QOYN.
+
+It builds on [`qoyn-skill-intelligence`](https://github.com/yousef-yasin/qoyn-skill-intelligence)
+(a pinned dependency) and grounds it in authoritative sources: **ESCO v1.2.1** (with
+Arabic labels) now, and O\*NET 30.3 and Jordanian labour-market data next.
+
+Every output carries **evidence** (a quoted profile span or a source URI), a
+**confidence** value (an uncalibrated prior, and labelled as one), **citations**, and an
+**abstention** when evidence is too thin. No fixed accuracy is claimed. See
+[docs/EVALUATION.md](docs/EVALUATION.md).
+
+## Quick start
+```bash
+python -m venv .venv && .venv/Scripts/activate      # Windows
+pip install -e ".[dev]"
+pytest
+
+qoyn-career sources
+qoyn-career analyze --occupation web_developer --text "JavaScript, CSS, PHP" --lang ar
+qoyn-career recommend --text "Python, SQL, statistics"
+qoyn-career suggest "machine learning"
+qoyn-career eval eval/gold/seed_v0.jsonl
+python scripts/fetch_esco_sample.py                 # regenerate the ESCO sample (network)
+```
+
+## Layout
+```
+src/qoyn_career/
+  sources/        audited source registry (licences, attribution)
+  understanding/  lexical (reused), LLM (span-verified) and ensemble extractors
+  kg/             ESCO skill graph and crosswalk
+  retrieval/      BM25 + pluggable dense retriever, RRF fusion, Arabic normalization
+  evidence/       Evidence and Claim models, noisy-OR combination
+  analysis/       gap analysis, abstention, recommendation
+  evaluation/     metrics and benchmark runner
+  data/           sources.json, esco_sample.json (ESCO v1.2.1)
+eval/gold/        gold sets (JSONL)
+docs/             SOURCES, ARCHITECTURE, EVALUATION, ROADMAP
+```
+
+## Ground rules
+- Never modify the original QOYN platform or `qoyn-skill-intelligence`. Reuse them through pinned dependencies or APIs only.
+- Never add a data source without a licence entry in `docs/SOURCES.md`.
+
+Contains data from ESCO (v1.2.1), European Commission, reused under Commission Decision 2011/833/EU.
