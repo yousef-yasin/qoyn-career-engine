@@ -22,7 +22,25 @@ def main(argv: Optional[List[str]] = None) -> int:
     ev = sub.add_parser("eval")
     ev.add_argument("gold", nargs="?", default="eval/gold/seed_v0.jsonl")
     sub.add_parser("sources")
+    ea = sub.add_parser("esco-analyze", help="full-ESCO analysis (occupation URI)")
+    ea.add_argument("--occupation", required=True)
+    ea.add_argument("--text", default="")
+    ea.add_argument("--lang", default="en", choices=["en", "ar"])
+    er = sub.add_parser("esco-recommend", help="rank all 3,039 ESCO occupations")
+    er.add_argument("--text", required=True)
+    er.add_argument("--lang", default="en", choices=["en", "ar"])
+    er.add_argument("--top", type=int, default=10)
     a = p.parse_args(argv)
+
+    sys.stdout.reconfigure(encoding="utf-8")
+    if a.cmd.startswith("esco-"):
+        from .analysis.esco_engine import build_default_engine
+        ee = build_default_engine()
+        out = (ee.analyze(a.occupation, a.text, lang=a.lang) if a.cmd == "esco-analyze"
+               else ee.recommend(a.text, top_k=a.top, lang=a.lang))
+        json.dump(out, sys.stdout, indent=2, ensure_ascii=False)
+        sys.stdout.write("\n")
+        return 1 if isinstance(out, dict) and out.get("ok") is False else 0
 
     from .analysis.engine import CareerEngine
     eng = CareerEngine()

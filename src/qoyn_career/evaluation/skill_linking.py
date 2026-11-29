@@ -56,13 +56,26 @@ def evaluate(linker, cases: List[dict], k: int = 20) -> Dict[str, float]:
     secs = time.perf_counter() - t0
     n = len(cases)
     agg = {"mrr": 0.0, "rp@5": 0.0, "rp@10": 0.0, "recall@5": 0.0, "recall@20": 0.0}
+    per_q = []
     for c, run in zip(cases, runs):
         ids = [u for u, _ in run]
-        agg["mrr"] += mrr(ids, c["gold"])
+        per_q.append(round(mrr(ids, c["gold"]), 4))
+        agg["mrr"] += per_q[-1]
         agg["rp@5"] += rp_at_k(ids, c["gold"], 5)
         agg["rp@10"] += rp_at_k(ids, c["gold"], 10)
         agg["recall@5"] += recall_at_k(ids, c["gold"], 5)
         agg["recall@20"] += recall_at_k(ids, c["gold"], 20)
     out = {m: round(100 * v / n, 2) for m, v in agg.items()}
-    out.update(n=n, ms_per_query=round(1000 * secs / n, 2))
+    out.update(n=n, ms_per_query=round(1000 * secs / n, 2), per_query_mrr=per_q)
     return out
+
+
+def paired_bootstrap(a: Sequence[float], b: Sequence[float], iters: int = 2000, seed: int = 13) -> dict:
+    """95% CI of mean(a - b) over paired queries (percentile bootstrap)."""
+    import random
+    rng = random.Random(seed)
+    n = len(a)
+    d = [x - y for x, y in zip(a, b)]
+    means = sorted(sum(d[rng.randrange(n)] for _ in range(n)) / n for _ in range(iters))
+    return {"delta": round(100 * sum(d) / n, 2), "ci95": [round(100 * means[int(0.025 * iters)], 2),
+                                                          round(100 * means[int(0.975 * iters)], 2)]}

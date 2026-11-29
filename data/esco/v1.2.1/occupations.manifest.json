@@ -1,0 +1,9 @@
+{
+ "source_id": "esco",
+ "version": "v1.2.1",
+ "kind": "occupation",
+ "count": 3039,
+ "api_total": 3039,
+ "sha256_uncompressed": "1e065d935c19f6a83b1ff18e43df3cbfed08c4778d375ad5dd3119f491e0c681",
+ "retrieved_at": "2026-11-29T20:33:41Z"
+}

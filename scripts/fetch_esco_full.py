@@ -24,6 +24,7 @@ API = "https://ec.europa.eu/esco/api/search"
 VERSION = "v1.2.1"
 LANGS = ("en", "ar")
 PAGE = 100
+WORKERS = 4
 ROOT = Path(__file__).resolve().parents[1] / "data" / "esco" / VERSION
 
 
@@ -73,18 +74,21 @@ def compact(r: dict) -> dict:
 def main(kind: str = "skill") -> int:
     cache = ROOT / f".pages_{kind}"
     cache.mkdir(parents=True, exist_ok=True)
-    total, idx = None, 0
-    while total is None or idx * PAGE < total:
+    from concurrent.futures import ThreadPoolExecutor
+
+    def get_page(idx: int) -> dict:
         page_file = cache / f"{idx:05d}.json"
         if page_file.exists():
-            page = json.loads(page_file.read_text("utf-8"))
-        else:
-            d = fetch(kind, idx)
-            page = {"total": d["total"], "items": [compact(r) for r in d["_embedded"]["results"]]}
-            page_file.write_text(json.dumps(page, ensure_ascii=False), "utf-8")
-            print(f"{kind} {idx * PAGE + len(page['items'])}/{d['total']}", flush=True)
-        total = page["total"]
-        idx += 1
+            return json.loads(page_file.read_text("utf-8"))
+        d = fetch(kind, idx)
+        page = {"total": d["total"], "items": [compact(r) for r in d["_embedded"]["results"]]}
+        page_file.write_text(json.dumps(page, ensure_ascii=False), "utf-8")
+        print(f"{kind} page {idx} ({len(page['items'])} items)", flush=True)
+        return page
+
+    total = get_page(0)["total"]
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:   # modest concurrency for a public API
+        list(pool.map(get_page, range((total + PAGE - 1) // PAGE)))
     seen, rows = set(), []
     for f in sorted(cache.glob("*.json")):
         for it in json.loads(f.read_text("utf-8"))["items"]:

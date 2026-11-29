@@ -1,0 +1,9 @@
+{
+ "source_id": "esco",
+ "version": "v1.2.1",
+ "kind": "skill",
+ "count": 13939,
+ "api_total": 13939,
+ "sha256_uncompressed": "98924f3a0b38f3145148ab356c6a6c9f24c98aeb2717398f539f8f85d46ae344",
+ "retrieved_at": "2026-11-29T20:27:04Z"
+}

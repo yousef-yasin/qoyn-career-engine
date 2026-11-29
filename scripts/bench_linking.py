@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 os.environ.setdefault("HF_HOME", str(ROOT.parent / ".hf-cache"))   # keep models off C:
 
-from qoyn_career.evaluation.skill_linking import HF, evaluate, load_cases  # noqa: E402
+from qoyn_career.evaluation.skill_linking import HF, evaluate, load_cases, paired_bootstrap  # noqa: E402
 from qoyn_career.kg.esco_store import load_esco_store  # noqa: E402
 from qoyn_career.linking import linkers as L  # noqa: E402
 
@@ -61,10 +61,12 @@ def build(name: str, store, cache: dict):
         sysm = L.DenseLinker(docs, "BAAI/bge-m3")
     elif name == "minilm-ml":
         sysm = L.DenseLinker(docs, "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2")
-    elif name.startswith("rrf-"):
-        sysm = L.RRFLinker([build("bm25", store, cache), build("e5-" + name.split("-")[1], store, cache)])
-    elif name.startswith("rerank-"):
-        sysm = L.RerankLinker(build("e5-" + name.split("-")[1], store, cache), docs)
+    elif name.startswith("rrf-"):   # rrf-small == rrf:e5-small
+        sysm = build("rrf:e5-" + name.split("-")[1], store, cache)
+    elif name.startswith("rrf:"):   # rrf:<dense system>  = BM25 + that system
+        sysm = L.RRFLinker([build("bm25", store, cache), build(name[4:], store, cache)])
+    elif name.startswith("rerank:"):  # rerank:<first-stage system>
+        sysm = L.RerankLinker(build(name[7:], store, cache), docs)
     else:
         raise SystemExit(f"unknown system {name}")
     cache[key] = sysm
@@ -76,6 +78,7 @@ def main() -> int:
     ap.add_argument("--systems", default="bm25,e5-small")
     ap.add_argument("--datasets", default="tech,house,techwolf,ar-xling")
     ap.add_argument("--split", default="test", choices=["test", "validation"])
+    ap.add_argument("--baseline", default="bm25", help="system for paired-bootstrap deltas")
     ap.add_argument("--sample", type=int, default=0, help="seeded subsample per dataset (0 = all)")
     a = ap.parse_args()
 
@@ -99,6 +102,14 @@ def main() -> int:
         linker = build(s, store, cache)
         results[s] = {d: evaluate(linker, v["cases"]) for d, v in sets.items()}
         print(s, json.dumps({d: (r["mrr"], r["rp@5"], r["ms_per_query"]) for d, r in results[s].items()}), flush=True)
+    base = a.baseline if a.baseline in results else None
+    if base:  # paired bootstrap of MRR delta vs baseline, per dataset
+        for s in results:
+            if s.startswith("_") or s == base:
+                continue
+            results[s]["_vs_" + base] = {d: paired_bootstrap(results[s][d]["per_query_mrr"], results[base][d]["per_query_mrr"])
+                                         for d in sets if d in results[s] and d in results[base]}
+            print(s, "vs", base, json.dumps(results[s]["_vs_" + base]))
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(results, indent=1) + "\n", "utf-8")
     print(f"-> {out_path}")
