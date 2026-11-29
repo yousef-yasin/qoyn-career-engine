@@ -30,14 +30,19 @@ def main(argv: Optional[List[str]] = None) -> int:
     er.add_argument("--text", required=True)
     er.add_argument("--lang", default="en", choices=["en", "ar"])
     er.add_argument("--top", type=int, default=10)
+    er.add_argument("--scoring", default="bm25", choices=["bm25", "bm25+onet", "coverage", "idf_coverage"],
+                    help="bm25+onet is opt-in: benefit seen only on 3 developer-authored profiles (M3)")
     a = p.parse_args(argv)
 
     sys.stdout.reconfigure(encoding="utf-8")
     if a.cmd.startswith("esco-"):
         from .analysis.esco_engine import build_default_engine
         ee = build_default_engine()
+        if a.cmd == "esco-recommend" and a.scoring == "bm25+onet":
+            from .kg import onet
+            ee.attach_onet(onet.build(ee.store.occupations, ee.lexical.tax.resolve))
         out = (ee.analyze(a.occupation, a.text, lang=a.lang) if a.cmd == "esco-analyze"
-               else ee.recommend(a.text, top_k=a.top, lang=a.lang))
+               else ee.recommend(a.text, top_k=a.top, lang=a.lang, scoring=a.scoring))
         json.dump(out, sys.stdout, indent=2, ensure_ascii=False)
         sys.stdout.write("\n")
         return 1 if isinstance(out, dict) and out.get("ok") is False else 0

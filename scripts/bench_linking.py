@@ -132,7 +132,8 @@ def main() -> int:
             if s.startswith("_") or s == base or "status" in results[s]:
                 continue
             results[s]["_vs_" + base] = {d: paired_bootstrap(results[s][d]["per_query_mrr"], results[base][d]["per_query_mrr"])
-                                         for d in sets if d in results[s] and d in results[base]}
+                                         for d in sets if "per_query_mrr" in results[s].get(d, {})
+                                         and "per_query_mrr" in results[base].get(d, {})}
             print(s, "vs", base, json.dumps(results[s]["_vs_" + base]))
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(results, indent=1) + "\n", "utf-8")

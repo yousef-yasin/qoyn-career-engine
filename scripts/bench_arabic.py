@@ -45,6 +45,8 @@ def make(system: str, docs):
         return L.BM25Linker(docs, arabic_stem=True)
     if system == "rrf-small":
         return L.RRFLinker([L.BM25Linker(docs), L.e5(docs, "small")])
+    if system == "rrf-base":
+        return L.RRFLinker([L.BM25Linker(docs), L.e5(docs, "base")])
     if system == "rrf-small+arstem":
         return L.RRFLinker([L.BM25Linker(docs, arabic_stem=True), L.e5(docs, "small")])
     raise SystemExit(system)
@@ -64,8 +66,9 @@ def main() -> int:
                     "heldout_skills": len(held)}
     eng_sets = {d: B.dataset(d, "test", store)["cases"] for d in ("tech", "house", "techwolf")} if a.english else {}
     for system in a.systems.split(","):
-        if "rrf" in system and not check_model("intfloat/multilingual-e5-small")["ok"]:
-            res[system] = {"status": "skipped_insufficient_memory", "gate": check_model("intfloat/multilingual-e5-small")}
+        model = "intfloat/multilingual-e5-base" if "base" in system else "intfloat/multilingual-e5-small"
+        if "rrf" in system and not check_model(model)["ok"]:
+            res[system] = {"status": "skipped_insufficient_memory", "gate": check_model(model)}
             continue
         for variant, langs in (("en", ("en",)), ("en+ar", ("en", "ar"))):
             docs = store.documents("labels", langs=langs, drop_ar=held)

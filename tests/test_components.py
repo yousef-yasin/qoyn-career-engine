@@ -26,7 +26,7 @@ def test_registry_statuses():
     assert reg.usable("esco") and reg.usable("onet") and reg.usable("profile")
     assert not reg.usable("jo_dos")        # licence unverified -> candidate only
     assert not reg.usable("sfia")          # licence required -> deferred
-    assert "CC BY 4.0" in reg.get("onet").attribution and "30.3" in reg.get("onet").attribution
+    assert "CC BY 4.0" in reg.get("onet").attribution and "31.0" in reg.get("onet").attribution
 
 
 # ---------------- understanding

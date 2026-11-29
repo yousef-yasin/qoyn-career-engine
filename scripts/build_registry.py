@@ -29,21 +29,23 @@ add(id="esco", kind="dataset", name="ESCO skills & occupations (full: 13,939 ski
     access="public REST API (no key; 'offset' is a page index) + bulk CSV/RDF download",
     limitations="EU-centric occupation profiles; skill links are binary (essential/optional), no importance levels",
     integration="integrated: full dump via scripts/fetch_esco_full.py (pinned, sha256 manifest)")
-add(id="esco_onet_crosswalk", kind="dataset", name="ESCO-O*NET occupation crosswalk",
-    publisher="European Commission", version="2022 (per ESCO portal)",
+add(id="esco_onet_crosswalk", kind="dataset", name="ESCO-O*NET occupation crosswalk (v1, Sep-22)",
+    publisher="ESCO Secretariat with USDOL/ETA", version="v1 (O*NET-SOC 2019 <-> ESCO v1.1.0)",
     url="https://esco.ec.europa.eu/en/use-esco/other-crosswalks",
-    license="ESCO reuse policy (Decision 2011/833/EU)", license_verified="no",
-    status="candidate", arabic="n/a", access="CSV download",
-    limitations="AI-proposed + human-validated; includes exact/narrow/broad/close matches",
-    integration="planned M3: join O*NET ratings onto ESCO occupations")
-add(id="onet", kind="dataset", name="O*NET Database", publisher="USDOL/ETA", version="30.3",
+    license="ESCO reuse policy (Decision 2011/833/EU)", license_verified="2026-11-30",
+    attribution="ESCO-O*NET crosswalk, ESCO Secretariat in collaboration with USDOL/ETA.",
+    status="selected", arabic="n/a", access="CSV download (sha256 manifest)",
+    limitations="4,253 rows; only exactMatch (498) + closeMatch (1,432) used; 2,607/2,609 ESCO URIs resolve in v1.2.1",
+    integration="integrated M3: kg/onet.py (O*NET tech skills -> 1,219 ESCO occupations)")
+add(id="onet", kind="dataset", name="O*NET Database", publisher="USDOL/ETA", version="31.0",
     url="https://www.onetcenter.org/database.html", license="CC BY 4.0 (downloadable files only)",
-    license_verified=V,
-    license_conditions=["cite version", "say 'includes information from the O*NET 30.3 Database'",
+    license_verified="2026-11-30",
+    license_conditions=["cite version", "say 'includes information from the O*NET 31.0 Database'",
                         "Web Services / Career Exploration Tools licensed separately", "third-party exceptions"],
-    attribution="This product includes information from the O*NET 30.3 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license.",
-    status="selected", arabic="no", access="bulk download (text/Excel/SQL), free",
-    limitations="US labour market; English only", integration="planned M3")
+    attribution="This product includes information from the O*NET 31.0 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the CC BY 4.0 license.",
+    status="selected", arabic="no", access="CSV download (occupation_data, software_skills, sample_of_reported_titles; sha256 manifests)",
+    limitations="US labour market; English only; tech lists broad (weak separation among IT occupations)",
+    integration="integrated M3: optional bm25+onet occupation scorer (not default)")
 add(id="world_bank_wdi", kind="dataset", name="World Bank Indicators API (WDI)", publisher="World Bank",
     version="rolling", url="https://datacatalog.worldbank.org/public-licenses",
     license="CC BY 4.0 + no implied endorsement / no logo use (per-indicator licence may differ)",
@@ -122,12 +124,12 @@ M = [
     ("jinaai/jina-reranker-v2-base-multilingual", "cc-by-nc-4.0", "non-commercial", "rejected"),
 ]
 BENCH = {  # outcome of scripts/bench_linking.py (eval/results/linking_*.json)
-    "intfloat/multilingual-e5-small": ("selected", "integrated: dense half of default RRF linker (best measured)"),
+    "intfloat/multilingual-e5-small": ("selected", "fallback linker (rrf-small) when e5-base fails the memory gate"),
     "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2":
         ("candidate", "benchmarked: ties e5-small RRF on tech/house/ar, worse on techwolf (-4.7 MRR)"),
-    "intfloat/multilingual-e5-base": ("candidate", "benchmark started, stopped by host memory pressure - UNMEASURED"),
-    "BAAI/bge-m3": ("candidate", "benchmark started, stopped by host memory pressure - UNMEASURED"),
-    "BAAI/bge-reranker-v2-m3": ("candidate", "queued after bge-m3; UNMEASURED"),
+    "intfloat/multilingual-e5-base": ("selected", "M3 default linker rrf:e5-base: test ar-xling +25.2 MRR vs rrf-small; English non-inferior; peak RSS 2.31 GiB"),
+    "BAAI/bge-m3": ("candidate", "UNMEASURED: memory gate refused (needs 5.23 GiB; host had 2.3-3.8 GiB free, page file capped by full C:)"),
+    "BAAI/bge-reranker-v2-m3": ("candidate", "UNMEASURED: memory gate refused (needs 5.23 GiB)"),
 }
 for mid, lic, note, st in M:
     st2, integ = BENCH.get(mid, (st.replace("selected-candidate", "candidate"), "not benchmarked"))

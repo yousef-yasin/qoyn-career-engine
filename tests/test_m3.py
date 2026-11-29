@@ -99,3 +99,70 @@ def test_cost_estimate_uses_list_prices():
 def test_cascade_disabled_by_default():
     from qoyn_career.analysis import esco_engine
     assert getattr(esco_engine, "CASCADE_ENABLED", False) is False
+
+
+# ------------------------------------------------------------- fallback chain, manifests, licences
+def test_every_system_has_a_calibration_file():
+    from importlib import resources
+    from qoyn_career.analysis.esco_engine import SYSTEMS
+    for _, _, _, cal in SYSTEMS:
+        assert resources.files("qoyn_career.data").joinpath(cal).is_file()
+
+
+def test_fallback_to_lexical_only_when_memory_gate_refuses(monkeypatch):
+    import qoyn_career.runtime.resources as R
+    from qoyn_career.analysis import esco_engine
+    from qoyn_career.kg import esco_store
+    monkeypatch.setattr(R, "check_model", lambda m, status=None: {"ok": False, "reason": "test"})
+    monkeypatch.setattr(esco_store, "load_esco_store", lambda *a, **k: EscoStore(
+        [{"uri": "s", "label": {"en": "SQL"}, "alt": {}}], []))
+    eng = esco_engine.build_default_engine()
+    assert eng.linker is None   # -> responses say "lexical-only (degraded)"
+
+
+def test_data_manifests_have_licence_url_and_sha256():
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1] / "data"
+    manifests = list(root.rglob("*.manifest.json"))
+    assert len(manifests) >= 6          # 2 ESCO + 3 O*NET + 1 crosswalk
+    for m in manifests:
+        d = json.loads(m.read_text("utf-8"))
+        assert len(d.get("sha256") or d.get("sha256_uncompressed")) == 64, m
+        if "url" in d:                  # O*NET / crosswalk manifests
+            assert d["licence"] and d["url"].startswith("https://")
+
+
+def test_selected_data_sources_have_dated_licence_checks():
+    from qoyn_career.sources.registry import load_registry
+    for s in load_registry().all():
+        if s.status == "selected" and s.kind in ("dataset", "benchmark", "model"):
+            assert s.license_verified[:4] == "2026", s.id
+        if "nc" in s.license.lower().replace("non-commercial", "nc").split("-") or "by-nc" in s.license.lower():
+            assert s.status == "rejected", s.id
+
+
+def test_onet_scorer_reorders_with_tech_overlap_and_ignores_without_data():
+    from qoyn_career.analysis.esco_engine import EscoCareerEngine
+    from qoyn_career.kg.onet import OnetTech
+    sk = [{"uri": f"s:{i}", "label": {"en": f"generic skill {i}"}, "alt": {}} for i in range(4)]
+    occ = [{"uri": u, "label": {"en": u}, "essential_skills": ["s:0", "s:1"], "optional_skills": []}
+           for u in ("o:a", "o:b")]
+    eng = EscoCareerEngine(EscoStore(sk, occ), None, crosswalk={"python": ["s:0"], "sql": ["s:1"], "git": ["s:2"]})
+    text = "Python, SQL and Git"
+    base = [r["occupation_uri"] for r in eng.recommend(text, scoring="bm25+onet")]   # no O*NET attached -> plain bm25
+    assert base[0] == "o:a"                                                          # tie broken by uri
+    eng.attach_onet(OnetTech(by_esco={"o:b": {"python", "git"}, "o:a": {"excel"}}))
+    assert eng.recommend(text, scoring="bm25+onet")[0]["occupation_uri"] == "o:b"
+
+
+def test_onet_boost_is_evidenced_and_cited():
+    from qoyn_career.analysis.esco_engine import EscoCareerEngine
+    from qoyn_career.kg.onet import OnetTech
+    sk = [{"uri": f"s:{i}", "label": {"en": f"generic skill {i}"}, "alt": {}} for i in range(3)]
+    occ = [{"uri": "o:b", "label": {"en": "b"}, "essential_skills": ["s:0", "s:1"], "optional_skills": []}]
+    eng = EscoCareerEngine(EscoStore(sk, occ), None, crosswalk={"python": ["s:0"], "sql": ["s:1"], "git": ["s:2"]})
+    eng.attach_onet(OnetTech(by_esco={"o:b": {"python", "git"}}))
+    r = eng.recommend("Python, SQL and Git", scoring="bm25+onet")[0]
+    assert r["onet_tech_matched"] == ["git", "python"] and r["sources"] == ["esco", "onet"]
+    assert "onet_tech_matched" not in eng.recommend("Python, SQL and Git")[0]      # default bm25: no O*NET claim

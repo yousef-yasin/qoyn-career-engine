@@ -1,0 +1,34 @@
+{
+ "system": "rrf:e5-base",
+ "p_correct_by_rank": {
+  "1": 0.365,
+  "2": 0.1825,
+  "3": 0.1387,
+  "4": 0.1241,
+  "5": 0.0803,
+  "6": 0.0657,
+  "7": 0.0365,
+  "8": 0.0438,
+  "9": 0.0292,
+  "10": 0.0219
+ },
+ "esco_version": "v1.2.1",
+ "fit_on": "validation tech+house (n=135)",
+ "test": {
+  "tech": {
+   "n": 336,
+   "ece_calibrated": 0.0132,
+   "ece_fixed_prior_0.6": 0.5045
+  },
+  "house": {
+   "n": 262,
+   "ece_calibrated": 0.0393,
+   "ece_fixed_prior_0.6": 0.5305
+  },
+  "techwolf": {
+   "n": 326,
+   "ece_calibrated": 0.0355,
+   "ece_fixed_prior_0.6": 0.5267
+  }
+ }
+}

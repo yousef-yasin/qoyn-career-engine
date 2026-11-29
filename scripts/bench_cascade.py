@@ -39,20 +39,21 @@ def runs(linker, cases):
 
 
 def main() -> int:
-    gate = check_model("intfloat/multilingual-e5-small")
+    size = sys.argv[1] if len(sys.argv) > 1 else "base"      # default linker since M3: rrf:e5-base
+    gate = check_model(f"intfloat/multilingual-e5-{size}")
     if not gate["ok"]:
         print("SKIPPED", gate)
         return 2
     store = B.load_esco_store()
     docs = store.documents("labels", langs=("en",))
-    linker = AgreementLinker(BM25Linker(docs), e5(docs, "small"))
+    linker = AgreementLinker(BM25Linker(docs), e5(docs, size))
     val = sum((B.dataset(d, "validation", store)["cases"] for d in ("tech", "house")), [])
     vr = runs(linker, val)
     rank_only = calibration.fit([r for r, _ in vr], [c["gold"] for c in val], K)
     agree_tab = fit_agreement_calibration(vr, [c["gold"] for c in val], K)
     verifier = ClaudeVerifier({u: s["label"].get("en", u) for u, s in store.skills.items()})
 
-    res = {"_meta": {"kind": "PUBLIC benchmark (TechWolf, CC BY 4.0), offline", "k": K,
+    res = {"_meta": {"kind": "PUBLIC benchmark (TechWolf, CC BY 4.0), offline", "k": K, "dense": f"multilingual-e5-{size}",
                      "fit_on": f"validation tech+house n={len(val)}", "model_priced": DEFAULT_MODEL,
                      "prices_usd_per_mtok": PRICES, "token_estimate": "chars/3.5 (NOT measured)",
                      "llm_accuracy": "NOT MEASURED (no API credentials in this session)"},

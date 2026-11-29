@@ -180,36 +180,56 @@ class EscoCareerEngine:
                 base.setdefault(u, (0.0, 0))
             scored = [(b + self.ONET_LAMBDA * on.get(u, 0.0) / m_o, u, n) for u, (b, n) in base.items()]
         scored.sort(key=lambda x: (-x[0], x[1]))
-        return [{"occupation_uri": u, "label": self.store.occupations[u]["label"].get(lang)
-                 or self.store.occupations[u]["label"].get("en"),
-                 "isco_group": self.store.occupations[u].get("isco_group"),
-                 "score": round(s, 4), "essential_demonstrated": n,
-                 "essential_total": len(self.store.occupations[u]["essential_skills"])}
-                for s, u, n in scored[:top_k]]
+        use_onet = scoring == "bm25+onet" and self.onet is not None
+        canon = set(self.tax_closure(text, declared)) if use_onet else set()
+        out = []
+        for s, u, n in scored[:top_k]:
+            item = {"occupation_uri": u, "label": self.store.occupations[u]["label"].get(lang)
+                    or self.store.occupations[u]["label"].get("en"),
+                    "isco_group": self.store.occupations[u].get("isco_group"),
+                    "score": round(s, 4), "essential_demonstrated": n,
+                    "essential_total": len(self.store.occupations[u]["essential_skills"]),
+                    "sources": ["esco"]}
+            if use_onet and canon & self.onet.skills_for(u):
+                item["onet_tech_matched"] = sorted(canon & self.onet.skills_for(u))   # evidence for the boost
+                item["sources"].append("onet")
+            out.append(item)
+        return out
 
 
-DEFAULT_SYSTEM = "rrf-small"   # selected in docs/STACK.md (BM25 + multilingual-e5-small, RRF)
+# Preference order, each selected + calibrated in docs/STACK.md. The first one whose model
+# passes the memory gate is used; otherwise lexical-only. The chosen system is named in output.
+SYSTEMS = (
+    ("rrf:e5-base", "base", "intfloat/multilingual-e5-base", "calibration_rrf_e5-base.json"),   # M3 default
+    ("rrf-small", "small", "intfloat/multilingual-e5-small", "calibration_rrf-small.json"),    # M2 default
+)
+DEFAULT_SYSTEM = SYSTEMS[0][0]
 
 
-def build_default_engine(semantic: bool = True) -> EscoCareerEngine:
-    """Full-ESCO engine. Falls back to lexical-only (flagged in output) without the semantic extra."""
+def build_default_engine(semantic: bool = True, systems=SYSTEMS) -> EscoCareerEngine:
+    """Full-ESCO engine with memory-gated fallback: e5-base -> e5-small -> lexical-only."""
     from importlib import resources
 
     from ..kg.esco_store import load_esco_store
     from ..linking import calibration
     from ..linking.linkers import BM25Linker, RRFLinker, e5
     from ..linking.profile_linker import ProfileLinker
+    from ..runtime.resources import check_model
 
     store = load_esco_store()
     pl = None
     if semantic:
-        try:
-            docs = store.documents("labels", langs=("en",))
-            linker = RRFLinker([BM25Linker(docs), e5(docs, "small")])
-            cal_path = resources.files("qoyn_career.data").joinpath(f"calibration_{DEFAULT_SYSTEM}.json")
-            pl = ProfileLinker(linker, calibration.load(cal_path), system=DEFAULT_SYSTEM)
-        except ImportError:
-            pl = None
+        docs = store.documents("labels", langs=("en",))
+        for name, size, model, cal_file in systems:
+            if not check_model(model)["ok"]:
+                continue
+            try:
+                linker = RRFLinker([BM25Linker(docs), e5(docs, size)])
+            except ImportError:
+                break
+            cal = calibration.load(resources.files("qoyn_career.data").joinpath(cal_file))
+            pl = ProfileLinker(linker, cal, system=name)
+            break
     return EscoCareerEngine(store, pl)
 
 

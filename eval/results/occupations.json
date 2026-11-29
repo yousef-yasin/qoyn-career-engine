@@ -3,55 +3,55 @@
   "seed": 13,
   "n": 300,
   "k": 5,
-  "linker": "rrf-small",
+  "linker": "rrf:e5-base",
   "esco_version": "v1.2.1"
  },
  "coverage": {
   "occ-synth": {
-   "recall@1": 72.33,
+   "recall@1": 73.67,
    "recall@10": 94.0,
-   "mrr": 80.26,
+   "mrr": 80.81,
    "isco4_recall@10": 99.67,
    "abstained": 0.0,
    "n": 300
   },
-  "seed-real": {
+  "seed-authored(n=5,exploratory)": {
    "recall@1": 0.0,
    "recall@10": 20.0,
-   "mrr": 8.64,
-   "isco4_recall@10": 80.0,
-   "abstained": 20.0,
+   "mrr": 8.1,
+   "isco4_recall@10": 60.0,
+   "abstained": 40.0,
    "n": 5,
    "ranks": {
     "en-ds-1": null,
     "en-web-1": 3,
     "en-sw-1": 14,
-    "ar-1": 37,
+    "ar-1": null,
     "ar-2": null
    }
   }
  },
  "idf_coverage": {
   "occ-synth": {
-   "recall@1": 69.0,
-   "recall@10": 94.0,
-   "mrr": 78.69,
+   "recall@1": 71.0,
+   "recall@10": 94.33,
+   "mrr": 79.8,
    "isco4_recall@10": 100.0,
    "abstained": 0.0,
    "n": 300
   },
-  "seed-real": {
+  "seed-authored(n=5,exploratory)": {
    "recall@1": 0.0,
    "recall@10": 20.0,
-   "mrr": 8.54,
-   "isco4_recall@10": 80.0,
-   "abstained": 20.0,
+   "mrr": 8.1,
+   "isco4_recall@10": 60.0,
+   "abstained": 40.0,
    "n": 5,
    "ranks": {
     "en-ds-1": null,
     "en-web-1": 3,
-    "en-sw-1": 15,
-    "ar-1": 37,
+    "en-sw-1": 14,
+    "ar-1": null,
     "ar-2": null
    }
   }
@@ -59,24 +59,49 @@
  "bm25": {
   "occ-synth": {
    "recall@1": 85.0,
-   "recall@10": 95.67,
-   "mrr": 89.0,
-   "isco4_recall@10": 99.67,
+   "recall@10": 95.33,
+   "mrr": 88.79,
+   "isco4_recall@10": 100.0,
    "abstained": 0.0,
    "n": 300
   },
-  "seed-real": {
+  "seed-authored(n=5,exploratory)": {
    "recall@1": 0.0,
    "recall@10": 20.0,
-   "mrr": 9.17,
-   "isco4_recall@10": 80.0,
-   "abstained": 20.0,
+   "mrr": 8.65,
+   "isco4_recall@10": 60.0,
+   "abstained": 40.0,
    "n": 5,
    "ranks": {
-    "en-ds-1": 32,
+    "en-ds-1": 31,
     "en-web-1": 3,
     "en-sw-1": 15,
-    "ar-1": 37,
+    "ar-1": null,
+    "ar-2": null
+   }
+  }
+ },
+ "bm25+onet": {
+  "occ-synth": {
+   "recall@1": 85.0,
+   "recall@10": 95.33,
+   "mrr": 88.79,
+   "isco4_recall@10": 100.0,
+   "abstained": 0.0,
+   "n": 300
+  },
+  "seed-authored(n=5,exploratory)": {
+   "recall@1": 0.0,
+   "recall@10": 60.0,
+   "mrr": 17.33,
+   "isco4_recall@10": 60.0,
+   "abstained": 40.0,
+   "n": 5,
+   "ranks": {
+    "en-ds-1": 5,
+    "en-web-1": 2,
+    "en-sw-1": 6,
+    "ar-1": null,
     "ar-2": null
    }
   }

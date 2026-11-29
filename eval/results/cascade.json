@@ -1,0 +1,120 @@
+{
+ "_meta": {
+  "kind": "PUBLIC benchmark (TechWolf, CC BY 4.0), offline",
+  "k": 10,
+  "dense": "multilingual-e5-base",
+  "fit_on": "validation tech+house n=135",
+  "model_priced": "claude-opus-5-5",
+  "prices_usd_per_mtok": {
+   "claude-opus-5-5": [
+    4.0,
+    20.0
+   ],
+   "claude-sonnet-5-5": [
+    2.0,
+    10.0
+   ],
+   "claude-haiku-5-5": [
+    0.1,
+    0.5
+   ]
+  },
+  "token_estimate": "chars/3.5 (NOT measured)",
+  "llm_accuracy": "NOT MEASURED (no API credentials in this session)"
+ },
+ "calibration_tables": {
+  "rank_only": {
+   "1": 0.365,
+   "2": 0.1825,
+   "3": 0.1387,
+   "4": 0.1241,
+   "5": 0.0803,
+   "6": 0.0657,
+   "7": 0.0365,
+   "8": 0.0438,
+   "9": 0.0292,
+   "10": 0.0219
+  },
+  "agree": {
+   "1": 0.55,
+   "2": 0.3,
+   "3": 0.15,
+   "4": 0.15,
+   "5": 0.1,
+   "6": 0.05,
+   "7": 0.1,
+   "8": 0.1,
+   "9": 0.05,
+   "10": 0.05
+  },
+  "disagree": {
+   "1": 0.3361,
+   "2": 0.1681,
+   "3": 0.1429,
+   "4": 0.1261,
+   "5": 0.084,
+   "6": 0.0756,
+   "7": 0.0336,
+   "8": 0.042,
+   "9": 0.0336,
+   "10": 0.0252
+  }
+ },
+ "tech": {
+  "n": 336,
+  "trigger_rate": 0.8601,
+  "p@1_agree": 0.7021,
+  "p@1_disagree": 0.2872,
+  "n_agree": 47,
+  "n_disagree": 289,
+  "ece_rank_only": 0.0132,
+  "ece_rank_agreement": 0.0229,
+  "mrr_stage1": 45.88,
+  "mrr_oracle_ceiling": 69.71,
+  "gold_in_topk_when_triggered": 0.6851,
+  "est_input_tokens_per_triggered_segment": 201,
+  "est_cost_usd_per_triggered_segment": {
+   "claude-opus-5-5": 0.002004,
+   "claude-sonnet-5-5": 0.001002,
+   "claude-haiku-5-5": 5e-05
+  }
+ },
+ "house": {
+  "n": 262,
+  "trigger_rate": 0.874,
+  "p@1_agree": 0.8788,
+  "p@1_disagree": 0.1834,
+  "n_agree": 33,
+  "n_disagree": 229,
+  "ece_rank_only": 0.0393,
+  "ece_rank_agreement": 0.0522,
+  "mrr_stage1": 36.48,
+  "mrr_oracle_ceiling": 54.21,
+  "gold_in_topk_when_triggered": 0.4891,
+  "est_input_tokens_per_triggered_segment": 225,
+  "est_cost_usd_per_triggered_segment": {
+   "claude-opus-5-5": 0.0021,
+   "claude-sonnet-5-5": 0.00105,
+   "claude-haiku-5-5": 5.3e-05
+  }
+ },
+ "techwolf": {
+  "n": 326,
+  "trigger_rate": 0.8957,
+  "p@1_agree": 0.7059,
+  "p@1_disagree": 0.1986,
+  "n_agree": 34,
+  "n_disagree": 292,
+  "ece_rank_only": 0.0355,
+  "ece_rank_agreement": 0.0422,
+  "mrr_stage1": 36.8,
+  "mrr_oracle_ceiling": 59.2,
+  "gold_in_topk_when_triggered": 0.5719,
+  "est_input_tokens_per_triggered_segment": 210,
+  "est_cost_usd_per_triggered_segment": {
+   "claude-opus-5-5": 0.00204,
+   "claude-sonnet-5-5": 0.00102,
+   "claude-haiku-5-5": 5.1e-05
+  }
+ }
+}
