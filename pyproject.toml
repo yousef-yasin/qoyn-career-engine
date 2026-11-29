@@ -9,7 +9,8 @@ description = "Evidence-based skill intelligence and career recommendation engin
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
-  # Reused, tested foundation (pinned commit; never vendored or modified here)
+  # Reused, tested foundation, pinned to an exact commit. In this same GitHub repo it is kept
+  # reachable by branch "skill-intelligence" and tag "skill-intelligence-v0.1.0" (never delete them).
   "qoyn-skill-intelligence @ git+https://github.com/yousef-yasin/qoyn-skill-intelligence.git@f8095b1",
 ]
 

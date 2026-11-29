@@ -3,13 +3,22 @@
 QOYN Career Engine is an evidence-based skill intelligence and career recommendation
 engine for QOYN.
 
-It builds on [`qoyn-skill-intelligence`](https://github.com/yousef-yasin/qoyn-skill-intelligence)
-(a pinned dependency) and grounds it in authoritative sources: **ESCO v1.2.1** (with
-Arabic labels) now, and O\*NET 30.3 and Jordanian labour-market data next.
+> **About this repository.** This GitHub repository now hosts **QOYN Career Engine** on
+> `main`. The earlier project, **QOYN Skill Intelligence** (v0.1.0), is preserved with
+> its full history on the branch
+> [`skill-intelligence`](https://github.com/yousef-yasin/qoyn-skill-intelligence/tree/skill-intelligence)
+> and the tag `skill-intelligence-v0.1.0`, both at commit `f8095b1`. The Career Engine
+> installs it as a dependency pinned to that exact commit (see `pyproject.toml`). Do not
+> delete that branch or tag.
+
+The engine builds on QOYN Skill Intelligence and grounds it in authoritative sources:
+**ESCO v1.2.1** (13,939 skills and 3,039 occupations, with Arabic labels), and the
+**O\*NET 31.0** database through the official ESCO–O\*NET crosswalk.
 
 Every output carries **evidence** (a quoted profile span or a source URI), a
-**confidence** value (an uncalibrated prior, and labelled as one), **citations**, and an
-**abstention** when evidence is too thin. No fixed accuracy is claimed. See
+**confidence** value (calibrated on public held-out data; see the docs), **citations**,
+and an **abstention** when evidence is too thin. No fixed accuracy is claimed, and no
+real-CV evaluation exists yet. See
 [docs/EVALUATION.md](docs/EVALUATION.md).
 
 ## Quick start
