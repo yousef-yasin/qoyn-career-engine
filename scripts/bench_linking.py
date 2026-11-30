@@ -47,11 +47,13 @@ SEED = 13
 
 
 def dataset(name: str, split: str, store) -> dict:
+    """Checksum-verified load; test splits are de-leaked against every validation split (M4)."""
+    from qoyn_career.evaluation.datasets import load_public
     p = DATA / f"{name}_{split}.csv"
     if not p.exists():
         p.parent.mkdir(parents=True, exist_ok=True)
         urllib.request.urlretrieve(HF.format(name=name, split=split), p)
-    return load_cases(p, store)
+    return load_public(f"techwolf-{name}-{split}", store)
 
 
 def ar_xling(store, n: int = 1000) -> dict:
@@ -93,6 +95,7 @@ def main() -> int:
     ap.add_argument("--systems", default="bm25,e5-small")
     ap.add_argument("--datasets", default="tech,house,techwolf,ar-xling")
     ap.add_argument("--split", default="test", choices=["test", "validation"])
+    ap.add_argument("--suffix", default="", help="result-file suffix, e.g. _m4")
     ap.add_argument("--baseline", default="bm25", help="system for paired-bootstrap deltas")
     ap.add_argument("--sample", type=int, default=0, help="seeded subsample per dataset (0 = all)")
     a = ap.parse_args()
@@ -107,11 +110,12 @@ def main() -> int:
         if d in sets and a.sample and len(sets[d]["cases"]) > a.sample:
             sets[d]["cases"] = random.Random(SEED).sample(sets[d]["cases"], a.sample)
 
-    out_path = ROOT / "eval" / "results" / f"linking_{a.split}{'_s' + str(a.sample) if a.sample else ''}.json"
+    out_path = ROOT / "eval" / "results" / f"linking_{a.split}{'_s' + str(a.sample) if a.sample else ''}{a.suffix}.json"
     results = json.loads(out_path.read_text("utf-8")) if out_path.exists() else {}
     results["_meta"] = {"esco_version": store.version, "seed": SEED, "split": a.split,
-                        "sample": a.sample, "datasets": {k: {"n": len(v["cases"]),
-                        "unresolved_labels": len(v["unresolved_labels"])} for k, v in sets.items()}}
+                        "sample": a.sample, "deleaked": True, "datasets": {k: {"n": len(v["cases"]),
+                        "unresolved_labels": len(v["unresolved_labels"]),
+                        "removed_for_leakage": v.get("removed_for_leakage", 0)} for k, v in sets.items()}}
     cache: dict = {}
     for s in a.systems.split(","):
         gates = [check_model(m) for m in models_needed(s) if m not in LOADED]   # already-loaded models cost nothing extra
@@ -123,6 +127,9 @@ def main() -> int:
         linker = build(s, store, cache)
         LOADED.update(models_needed(s))
         results[s] = {d: evaluate(linker, v["cases"]) for d, v in sets.items()}
+        from qoyn_career.evaluation.datasets import bootstrap_ci
+        for d in sets:
+            results[s][d]["mrr_ci95"] = bootstrap_ci(results[s][d]["per_query_mrr"])
         results[s]["_peak_rss_gib"] = round((peak_rss_bytes() or 0) / GiB, 2)
         print(s, json.dumps({d: (r["mrr"], r["rp@5"], r["ms_per_query"]) for d, r in results[s].items()
                              if not d.startswith("_")}), flush=True)

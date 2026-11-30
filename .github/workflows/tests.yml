@@ -13,4 +13,4 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e ".[dev]"
       - run: pytest -q
-      - run: qoyn-career eval eval/gold/seed_v0.jsonl > /dev/null
+      - run: qoyn-career eval eval/authored/seed_v0.jsonl > /dev/null

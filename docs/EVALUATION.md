@@ -13,7 +13,7 @@ gold set, along with that set's size and composition.
 | Abstention rate | Share of analyses that return `insufficient_evidence` | benchmark |
 | Assessability | Share of occupation requirement weight the engine can detect at all | per response |
 
-Run it with `qoyn-career eval eval/gold/seed_v0.jsonl`.
+Run it with `qoyn-career eval eval/authored/seed_v0.jsonl`.
 
 ## Baseline: `seed_v0` (8 hand-written cases, lexical extractor, 2026-11-29)
 `seed_v0` is a **smoke-test set and is not representative**. Use these numbers to catch

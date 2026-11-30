@@ -20,7 +20,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     sg = sub.add_parser("suggest")
     sg.add_argument("term")
     ev = sub.add_parser("eval")
-    ev.add_argument("gold", nargs="?", default="eval/gold/seed_v0.jsonl")
+    ev.add_argument("gold", nargs="?", default="eval/authored/seed_v0.jsonl")
     sub.add_parser("sources")
     ea = sub.add_parser("esco-analyze", help="full-ESCO analysis (occupation URI)")
     ea.add_argument("--occupation", required=True)

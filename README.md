@@ -31,7 +31,7 @@ qoyn-career sources
 qoyn-career analyze --occupation web_developer --text "JavaScript, CSS, PHP" --lang ar
 qoyn-career recommend --text "Python, SQL, statistics"
 qoyn-career suggest "machine learning"
-qoyn-career eval eval/gold/seed_v0.jsonl
+qoyn-career eval eval/authored/seed_v0.jsonl
 python scripts/fetch_esco_sample.py                 # regenerate the ESCO sample (network)
 
 # Full-ESCO engine (M2)
@@ -52,7 +52,9 @@ src/qoyn_career/
   analysis/       gap analysis, abstention, recommendation
   evaluation/     metrics and benchmark runner
   data/           sources.json, esco_sample.json (ESCO v1.2.1)
-eval/gold/        gold sets (JSONL)
+eval/datasets.json  dataset manifest (kind, licence, split, sha256)
+eval/authored/    developer-authored illustrative profiles (NOT real CVs)
+eval/results/     benchmark outputs
 docs/             SOURCES, SOURCE_REGISTRY, STACK, ARCHITECTURE, EVALUATION, ROADMAP
 ```
 

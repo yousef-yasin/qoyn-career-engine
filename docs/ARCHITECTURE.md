@@ -23,7 +23,7 @@
         │
         ▼
  evaluation/   metrics (P/R/F1, R@k, MRR, nDCG, ECE, citation validity, abstention)
-               benchmark runner over eval/gold/*.jsonl
+               benchmark runner; datasets registered in eval/datasets.json
 ```
 
 ## Design principles

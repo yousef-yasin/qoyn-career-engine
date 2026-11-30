@@ -50,7 +50,7 @@ def synth(engine: EscoCareerEngine, n: int, k: int):
 
 def seed_real():
     g = load_esco_graph()
-    rows = [json.loads(l) for l in (ROOT / "eval/gold/seed_v0.jsonl").read_text("utf-8").splitlines() if l.strip()]
+    rows = [json.loads(l) for l in (ROOT / "eval/authored/seed_v0.jsonl").read_text("utf-8").splitlines() if l.strip()]
     return [{"text": r["text"], "gold": g.occupation(r["gold_occupation"]).uri, "id": r["id"]}
             for r in rows if r.get("gold_occupation")]
 
