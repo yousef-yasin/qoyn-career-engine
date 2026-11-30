@@ -15,3 +15,8 @@ data/onet/**/*.csv
 data/crosswalks/*.csv
 .bench_*.log
 .cal.log
+
+# Private annotation data must never enter git (M4)
+private/
+**/cv-gold/**
+*.cv.txt

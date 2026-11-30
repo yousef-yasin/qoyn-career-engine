@@ -1,0 +1,25 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "QOYN CV annotation record (one annotator, one CV)",
+ "description": "Stored OUTSIDE git only. Validated by qoyn_career.annotation.core.validate_record.",
+ "type": "object",
+ "required": ["doc_id", "person_id", "consent_id", "language", "annotator_id", "text_sha256", "skills", "occupation"],
+ "properties": {
+  "doc_id": {"type": "string"},
+  "person_id": {"type": "string", "description": "pseudonymous; used for person-level splits"},
+  "consent_id": {"type": "string"},
+  "language": {"enum": ["ar", "en", "mixed"]},
+  "annotator_id": {"type": "string"},
+  "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the SCRUBBED text annotated"},
+  "skills": {"type": "array", "items": {
+   "type": "object", "required": ["esco_uri", "start", "end", "evidence_type"],
+   "properties": {
+    "esco_uri": {"type": "string", "description": "http://data.europa.eu/esco/skill/... or NO_ESCO_MATCH"},
+    "start": {"type": "integer", "minimum": 0}, "end": {"type": "integer"},
+    "evidence_type": {"enum": ["explicit_list", "project_usage", "contextual", "weak_claim"]},
+    "note": {"type": "string"}}}},
+  "occupation": {"type": "object", "required": ["esco_uri", "isco4"], "properties": {
+   "esco_uri": {"type": "string", "description": "http://data.europa.eu/esco/occupation/... or UNSURE"},
+   "isco4": {"type": "string", "pattern": "^[0-9]{4}$"}}}
+ }
+}
