@@ -18,11 +18,17 @@ _TASHKEEL = re.compile(r"[ؗ-ًؚ-ْـ]")
 _TOKEN = re.compile(r"[\w+#]+", re.UNICODE)
 
 
+_VARIANTS = str.maketrans({"ک": "ك", "ی": "ي", "ہ": "ه",  # ک ی ہ
+                           **{chr(0x0660 + i): str(i) for i in range(10)},             # ٠-٩
+                           **{chr(0x06F0 + i): str(i) for i in range(10)}})            # ۰-۹
+
+
 def normalize(text: str) -> str:
     """Lower-case; Arabic: strip diacritics/tatweel, unify alef/ya/ta-marbuta."""
     t = _TASHKEEL.sub("", (text or "").lower())
     t = re.sub("[أإآ]", "ا", t)   # أ إ آ -> ا
     t = t.replace("ى", "ي").replace("ة", "ه")  # ى->ي, ة->ه
+    t = t.translate(_VARIANTS)   # Persian-form letters, Arabic-Indic / Eastern digits (M4)
     return t
 
 

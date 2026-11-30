@@ -1,0 +1,63 @@
+import pytest
+
+from qoyn_career.linking.profile_linker import SEGMENT_MODES, WAW_STOPWORDS, segment
+from qoyn_career.retrieval.hybrid import normalize, tokenize
+
+CASES = [
+    "خبرة في Python و SQL وتحليل البيانات باستخدام pandas",
+    "تطوير الويب وواجهات المستخدم، والبرمجة بلغة Java",
+    "Skills: Python, SQL, Docker\nI help customers daily.",
+    "Built REST APIs, unit tests and CI pipelines; mentored juniors",
+    "",
+]
+
+
+@pytest.mark.parametrize("mode", SEGMENT_MODES)
+@pytest.mark.parametrize("text", CASES)
+def test_offsets_always_index_original_text(text, mode):
+    for s in segment(text, mode=mode):
+        assert text[s.start:s.end] == s.text and s.text == s.text.strip()
+
+
+def texts(t, mode="aggressive+en"):
+    return [s.text for s in segment(t, mode=mode)]
+
+
+def test_waw_conjunction_split_on_arabic_words_and_latin_terms():
+    assert texts(CASES[0]) == ["خبرة في Python", "SQL", "تحليل البيانات باستخدام pandas"]
+
+
+def test_waw_root_letter_words_are_not_split():
+    # "ويب" (web) and "واجهات" (interfaces) begin with a root waw; only the conjunction is cut
+    assert texts(CASES[1]) == ["تطوير الويب", "واجهات المستخدم", "البرمجة بلغة Java"]
+    assert texts("تصميم واجهة المستخدم") == ["تصميم واجهة المستخدم"]
+    assert {"ويب", "واجهة", "وظيفة"} <= WAW_STOPWORDS
+
+
+def test_conservative_mode_only_splits_safe_cases():
+    assert texts("الأمن السيبراني واختبار الاختراق", "conservative") == ["الأمن السيبراني واختبار الاختراق"]
+    assert texts("الأمن السيبراني واختبار الاختراق", "aggressive") == ["الأمن السيبراني", "اختبار الاختراق"]
+    assert texts("البرمجة والتصميم", "conservative") == ["البرمجة", "التصميم"]
+
+
+def test_english_lists_split_on_commas_and_and():
+    assert texts("Built REST APIs, unit tests, docs and CI pipelines") == [
+        "Built REST APIs", "unit tests", "docs", "CI pipelines"]
+    # Known limitation (rule fixed on validation): a 1-comma list "A, B and C" is not split.
+    assert texts(CASES[3]) == ["Built REST APIs, unit tests and CI pipelines", "mentored juniors"]
+    assert texts("I enjoy reading and writing") == ["I enjoy reading and writing"]   # not a list
+    assert texts(CASES[3], "m3") == ["Built REST APIs, unit tests and CI pipelines", "mentored juniors"]
+
+
+def test_arabic_comma_and_semicolon():
+    assert texts("Python، SQL؛ Docker") == ["Python", "SQL", "Docker"]
+
+
+def test_normalization_spelling_variants_and_digits():
+    assert normalize("خبرة ٣ سنوات") == normalize("خبرة 3 سنوات")
+    assert normalize("۵") == "5"
+    assert normalize("کمپیوتر") == normalize("كمپيوتر")          # Persian kaf/yeh -> Arabic
+    assert normalize("الإحصاء") == normalize("الاحصاء")           # hamza-alef variants
+    assert normalize("مُبَرْمِج") == normalize("مبرمج")            # diacritics stripped
+    assert normalize("بـرمجة") == normalize("برمجة")               # tatweel stripped
+    assert tokenize("Python و SQL") == ["python", "و", "sql"]
