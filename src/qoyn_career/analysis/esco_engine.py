@@ -22,6 +22,7 @@ from ..understanding.extractors import LexicalExtractor
 SHOW = 0.5
 HIERARCHY_DISCOUNT = 0.7
 MIN_LINKED_SKILLS = 3
+EXACT_MARGIN = 0.05   # M4: chosen on synthetic validation (precision@1 98.2% clean / 64.9% noisy at >=74% coverage)
 REL_W = {"essential": 1.0, "optional": 0.3}
 
 
@@ -194,6 +195,16 @@ class EscoCareerEngine:
                 item["onet_tech_matched"] = sorted(canon & self.onet.skills_for(u))   # evidence for the boost
                 item["sources"].append("onet")
             out.append(item)
+        if out:
+            # M4 selective answering: exact occupation only when top-1 clearly leads; otherwise
+            # the engine commits to the ISCO-4 family. Margin chosen on validation (synthetic).
+            s1 = out[0]["score"]
+            s2 = out[1]["score"] if len(out) > 1 else 0.0
+            margin = (s1 - s2) / s1 if s1 else 0.0
+            fam = (out[0].get("isco_group") or "")[:4]
+            out[0]["answer_level"] = "exact" if margin >= EXACT_MARGIN else "family"
+            out[0]["top1_margin"] = round(margin, 4)
+            out[0]["family_isco4"] = fam
         return out
 
 

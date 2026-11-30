@@ -106,3 +106,9 @@ def test_distinct_mentions_reinforce_but_same_span_does_not():
     assert combine_distinct([a, b, d]) == pytest.approx(0.8)
     assert combine_distinct([a, b, c]) == pytest.approx(1 - 0.2 * 0.2)
     assert combine_distinct([Evidence("declared", "profile", "declared_skills", "sql", 0.5), a]) == pytest.approx(0.8)
+
+
+def test_selective_answer_level(eng):
+    recs = eng.recommend("Python developer. SQL queries. statistics work.")
+    assert recs[0]["answer_level"] in ("exact", "family") and "top1_margin" in recs[0]
+    assert recs[0]["answer_level"] == ("exact" if recs[0]["top1_margin"] >= 0.05 else "family")

@@ -1,0 +1,70 @@
+{
+ "_meta": {
+  "kind": "AUTHORED (developer-written, NOT real CVs), n=5, exploratory"
+ },
+ "en-ds-1": {
+  "bm25": {
+   "rank": 29,
+   "family_top5": true,
+   "level": "exact"
+  },
+  "bm25+onet": {
+   "rank": 4,
+   "family_top5": true,
+   "level": "exact"
+  },
+  "linked_skills": 7
+ },
+ "en-web-1": {
+  "bm25": {
+   "rank": 4,
+   "family_top5": true,
+   "level": "exact"
+  },
+  "bm25+onet": {
+   "rank": 2,
+   "family_top5": true,
+   "level": "exact"
+  },
+  "linked_skills": 6
+ },
+ "en-sw-1": {
+  "bm25": {
+   "rank": 15,
+   "family_top5": false,
+   "level": "family"
+  },
+  "bm25+onet": {
+   "rank": 6,
+   "family_top5": false,
+   "level": "exact"
+  },
+  "linked_skills": 8
+ },
+ "ar-1": {
+  "bm25": {
+   "rank": 18,
+   "family_top5": true,
+   "level": "exact"
+  },
+  "bm25+onet": {
+   "rank": 3,
+   "family_top5": true,
+   "level": "exact"
+  },
+  "linked_skills": 6
+ },
+ "ar-2": {
+  "bm25": {
+   "rank": "abstain",
+   "family_top5": null,
+   "level": null
+  },
+  "bm25+onet": {
+   "rank": "abstain",
+   "family_top5": null,
+   "level": null
+  },
+  "linked_skills": 2
+ }
+}
