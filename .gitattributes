@@ -1,0 +1,3 @@
+# Checksummed evaluation data must be byte-identical on every OS (M4)
+eval/authored/** -text
+eval/datasets.json -text
