@@ -56,7 +56,8 @@ def test_analyze_uses_semantic_lexical_and_hierarchy_evidence(eng):
     assert st["statistics"]["status"] == "demonstrated"
     kinds = {e["kind"] for e in st["SQL"]["evidence"]}
     assert {"profile_span"} <= kinds                                           # lexical via crosswalk
-    assert st["SQL"]["confidence"] > st["statistics"]["confidence"]            # two sources > one
+    # M4: lexical + semantic evidence on the SAME words counts once (no double counting)
+    assert st["SQL"]["confidence"] == pytest.approx(0.8)
     assert r["verdict"] == "assessed" and r["citations"][0]["source_id"] == "esco"
 
 
@@ -94,3 +95,14 @@ def test_idf_downweights_ubiquitous_skills():
             "optional_skills": []} for i in range(3)]
     e = EscoCareerEngine(EscoStore(SK, occ), None, crosswalk={})
     assert e.idf["s:sql"] > e.idf["s:cust"] >= 1.0   # in 1 of 3 occupations vs all 3
+
+
+def test_distinct_mentions_reinforce_but_same_span_does_not():
+    from qoyn_career.evidence.model import Evidence, combine_distinct
+    a = Evidence("profile_span", "profile", "10-13", "SQL", 0.6)
+    b = Evidence("semantic_link", "profile", "0-20", "Queries in SQL daily", 0.8)    # overlaps a
+    c = Evidence("semantic_link", "profile", "40-55", "SQL tuning work", 0.8)        # separate mention
+    d = Evidence("hierarchy", "profile", "10-13|narrower:s:x", "SQL", 0.56)          # derived from a
+    assert combine_distinct([a, b, d]) == pytest.approx(0.8)
+    assert combine_distinct([a, b, c]) == pytest.approx(1 - 0.2 * 0.2)
+    assert combine_distinct([Evidence("declared", "profile", "declared_skills", "sql", 0.5), a]) == pytest.approx(0.8)

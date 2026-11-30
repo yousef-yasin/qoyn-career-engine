@@ -64,6 +64,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="validation", choices=["validation", "test"])
     ap.add_argument("--system", default="rrf-small", choices=["rrf-small", "rrf-base"])
+    ap.add_argument("--calibrated", action="store_true", help="M4 per-link calibrator + frozen threshold")
+    ap.add_argument("--modes", default=",".join(SEGMENT_MODES))
     a = ap.parse_args()
     size = a.system.split("-")[1]
     model = f"intfloat/multilingual-e5-{size}"
@@ -76,11 +78,19 @@ def main() -> int:
     cal_file = "calibration_rrf-small.json" if size == "small" else "calibration_rrf_e5-base.json"
     cal = calibration.load(B.ROOT / "src" / "qoyn_career" / "data" / cal_file)
     linker = RRFLinker([BM25Linker(docs), e5(docs, size)])
+    lcal = thr = None
+    if a.calibrated:
+        from qoyn_career.linking.scored import FeatureLinker, LinkCalibrator
+        lc_path = B.ROOT / "src" / "qoyn_career" / "data" / ("link_calibrator_rrf-small.json" if size == "small"
+                                                             else "link_calibrator_rrf_e5-base.json")
+        linker = FeatureLinker(BM25Linker(docs), e5(docs, size))
+        lcal, thr = LinkCalibrator.load(lc_path), json.loads(lc_path.read_text("utf-8"))["threshold"]
     sets = profiles(store, pools(store)[a.split], SPLIT_SEED[a.split])
     res = {"_meta": {"kind": "SYNTHETIC", "split": a.split, "system": a.system, "k": K, "n_per_lang": N,
                      "seed": SPLIT_SEED[a.split], "pool": "disjoint 50/50 skill pools (seed 7)"}}
     ar_labels = [s["label"]["ar"] for s in store.skills.values() if s["label"].get("ar")]
-    for mode in SEGMENT_MODES:
+    res["_meta"]["calibrated"] = a.calibrated
+    for mode in a.modes.split(","):
         res[mode] = {"over_segmentation_ar_labels": round(sum(1 for l in ar_labels
                                                                if len(segment(l, mode=mode)) > 1) / len(ar_labels), 4)}
         for lang, cases in sets.items():
@@ -89,12 +99,17 @@ def main() -> int:
                 segs = segment(c["text"], mode=mode)
                 seg_texts += [s.text for s in segs]
                 idx += [i] * len(segs)
-            runs = linker.rank(seg_texts, 3)
             found = [set() for _ in cases]
-            for i, run in zip(idx, runs):
-                for r, (u, _) in enumerate(run, 1):
-                    if calibration.apply(cal, r) >= 0.15:
-                        found[i].add(u)
+            if lcal is not None:
+                for i, row in zip(idx, linker.rank_features(seg_texts, 3)):
+                    for u, f in row:
+                        if lcal.prob(f) >= thr:
+                            found[i].add(u)
+            else:
+                for i, run in zip(idx, linker.rank(seg_texts, 3)):
+                    for r, (u, _) in enumerate(run, 1):
+                        if calibration.apply(cal, r) >= 0.15:
+                            found[i].add(u)
             rec = [len(f & c["gold"]) / len(c["gold"]) for f, c in zip(found, cases)]
             prec = [len(f & c["gold"]) / len(f) if f else 0.0 for f, c in zip(found, cases)]
             res[mode][lang] = {"recall": round(100 * sum(rec) / len(rec), 2), "recall_ci95": bootstrap_ci(rec),
@@ -104,7 +119,7 @@ def main() -> int:
             print(mode, lang, res[mode][lang]["recall"], res[mode][lang]["recall_ci95"],
                   res[mode][lang]["precision"], res[mode][lang]["segments_per_profile"], flush=True)
         print(mode, "over-segmentation of single AR labels:", res[mode]["over_segmentation_ar_labels"])
-    out = B.ROOT / "eval" / "results" / f"segmentation_{a.split}_{a.system}.json"
+    out = B.ROOT / "eval" / "results" / f"segmentation_{a.split}_{a.system}{'_calibrated' if a.calibrated else ''}.json"
     out.write_text(json.dumps(res, indent=1, ensure_ascii=False) + "\n", "utf-8")
     print("->", out)
     return 0

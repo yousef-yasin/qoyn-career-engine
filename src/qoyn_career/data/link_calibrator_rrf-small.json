@@ -1,0 +1,27 @@
+{
+ "features": [
+  "bias",
+  "cos",
+  "cos_rel_top1",
+  "dense_gap12",
+  "agree",
+  "rank1",
+  "rank2",
+  "in_bm25_top10",
+  "bm25_rank1"
+ ],
+ "weights": [
+  -6.863119844871964,
+  5.781939400239584,
+  39.568680788164244,
+  19.70457155688021,
+  -0.4417325210194663,
+  0.4138111442494475,
+  -0.009760196715810503,
+  0.44848933474738756,
+  1.0327266737160186
+ ],
+ "threshold": 0.14,
+ "fit_on": "validation n=178 sentences",
+ "dense": "intfloat/multilingual-e5-small"
+}

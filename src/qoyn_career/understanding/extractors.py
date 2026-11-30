@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass
 from typing import Callable, Iterable, List, Optional, Protocol
 
@@ -37,6 +38,27 @@ def _merge(items: List[SkillEvidence]) -> List[SkillEvidence]:
     return list(out.values())
 
 
+# M4: everyday English words that are also skill aliases. Fixed a priori from an authored
+# hard-negative set; checked for zero recall loss on public validation before adoption.
+AMBIGUOUS_WORDS = frozenset({"excel", "react", "node", "flask", "security"})
+_PARTICLES = re.compile(r"^\s+(at|to|of|in|on|with|quickly|fast|well|against|guard|guards|officer)\b", re.I)
+
+
+def ambiguous_mention_ok(text: str, start: int, end: int) -> bool:
+    """Keep a bare ambiguous-word mention only with skill-like context."""
+    word = text[start:end]
+    if word.lower() not in AMBIGUOUS_WORDS:
+        return True
+    line_start = max(text.rfind(c, 0, start) for c in "\n.;")
+    line_end = min([i for i in (text.find(c, end) for c in "\n.;") if i >= 0] or [len(text)])
+    segment = text[line_start + 1:line_end]
+    if ":" in segment[: start - line_start] or segment.count(",") + segment.count("،") >= 2:
+        return True                      # list-like segment ("Skills: Excel, React, Node")
+    if not word[:1].isupper():
+        return False                     # "I excel at", "react quickly", "each node", "security guard"
+    return not _PARTICLES.match(text[end:])
+
+
 class LexicalExtractor:
     def __init__(self):
         self.tax = load_default_taxonomy()
@@ -44,10 +66,13 @@ class LexicalExtractor:
 
     def extract(self, text: str, declared: Iterable[str] = ()) -> List[SkillEvidence]:
         items: List[SkillEvidence] = []
-        for m in self._ex.extract(text or ""):
+        text = text or ""
+        for m in self._ex.extract(text):
             ev = [Evidence("profile_span", "profile", f"{e['start']}-{e['end']}", e["text"],
-                           STRENGTH["profile_span"]) for e in m.evidence]
-            items.append(SkillEvidence(m.skill_id, ev))
+                           STRENGTH["profile_span"]) for e in m.evidence
+                  if ambiguous_mention_ok(text, e["start"], e["end"])]
+            if ev:
+                items.append(SkillEvidence(m.skill_id, ev))
         known, _ = self.tax.split_and_resolve(list(declared))
         for sid in known:
             items.append(SkillEvidence(sid, [Evidence("declared", "profile", "declared_skills", sid,

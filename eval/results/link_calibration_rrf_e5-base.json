@@ -1,0 +1,113 @@
+{
+ "_meta": {
+  "kind": "PUBLIC (TechWolf, CC BY 4.0)",
+  "dense": "intfloat/multilingual-e5-base",
+  "k": 3,
+  "fit_on": "validation n=178 sentences",
+  "threshold_chosen_on_validation": 0.14,
+  "features": [
+   "bias",
+   "cos",
+   "cos_rel_top1",
+   "dense_gap12",
+   "agree",
+   "rank1",
+   "rank2",
+   "in_bm25_top10",
+   "bm25_rank1"
+  ]
+ },
+ "tech": {
+  "n_sentences": 416,
+  "n_no_esco_skill_sentences": 87,
+  "n_gold_links": 566,
+  "ece_rank_only": 0.0669,
+  "ece_feature": 0.0243,
+  "auroc_rank_only": 0.6437,
+  "auroc_feature": 0.7244,
+  "m3_rank_min_p_0.15": {
+   "link_precision": 19.71,
+   "precision_ci95": [
+    16.95,
+    22.24
+   ],
+   "link_recall": 28.98,
+   "f1": 23.46,
+   "links_kept": 832,
+   "no_esco_sentences_with_a_link_pct": 100.0
+  },
+  "feature_threshold": {
+   "link_precision": 25.64,
+   "precision_ci95": [
+    21.43,
+    28.75
+   ],
+   "link_recall": 26.5,
+   "f1": 26.06,
+   "links_kept": 585,
+   "no_esco_sentences_with_a_link_pct": 88.5
+  }
+ },
+ "house": {
+  "n_sentences": 326,
+  "n_no_esco_skill_sentences": 64,
+  "n_gold_links": 527,
+  "ece_rank_only": 0.0989,
+  "ece_feature": 0.0407,
+  "auroc_rank_only": 0.6569,
+  "auroc_feature": 0.7468,
+  "m3_rank_min_p_0.15": {
+   "link_precision": 16.56,
+   "precision_ci95": [
+    13.8,
+    19.33
+   ],
+   "link_recall": 20.49,
+   "f1": 18.32,
+   "links_kept": 652,
+   "no_esco_sentences_with_a_link_pct": 100.0
+  },
+  "feature_threshold": {
+   "link_precision": 23.91,
+   "precision_ci95": [
+    18.59,
+    27.14
+   ],
+   "link_recall": 17.65,
+   "f1": 20.31,
+   "links_kept": 389,
+   "no_esco_sentences_with_a_link_pct": 84.4
+  }
+ },
+ "techwolf": {
+  "n_sentences": 326,
+  "n_no_esco_skill_sentences": 0,
+  "n_gold_links": 582,
+  "ece_rank_only": 0.061,
+  "ece_feature": 0.0144,
+  "auroc_rank_only": 0.6319,
+  "auroc_feature": 0.7027,
+  "m3_rank_min_p_0.15": {
+   "link_precision": 20.86,
+   "precision_ci95": [
+    17.94,
+    23.93
+   ],
+   "link_recall": 23.37,
+   "f1": 22.04,
+   "links_kept": 652,
+   "no_esco_sentences_with_a_link_pct": 0.0
+  },
+  "feature_threshold": {
+   "link_precision": 25.05,
+   "precision_ci95": [
+    19.99,
+    28.32
+   ],
+   "link_recall": 19.76,
+   "f1": 22.09,
+   "links_kept": 459,
+   "no_esco_sentences_with_a_link_pct": 0.0
+  }
+ }
+}

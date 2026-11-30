@@ -35,6 +35,13 @@ rows.append({"id": "authored-seed-v0", "kind": "authored", "split": "test", "lan
              "rows": sum(1 for l in seed.read_text("utf-8").splitlines() if l.strip()), "sha256": sha256_file(seed),
              "provenance": "Hand-written by the developer (Claude) in M1 as illustrative profiles. NOT real CVs. "
                            "Exploratory only; never used for tuning."})
+hn = ROOT / "eval" / "authored" / "hard_negatives_v1.jsonl"
+rows.append({"id": "authored-hard-negatives-v1", "kind": "authored", "split": "test", "language": "en+ar",
+             "file": str(hn.relative_to(ROOT)).replace("\\", "/"), "location": "repo",
+             "licence": "project-internal", "licence_verified": "n/a", "version": "v1 (M4)",
+             "rows": sum(1 for l in hn.read_text("utf-8").splitlines() if l.strip()), "sha256": sha256_file(hn),
+             "provenance": "Hand-written by the developer (Claude) in M4: common-word alias traps and "
+                           "ambiguous positives. NOT real CVs. Regression test only; not an accuracy claim."})
 rows.append({"id": "synthetic-esco", "kind": "synthetic", "split": "generated", "language": "en/ar",
              "file": None, "location": "generated", "licence": "derived from ESCO v1.2.1 (Decision 2011/833/EU)",
              "licence_verified": "2026-11-29", "version": "seeded generators in scripts/bench_*.py",

@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import Dict, Iterable, List, Optional
 
-from ..evidence.model import Evidence, combine
+from ..evidence.model import Evidence, combine, combine_distinct
 from ..kg.esco_store import EscoStore
 from ..kg.graph import load_esco_graph
 from ..sources.registry import load_registry
@@ -59,7 +59,7 @@ class EscoCareerEngine:
         if self.linker is not None and text:
             for uri, items in self.linker.link(text).items():
                 ev.setdefault(uri, []).extend(items)
-        return ev
+        return tag_evidence_types(text or "", ev)
 
     def tax_closure(self, text: str, declared: Iterable[str] = ()) -> List[str]:
         """Canonical (qoyn-skill-intelligence) skills in the profile, incl. implied ones."""
@@ -71,10 +71,10 @@ class EscoCareerEngine:
         via = []
         for child in self.children.get(uri, []):
             for e in ev.get(child, []):
-                via.append(Evidence("hierarchy", e.source_id, f"narrower:{child}", e.quote,
+                via.append(Evidence("hierarchy", e.source_id, f"{e.locator}|narrower:{child}", e.quote,
                                     round(e.strength * HIERARCHY_DISCOUNT, 4)))
         allev = direct + via
-        return (combine([e.strength for e in allev]) if allev else 0.0), allev
+        return (combine_distinct(allev) if allev else 0.0), allev
 
     # ----------------------------------------------------------- analysis
     def analyze(self, occupation_uri: str, text: str = "", declared: Iterable[str] = (), lang: str = "en",
@@ -199,9 +199,9 @@ class EscoCareerEngine:
 
 # Preference order, each selected + calibrated in docs/STACK.md. The first one whose model
 # passes the memory gate is used; otherwise lexical-only. The chosen system is named in output.
-SYSTEMS = (
-    ("rrf:e5-base", "base", "intfloat/multilingual-e5-base", "calibration_rrf_e5-base.json"),   # M3 default
-    ("rrf-small", "small", "intfloat/multilingual-e5-small", "calibration_rrf-small.json"),    # M2 default
+SYSTEMS = (  # (name, e5 size, model, M3 rank table, M4 per-link calibrator)
+    ("rrf:e5-base", "base", "intfloat/multilingual-e5-base", "calibration_rrf_e5-base.json", "link_calibrator_rrf_e5-base.json"),
+    ("rrf-small", "small", "intfloat/multilingual-e5-small", "calibration_rrf-small.json", "link_calibrator_rrf-small.json"),
 )
 DEFAULT_SYSTEM = SYSTEMS[0][0]
 
@@ -212,7 +212,10 @@ def build_default_engine(semantic: bool = True, systems=SYSTEMS) -> EscoCareerEn
 
     from ..kg.esco_store import load_esco_store
     from ..linking import calibration
-    from ..linking.linkers import BM25Linker, RRFLinker, e5
+    import json as _json
+
+    from ..linking.linkers import BM25Linker, e5
+    from ..linking.scored import FeatureLinker, LinkCalibrator
     from ..linking.profile_linker import ProfileLinker
     from ..runtime.resources import check_model
 
@@ -220,18 +223,50 @@ def build_default_engine(semantic: bool = True, systems=SYSTEMS) -> EscoCareerEn
     pl = None
     if semantic:
         docs = store.documents("labels", langs=("en",))
-        for name, size, model, cal_file in systems:
+        for name, size, model, cal_file, link_cal in systems:
             if not check_model(model)["ok"]:
                 continue
             try:
-                linker = RRFLinker([BM25Linker(docs), e5(docs, size)])
+                linker = FeatureLinker(BM25Linker(docs), e5(docs, size))
             except ImportError:
                 break
-            cal = calibration.load(resources.files("qoyn_career.data").joinpath(cal_file))
-            pl = ProfileLinker(linker, cal, system=name)
+            data = resources.files("qoyn_career.data")
+            lc = data.joinpath(link_cal)
+            thr = _json.loads(lc.read_text("utf-8"))["threshold"]
+            pl = ProfileLinker(linker, calibration.load(data.joinpath(cal_file)), system=name,
+                               calibrator=LinkCalibrator.load(lc), threshold=thr)
             break
     return EscoCareerEngine(store, pl)
 
 
 # LLM cascade (linking/cascade.py) stays OFF until docs/STACK.md records a measured gain.
 CASCADE_ENABLED = False
+
+
+def tag_evidence_types(text: str, ev: Dict[str, List[Evidence]]) -> Dict[str, List[Evidence]]:
+    """Attach a descriptive evidence_type to every item (M4; does not change strength)."""
+    import dataclasses
+
+    from ..evidence.model import _span, evidence_type_for
+    from ..linking.profile_linker import segment
+
+    segs = segment(text)
+    lines = text.splitlines() or [text]
+
+    def list_like(seg) -> bool:
+        line = next((l for l in lines if seg.text in l), seg.text)
+        return len(seg.text.split()) <= 4 and (":" in line or line.count(",") + line.count("،") >= 2)
+
+    out: Dict[str, List[Evidence]] = {}
+    for uri, items in ev.items():
+        tagged = []
+        for e in items:
+            if e.kind == "declared":
+                t = "declared"
+            else:
+                sp = _span(e)
+                seg = next((s for s in segs if sp and s.start < sp[1] and sp[0] < s.end), None)
+                t = evidence_type_for(seg.text, list_like(seg)) if seg else "contextual"
+            tagged.append(dataclasses.replace(e, evidence_type=t))
+        out[uri] = tagged
+    return out

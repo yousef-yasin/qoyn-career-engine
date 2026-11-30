@@ -110,24 +110,36 @@ def segment(text: str, min_chars: int = 2, mode: str = "aggressive+en") -> List[
 
 
 class ProfileLinker:
-    """Wraps any linker (``rank(texts, k)``) + a rank-calibration table."""
+    """Wraps a linker + calibration.
 
-    def __init__(self, linker, calib: Dict[int, float], top_k: int = 3, min_p: float = 0.15,
-                 system: str = ""):
-        self.linker, self.calib, self.top_k, self.min_p = linker, calib, top_k, min_p
+    M4 default: ``calibrator`` (per-link logistic, linking/scored.py) with a ``threshold``
+    frozen on validation; requires a linker with ``rank_features``. Otherwise the M3
+    rank table ``calib`` with ``min_p``.
+    """
+
+    def __init__(self, linker, calib: Optional[Dict[int, float]] = None, top_k: int = 3, min_p: float = 0.15,
+                 system: str = "", calibrator=None, threshold: Optional[float] = None):
+        self.linker, self.calib, self.top_k, self.min_p = linker, calib or {}, top_k, min_p
+        self.calibrator, self.threshold = calibrator, threshold
         self.system = system or getattr(linker, "name", "linker")
+
+    def _scored_runs(self, texts: List[str]):
+        if self.calibrator is not None and hasattr(self.linker, "rank_features"):
+            return [[(u, self.calibrator.prob(f)) for u, f in row]
+                    for row in self.linker.rank_features(texts, self.top_k)], self.threshold
+        runs = self.linker.rank(texts, self.top_k)
+        return [[(u, calibration.apply(self.calib, r)) for r, (u, _) in enumerate(run, 1)] for run in runs], self.min_p
 
     def link(self, text: str) -> Dict[str, List[Evidence]]:
         segs = segment(text)
         if not segs:
             return {}
-        runs = self.linker.rank([s.text for s in segs], self.top_k)
+        runs, keep = self._scored_runs([s.text for s in segs])
         found: Dict[str, List[Evidence]] = {}
         for seg, run in zip(segs, runs):
-            for rank, (uri, _score) in enumerate(run, start=1):
-                p = calibration.apply(self.calib, rank)
-                if p < self.min_p:
+            for uri, p in run:
+                if p < keep:
                     continue
                 found.setdefault(uri, []).append(Evidence(
-                    "semantic_link", "profile", f"{seg.start}-{seg.end}", seg.text, p))
+                    "semantic_link", "profile", f"{seg.start}-{seg.end}", seg.text, round(p, 4)))
         return found

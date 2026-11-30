@@ -61,3 +61,39 @@ def test_normalization_spelling_variants_and_digits():
     assert normalize("مُبَرْمِج") == normalize("مبرمج")            # diacritics stripped
     assert normalize("بـرمجة") == normalize("برمجة")               # tatweel stripped
     assert tokenize("Python و SQL") == ["python", "و", "sql"]
+
+
+# ------------------------------------------------------------- evidence types (descriptive)
+def test_evidence_types_en_ar():
+    from qoyn_career.evidence.model import evidence_type_for
+    assert evidence_type_for("Built REST APIs with FastAPI", False) == "project_usage"
+    assert evidence_type_for("طورت تطبيقات باستخدام Python", False) == "project_usage"
+    assert evidence_type_for("Familiar with Docker basics", False) == "weak_claim"
+    assert evidence_type_for("لدي إلمام بلغة SQL", False) == "weak_claim"
+    assert evidence_type_for("Python", True) == "explicit_list"
+    assert evidence_type_for("Strong statistics background", False) == "contextual"
+
+
+def test_engine_tags_evidence_without_changing_strength():
+    from qoyn_career.analysis.esco_engine import EscoCareerEngine
+    from qoyn_career.kg.esco_store import EscoStore
+    store = EscoStore([{"uri": "s:sql", "label": {"en": "SQL"}, "alt": {}}], [])
+    eng = EscoCareerEngine(store, None, crosswalk={"sql": ["s:sql"], "docker": ["s:sql"]})
+    ev = eng.profile_evidence("Skills: SQL, Excel, Git\nFamiliar with Docker basics.", declared=["sql"])
+    types = sorted(e.evidence_type for e in ev["s:sql"])
+    assert types == ["declared", "explicit_list", "weak_claim"]
+    assert {e.strength for e in ev["s:sql"] if e.kind == "profile_span"} == {0.6}
+
+
+# ------------------------------------------------------------- ambiguous aliases (authored hard negatives)
+def test_authored_hard_negatives_have_no_lexical_false_positives():
+    import json
+    from pathlib import Path
+    from qoyn_career.understanding.extractors import LexicalExtractor
+    lx = LexicalExtractor()
+    path = Path(__file__).resolve().parents[1] / "eval" / "authored" / "hard_negatives_v1.jsonl"
+    for line in path.read_text("utf-8").splitlines():
+        c = json.loads(line)
+        got = {i.canonical_id for i in lx.extract(c["text"])}
+        assert not set(c["must_not"]) & got, c["id"]
+        assert set(c["must"]) <= got, c["id"]

@@ -91,6 +91,20 @@
    "provenance": "Hand-written by the developer (Claude) in M1 as illustrative profiles. NOT real CVs. Exploratory only; never used for tuning."
   },
   {
+   "id": "authored-hard-negatives-v1",
+   "kind": "authored",
+   "split": "test",
+   "language": "en+ar",
+   "file": "eval/authored/hard_negatives_v1.jsonl",
+   "location": "repo",
+   "licence": "project-internal",
+   "licence_verified": "n/a",
+   "version": "v1 (M4)",
+   "rows": 16,
+   "sha256": "ee532f208318e4b6dfc3c12ae2377dfd8a0b3d3ec967ccc6f5342c045bb4760e",
+   "provenance": "Hand-written by the developer (Claude) in M4: common-word alias traps and ambiguous positives. NOT real CVs. Regression test only; not an accuracy claim."
+  },
+  {
    "id": "synthetic-esco",
    "kind": "synthetic",
    "split": "generated",

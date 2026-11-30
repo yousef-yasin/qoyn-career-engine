@@ -6,6 +6,7 @@ calibration (ECE) and replace them with fitted values later.
 """
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass, field
 from typing import List, Optional
 
@@ -26,9 +27,29 @@ class Evidence:
     locator: str                 # URI, char span "123-130", or file:line
     quote: str = ""
     strength: float = 0.0
+    evidence_type: str = ""      # M4: declared | explicit_list | project_usage | weak_claim | contextual
 
     def to_dict(self) -> dict:
         return asdict(self)
+
+
+# M4 evidence-type cues (descriptive only; they do NOT change confidence until human-labelled
+# data can calibrate them). English + Arabic.
+_USAGE = re.compile(r"\b(built|build|developed|develop|implemented|designed|deployed|created|wrote|written|"
+                    r"trained|automated|migrated|optimi[sz]ed|led|delivered|used|using|maintained)\b|"
+                    r"(طورت|بنيت|استخدمت|صممت|نفذت|برمجت|أنشأت|دربت|باستخدام|قمت ب)", re.I)
+_WEAK = re.compile(r"\b(familiar with|basic knowledge|basic understanding|exposure to|interested in|"
+                   r"learning|eager to learn|beginner)\b|(لدي إلمام|إلمام ب|مهتم ب|أتعلم|مبتدئ|معرفة أساسية)", re.I)
+
+
+def evidence_type_for(segment_text: str, list_like: bool) -> str:
+    if _WEAK.search(segment_text or ""):
+        return "weak_claim"
+    if _USAGE.search(segment_text or ""):
+        return "project_usage"
+    if list_like:
+        return "explicit_list"
+    return "contextual"
 
 
 def combine(strengths: List[float]) -> float:
@@ -48,3 +69,37 @@ class Claim:
     def to_dict(self) -> dict:
         return {"statement": self.statement, "confidence": self.confidence,
                 "evidence": [e.to_dict() for e in self.evidence]}
+
+
+import re as _re
+
+_SPAN = _re.compile(r"^(\d+)-(\d+)")
+
+
+def _span(e: "Evidence"):
+    m = _SPAN.match(e.locator or "")
+    return (int(m.group(1)), int(m.group(2))) if m else None
+
+
+def combine_distinct(evidence: List["Evidence"]) -> float:
+    """Noisy-OR over DISTINCT text spans (M4).
+
+    Evidence items whose profile spans overlap describe the same words (e.g. the lexical
+    match "Python" inside a semantically linked segment, or hierarchy evidence derived from
+    it), so they count once at their maximum strength. Items without a span (declared,
+    implied) each count as their own cluster.
+    """
+    clusters: List[List[float]] = []   # [start, end, max_strength]
+    loose: List[float] = []
+    for e in evidence:
+        sp = _span(e)
+        if sp is None:
+            loose.append(e.strength)
+            continue
+        for c in clusters:
+            if sp[0] < c[1] and c[0] < sp[1]:
+                c[0], c[1], c[2] = min(c[0], sp[0]), max(c[1], sp[1]), max(c[2], e.strength)
+                break
+        else:
+            clusters.append([sp[0], sp[1], e.strength])
+    return combine([c[2] for c in clusters] + loose)

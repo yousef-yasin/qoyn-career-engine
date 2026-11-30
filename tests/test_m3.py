@@ -105,7 +105,8 @@ def test_cascade_disabled_by_default():
 def test_every_system_has_a_calibration_file():
     from importlib import resources
     from qoyn_career.analysis.esco_engine import SYSTEMS
-    for _, _, _, cal in SYSTEMS:
+    for _, _, _, cal, link_cal in SYSTEMS:
+        assert resources.files("qoyn_career.data").joinpath(link_cal).is_file()
         assert resources.files("qoyn_career.data").joinpath(cal).is_file()
 
 

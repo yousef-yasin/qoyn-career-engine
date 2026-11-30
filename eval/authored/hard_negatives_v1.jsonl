@@ -1,0 +1,16 @@
+{"id": "hn-en-01", "lang": "en", "text": "I excel at teamwork and meeting deadlines.", "must_not": ["excel"], "must": [], "category": "common-word alias"}
+{"id": "hn-en-02", "lang": "en", "text": "Our team will react quickly to customer feedback.", "must_not": ["react"], "must": [], "category": "common-word alias"}
+{"id": "hn-en-03", "lang": "en", "text": "Each node in the delivery network was inspected.", "must_not": ["nodejs"], "must": [], "category": "common-word alias"}
+{"id": "hn-en-04", "lang": "en", "text": "Worked as a security guard at a shopping mall.", "must_not": ["cybersecurity"], "must": [], "category": "common-word alias"}
+{"id": "hn-en-05", "lang": "en", "text": "Moved to the R&D department in the spring.", "must_not": ["r"], "must": [], "category": "single-letter alias"}
+{"id": "hn-en-06", "lang": "en", "text": "Collected samples in a glass flask during lab work.", "must_not": ["flask"], "must": [], "category": "common-word alias"}
+{"id": "hn-en-07", "lang": "en", "text": "I drink java coffee every morning.", "must_not": [], "must": [], "category": "common-word alias (known ambiguous; java kept)"}
+{"id": "hn-en-08", "lang": "en", "text": "Built dashboards in Excel and React for the sales team.", "must_not": [], "must": ["excel", "react"], "category": "ambiguous positive"}
+{"id": "hn-en-09", "lang": "en", "text": "Skills: Excel, React, Node", "must_not": [], "must": ["excel", "react", "nodejs"], "category": "ambiguous positive (list)"}
+{"id": "hn-en-10", "lang": "en", "text": "Developed REST APIs with Node.js and Express.js.", "must_not": [], "must": ["nodejs", "express", "api"], "category": "explicit positive"}
+{"id": "hn-en-11", "lang": "en", "text": "I wrote JavaScript, not Java.", "must_not": [], "must": ["javascript", "java"], "category": "substring trap (both present)"}
+{"id": "hn-en-12", "lang": "en", "text": "Familiar with Docker basics.", "must_not": [], "must": ["docker"], "category": "weak claim"}
+{"id": "hn-ar-01", "lang": "ar", "text": "عملت حارس أمن في مركز تجاري.", "must_not": ["cybersecurity"], "must": [], "category": "common-word (Arabic)"}
+{"id": "hn-ar-02", "lang": "ar", "text": "أحب القراءة والسفر.", "must_not": [], "must": [], "category": "no skill (Arabic)"}
+{"id": "hn-ar-03", "lang": "ar", "text": "طورت تطبيقات باستخدام Python و Django", "must_not": [], "must": ["python", "django"], "category": "explicit positive (mixed)"}
+{"id": "hn-ar-04", "lang": "ar", "text": "مهارات: Excel، SQL، Power BI", "must_not": [], "must": ["excel", "sql", "power_bi"], "category": "list positive (mixed)"}
