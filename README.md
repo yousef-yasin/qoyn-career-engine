@@ -5,8 +5,8 @@ engine for QOYN.
 
 > **About this repository.** This GitHub repository now hosts **QOYN Career Engine** on
 > `main`. The earlier project, **QOYN Skill Intelligence** (v0.1.0), is preserved with
-> its full history on the branch
-> [`skill-intelligence`](https://github.com/yousef-yasin/qoyn-skill-intelligence/tree/skill-intelligence)
+> its full history (repository renamed from `qoyn-skill-intelligence`; old URLs redirect) on the branch
+> [`skill-intelligence`](https://github.com/yousef-yasin/qoyn-career-engine/tree/skill-intelligence)
 > and the tag `skill-intelligence-v0.1.0`, both at commit `f8095b1`. The Career Engine
 > installs it as a dependency pinned to that exact commit (see `pyproject.toml`). Do not
 > delete that branch or tag.
