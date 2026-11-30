@@ -16,6 +16,9 @@ reproducible benchmark. The full catalogue of candidates is in
   it writes a sha256 manifest. The dumps are not committed (about 9.5 MB); the
   manifests are.
 
+> **M4 update:** linking now uses a per-link calibrated threshold (linking/scored.py), Arabic/English
+> segmentation, same-span de-duplication and an ambiguous-alias filter. See [M4_REPORT.md](M4_REPORT.md).
+>
 > **M3 update:** the default linker is now **RRF(BM25 + multilingual-e5-base)**, with a
 > memory-gated fallback to e5-small and then to lexical-only. See [M3_REPORT.md](M3_REPORT.md).
 > The section below is the M2 record.

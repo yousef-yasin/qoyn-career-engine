@@ -25,14 +25,21 @@ retrieval (BM25 + RRF), the metrics and benchmark runner, and the `seed_v0` gold
 - [x] O\*NET 31.0 and the official ESCO–O\*NET crosswalk with manifests; opt-in `bm25+onet` scorer
 - [x] Claude cascade: closed-set, span-verified, disabled by default; offline signal, ceiling and cost estimate (LLM effect unmeasured)
 
-## M4: Real evidence (next)
-Goal: replace every synthetic or authored proxy with consented human data, and measure the cascade for real.
-- [ ] **Consented CV gold set:** 200+ QOYN CVs, at least 50% Arabic, under a consent and privacy protocol. Two annotators label ESCO skills with spans and the target occupation, and Cohen's κ is reported. Data is stored outside git.
-- [ ] Recalibrate on the CV domain. Re-decide the Arabic index (en vs en+ar) and the `bm25+onet` default on real data.
-- [ ] **Live cascade run** after credentials and a budget are approved: measured accuracy, latency and cost per CV. Enable it only if MRR or precision gain beats the cost threshold.
-- [ ] Arabic segmentation (splitting on the coordinating "و" and the Arabic comma), measured on the Arabic gold set.
-- [ ] Run bge-m3 and bge-reranker-v2-m3 on a host with at least 6 GiB free (or after freeing C: so the page file can grow).
+## M4: Evaluation data and Arabic precision ✅ (see M4_REPORT.md)
+- [x] Dataset manifest (kind, licence, split, sha256); leakage removal (7 tech test sentences); CIs everywhere
+- [x] Arabic and English segmentation; Arabic normalisation variants
+- [x] Per-link calibrated linking (AUROC +0.07–0.09, precision +4–7 points); same-span de-duplication; ambiguous-alias filter; evidence types
+- [x] Occupation benchmark (exact / family / top-k, disjoint splits) and selective exact-or-family answers
+- [x] Human annotation protocol, schema, private-data guard and pipeline (no data yet)
+- [ ] bge-m3 and the reranker: still unmeasured (memory gate)
 
-## M5: Jordan market layer and service
+## M5: First real evidence (next)
+- [ ] **Collect and annotate the consented CV gold set** following docs/annotation/GUIDELINES.md (200+ CVs, at least 50% Arabic, agreement targets met)
+- [ ] On its dev split, refit the link calibrator and `EXACT_MARGIN` on CV text. Decide Arabic index en vs en+ar, the O\*NET default, and evidence-type weights.
+- [ ] Report on its test split by language, with CIs. These are the first real-CV numbers.
+- [ ] Arabic linking precision: an Arabic-aware calibrator (needs Arabic gold) and Arabic ESCO alternative labels via review
+- [ ] bge-m3 and the reranker on a host with at least 6 GiB free; a live Claude cascade only after credentials and budget approval
+
+## M6: Jordan market layer and service
 - [ ] Jordan demand signals, once the ILOSTAT, DoS and MoL licences are verified
 - [ ] FastAPI service with precomputed artefacts, caching, metrics, and a QOYN adapter behind a feature flag
