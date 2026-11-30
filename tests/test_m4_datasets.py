@@ -4,7 +4,10 @@ import pytest
 
 from qoyn_career.evaluation import datasets as D
 
-HAVE_PUBLIC = (D.BENCH_DIR / "tech_test.csv").exists()
+from qoyn_career.kg.esco_store import DEFAULT_DIR as _ESCO_DIR
+
+# Needs the (gitignored) public CSVs AND the (gitignored) full ESCO dump.
+HAVE_PUBLIC = (D.BENCH_DIR / "tech_test.csv").exists() and (_ESCO_DIR / "skills.jsonl.gz").exists()
 
 
 def test_manifest_kinds_licences_and_checksums_are_declared():
@@ -44,7 +47,7 @@ def test_bootstrap_ci_and_disjoint_guard():
         D.assert_disjoint(["Hello  World"], ["hello world"])
 
 
-@pytest.mark.skipif(not HAVE_PUBLIC, reason="public TechWolf CSVs not downloaded")
+@pytest.mark.skipif(not HAVE_PUBLIC, reason="public TechWolf CSVs or ESCO dump not downloaded")
 def test_public_test_splits_are_deleaked_against_validation():
     from qoyn_career.kg.esco_store import load_esco_store
     store = load_esco_store()

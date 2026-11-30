@@ -22,6 +22,7 @@ def test_feature_linker_features():
 
 
 def test_logistic_learns_separable_signal_and_roundtrips(tmp_path):
+    pytest.importorskip("numpy")      # fitting needs the optional [semantic] extra; scoring does not
     X = [[1, c, 0, 0, 0, 0, 0, 0, 0] for c in (0.1, 0.2, 0.3, 0.7, 0.8, 0.9)]
     y = [0, 0, 0, 1, 1, 1]
     cal = LinkCalibrator(fit_logistic(X, y, l2=0.1))
