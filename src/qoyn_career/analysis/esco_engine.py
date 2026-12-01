@@ -11,6 +11,7 @@ Abstains when the profile yields fewer than MIN_LINKED_SKILLS linked skills.
 """
 from __future__ import annotations
 
+import dataclasses
 import re
 from typing import Dict, Iterable, List, Optional
 
@@ -49,6 +50,19 @@ _ACTION_WORDS = frozenset("use utilise utilize apply perform develop design buil
 # well and the answer is family-level. Grounded in ESCO's occupation skill profiles, not in scores.
 EXACT_REQUIRES_DISTINCT = True
 EXACT_REQUIRES_FAMILY_LEAD = True   # fix 7 (plurality); kept switchable for validation comparisons
+# External-eval finding 1: a short all-caps ALTERNATIVE label ("AR" for augmented reality) that is
+# the only link to its concept must agree with its co-listed partner acronym ("AR/VR" ok, "AR/AP" not).
+ACRONYM_PAIR_GUARD = True
+_SHORT_ACR = r"[A-Z][A-Z0-9]{1,3}"
+# External-eval finding 3: text that is strictly MORE GENERAL than a concept label ("Leadership" vs
+# "leadership in nursing") cannot by itself demonstrate that concept: its link strength is capped
+# just below the demonstration threshold (SHOW), so it needs other, independent evidence.
+# DISABLED BY DEFAULT (experimental, pending a separate holdout): a one-time diagnostic showed it is
+# broader than intended - besides generic "leadership" it also blocks one-word evidence for many
+# multi-word ESCO skills. Independent of ACRONYM_PAIR_GUARD; with False, behaviour is as before.
+GENERIC_EVIDENCE_GUARD = False
+GENERIC_CAP = SHOW - 0.01   # "below the demonstration threshold" by construction; not fitted
+_STOPWORDS = frozenset("a an the and or of for in on with to at by as from".split())
 
 
 def _label_core(label: str) -> frozenset:
@@ -121,7 +135,10 @@ class EscoCareerEngine:
         sem: Dict[str, List[Evidence]] = {}
         if self.linker is not None and text:
             for uri, items in self.linker.link(text).items():
-                kept = [e for e in items if self._acronym_ok(uri, e.quote)]
+                kept = [e for e in items if self._acronym_ok(uri, e.quote) and self._acronym_pair_ok(uri, e.quote)]
+                if GENERIC_EVIDENCE_GUARD:
+                    kept = [dataclasses.replace(e, strength=min(e.strength, GENERIC_CAP))
+                            if self.generic_for(uri, e.quote) else e for e in kept]
                 if kept:
                     sem[uri] = kept
         # Fix 3 (CV audit) + post-fix issue 1: a segment that IS an ESCO label is explicit
@@ -215,6 +232,53 @@ class EscoCareerEngine:
             return False                               # "ML" resolves to machine learning, not the ML language
         return True
 
+    def _acronym_pair_ok(self, uri: str, quote: str) -> bool:
+        """External-eval finding 1. If the ONLY link between the text and a concept is a short all-caps
+        alternative label (preferred label not an acronym, no preferred-label word in the text), and that
+        acronym is co-listed with another acronym ("AR/AP", "AP & AR"), the partner must link to the same
+        or a related concept ("AR/VR": VR -> virtual reality, related to augmented reality). Unpaired
+        acronyms are unaffected."""
+        if not ACRONYM_PAIR_GUARD or not quote or _ACRONYM.fullmatch(self.store.label(uri)):
+            return True
+        acrs = [a for a in self.store.alt_labels(uri) if re.fullmatch(_SHORT_ACR, a)]
+        if not acrs:
+            return True
+        pref_words = _label_core(self.store.label(uri)) - {a.lower() for a in acrs}
+        if pref_words & _words(quote):
+            return True                                # the text names the concept itself
+        for a in acrs:
+            pat = (rf"(?<![A-Za-z0-9])({_SHORT_ACR})\s*[/&]\s*{re.escape(a)}(?![A-Za-z0-9])|"
+                   rf"(?<![A-Za-z0-9]){re.escape(a)}\s*[/&]\s*({_SHORT_ACR})(?![A-Za-z0-9])")
+            for m in re.finditer(pat, quote):
+                if not self._partner_agrees(uri, m.group(1) or m.group(2)):
+                    return False
+        return True
+
+    def _partner_agrees(self, uri: str, partner: str) -> bool:
+        cache = self.__dict__.setdefault("_partner_cache", {})
+        if partner not in cache:
+            cands = set(self.store.uris_for_label(partner))
+            if self.linker is not None:
+                cands |= set(self.linker.link(partner))
+            cache[partner] = cands
+        return any(v == uri or self._related_concepts(uri, v) for v in cache[partner])
+
+    def _related_concepts(self, a: str, b: str) -> bool:
+        sa, sb = self.store.skills.get(a, {}), self.store.skills.get(b, {})
+        if a in sb.get("broader", []) or b in sa.get("broader", []) or \
+                set(sa.get("broader", [])) & set(sb.get("broader", [])):
+            return True
+        return bool(_label_core(self.store.label(a)) & _label_core(self.store.label(b)))
+
+    def generic_for(self, uri: str, quote: str) -> bool:
+        """External-eval finding 3: the quote's content words are a STRICT subset of a label of the
+        concept, and no label is fully named ("Leadership" -> "leadership in nursing"; "SQL" -> "SQL
+        Server"). Quotes with any word outside the label ("Led nursing teams ...") are not generic."""
+        q = frozenset(w for w in _words(quote) if w not in _STOPWORDS and w not in _ACTION_WORDS)
+        if not q or self.supported_by(uri, quote):
+            return False
+        return any(q < c for c in self.label_cores(uri))
+
     # ----------------------------------------------------------- Fix 4: near-duplicate concepts
     def skill_groups(self, ev: Dict[str, List[Evidence]]) -> List[List[str]]:
         """Group linked concepts backed by the SAME evidence spans that are equivalent or implied
@@ -295,6 +359,8 @@ class EscoCareerEngine:
             out.append("the ESCO label has words the text does not contain (may be more specific than the text)")
         if any("|repeat-of:" in (e.locator or "") for e in items):
             out.append("repeated partial matches of the same words counted once")
+        if GENERIC_EVIDENCE_GUARD and sem and all(self.generic_for(uri, e.quote) for e in sem) and not explicit:
+            out.append("the text is more general than this ESCO skill; it cannot be demonstrated by that text alone")
         return out
 
     def tax_closure(self, text: str, declared: Iterable[str] = ()) -> List[str]:

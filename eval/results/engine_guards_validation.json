@@ -1,0 +1,131 @@
+{
+ "_meta": {
+  "split": "validation",
+  "linker": "rrf:e5-base",
+  "show": 0.5,
+  "config_off": {
+   "ACRONYM_PAIR_GUARD": false,
+   "GENERIC_EVIDENCE_GUARD": false
+  },
+  "config_on": {
+   "ACRONYM_PAIR_GUARD": true,
+   "GENERIC_EVIDENCE_GUARD": false
+  }
+ },
+ "techwolf_validation_engine_links": {
+  "tech": {
+   "off": {
+    "precision": 72.97,
+    "recall": 21.43,
+    "f1": 33.13,
+    "tp": 27,
+    "fp": 10,
+    "fn": 99
+   },
+   "on": {
+    "precision": 72.97,
+    "recall": 21.43,
+    "f1": 33.13,
+    "tp": 27,
+    "fp": 10,
+    "fn": 99
+   },
+   "sentences_changed": 0,
+   "removed_demonstrations_that_were_gold": 0,
+   "removed_demonstrations_not_gold": 0,
+   "n": 74
+  },
+  "house": {
+   "off": {
+    "precision": 83.33,
+    "recall": 11.54,
+    "f1": 20.27,
+    "tp": 15,
+    "fp": 3,
+    "fn": 115
+   },
+   "on": {
+    "precision": 83.33,
+    "recall": 11.54,
+    "f1": 20.27,
+    "tp": 15,
+    "fp": 3,
+    "fn": 115
+   },
+   "sentences_changed": 0,
+   "removed_demonstrations_that_were_gold": 0,
+   "removed_demonstrations_not_gold": 0,
+   "n": 61
+  }
+ },
+ "synthetic_occupations_validation": {
+  "clean": {
+   "off": {
+    "exact@1": 85.5,
+    "exact@10": 96.5,
+    "mrr": 89.66,
+    "family@1": 97.5,
+    "answer_levels": {
+     "family": [
+      58.5,
+      95.73
+     ],
+     "exact": [
+      41.5,
+      100.0
+     ]
+    }
+   },
+   "on": {
+    "exact@1": 85.5,
+    "exact@10": 96.5,
+    "mrr": 89.66,
+    "family@1": 97.5,
+    "answer_levels": {
+     "family": [
+      58.5,
+      95.73
+     ],
+     "exact": [
+      41.5,
+      100.0
+     ]
+    }
+   }
+  },
+  "noisy": {
+   "off": {
+    "exact@1": 56.5,
+    "exact@10": 88.5,
+    "mrr": 68.08,
+    "family@1": 66.0,
+    "answer_levels": {
+     "family": [
+      77.5,
+      60.0
+     ],
+     "exact": [
+      22.5,
+      86.67
+     ]
+    }
+   },
+   "on": {
+    "exact@1": 56.5,
+    "exact@10": 88.5,
+    "mrr": 68.08,
+    "family@1": 66.0,
+    "answer_levels": {
+     "family": [
+      77.5,
+      60.0
+     ],
+     "exact": [
+      22.5,
+      86.67
+     ]
+    }
+   }
+  }
+ }
+}
