@@ -38,8 +38,11 @@ class Evidence:
 _USAGE = re.compile(r"\b(built|build|developed|develop|implemented|designed|deployed|created|wrote|written|"
                     r"trained|automated|migrated|optimi[sz]ed|led|delivered|used|using|maintained)\b|"
                     r"(طورت|بنيت|استخدمت|صممت|نفذت|برمجت|أنشأت|دربت|باستخدام|قمت ب)", re.I)
-_WEAK = re.compile(r"\b(familiar with|basic knowledge|basic understanding|exposure to|interested in|"
-                   r"learning|eager to learn|beginner)\b|(لدي إلمام|إلمام ب|مهتم ب|أتعلم|مبتدئ|معرفة أساسية)", re.I)
+# Fix 1 (CV audit): the bare word "learning" matched "Machine/Deep Learning". Weak-claim cues are
+# now multi-word phrases that express limited familiarity, never a single topic word.
+_WEAK = re.compile(r"\b(familiar with|basic knowledge|basic understanding|some exposure|exposure to|interested in|"
+                   r"currently learning|still learning|learning to|eager to learn|beginner level|beginner in|"
+                   r"novice)\b|(لدي إلمام|إلمام ب|مهتم ب|أتعلم|مبتدئ|معرفة أساسية)", re.I)
 
 
 def evidence_type_for(segment_text: str, list_like: bool) -> str:

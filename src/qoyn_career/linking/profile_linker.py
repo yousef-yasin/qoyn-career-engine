@@ -109,6 +109,104 @@ def segment(text: str, min_chars: int = 2, mode: str = "aggressive+en") -> List[
     return out
 
 
+# ---------------------------------------------------------------- Fix 2 (CV audit)
+# Section headings, date-only fragments, list labels ("Technologies:") and placement
+# phrases ("1st Place -") carry no skill evidence but were linked to ESCO concepts.
+_HEADER_SET = frozenset(h.strip() for h in """summary|professional summary|profile|about me|objective|
+career objective|experience|work experience|professional experience|employment history|education|skills|
+technical skills|key skills|core skills|projects|certifications|certifications & courses|courses|training|
+achievements|awards|honors|languages|references|interests|hobbies|volunteering|volunteer experience|
+publications|contact|contact information|الملخص|ملخص|نبذة|الخبرات|الخبرة|الخبرة العملية|التعليم|المؤهلات|
+المؤهلات العلمية|المهارات|المشاريع|الشهادات|الدورات|الدورات التدريبية|الإنجازات|الجوائز|اللغات|الهوايات|
+المراجع|معلومات الاتصال""".replace("\n", "").split("|"))
+_MONTHS = (r"jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sep(t(ember)?)?|oct(ober)?|"
+           r"nov(ember)?|dec(ember)?|يناير|فبراير|مارس|أبريل|ابريل|مايو|يونيو|يوليو|أغسطس|اغسطس|سبتمبر|أكتوبر|"
+           r"اكتوبر|نوفمبر|ديسمبر|كانون|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين")
+_DATE_TOKENS = re.compile(rf"\b({_MONTHS})\b|\b(19|20)\d\d\b|\b(present|current|now|expected|to|till|until)\b|"
+                          r"(حتى الآن|حاليا|حالياً|متوقع)|[\d/.\-–—,:()\s]", re.I)
+_PLACEMENT = re.compile(r"^\s*((\d+\s*(st|nd|rd|th)|first|second|third|fourth|fifth)\s+place|winner|runner[\s-]?up|"
+                        r"finalist|honou?rable mention|المركز\s+\S+)\s*[–—\-:|,]?\s*", re.I)
+_LIST_LABEL = re.compile(r"^\s*([^\d:\n]{2,40}?)\s*:\s*(?=\S)")
+
+
+def is_header(text: str) -> bool:
+    t = re.sub(r"[:•|·\-–—]+", " ", text).strip().lower()
+    t = re.sub(r"\s+", " ", t)
+    if t in _HEADER_SET:
+        return True
+    words = text.strip(" :").split()
+    return 2 <= len(words) <= 4 and all(w.isalpha() and w.isupper() and len(w) >= 3 for w in words)
+
+
+def is_date_only(text: str) -> bool:
+    return bool(text.strip()) and not _DATE_TOKENS.sub("", text).strip()
+
+
+# Post-fix issue 5: two-item comma lists ("Tools: Git, Docker" / "Python, Docker").
+# segment() only splits lists of >=3 items, so items of a 2-item list were never matched alone.
+# Always prose: pronouns, auxiliaries, discourse markers. Function words (prepositions, articles)
+# are also prose on UNLABELLED lines but may appear in labelled list items ("Ruby on Rails").
+_PROSE_WORDS = frozenset("""i we you he she they it my our your their this that these those is are was were be been
+am has have had do does did will would can could should may might however therefore although because while
+also then than so but not no yes""".split())
+_FUNCTION_WORDS = frozenset("""the a an of to for with by from as at on in into about after before during when where
+which who or and""".split())
+
+
+def _term_like(item: str, max_words: int, labelled: bool) -> bool:
+    words = item.split()
+    if not 1 <= len(words) <= max_words or item[-1:] in "?!":
+        return False
+    blocked = _PROSE_WORDS if labelled else _PROSE_WORDS | _FUNCTION_WORDS
+    if any(w.lower().strip("()") in blocked for w in words):
+        return False                                   # ordinary prose ("However, it works")
+    if not re.search(r"[A-Za-z]", item) or re.fullmatch(r"[\d\s.,%]+", item):
+        return False
+    return labelled or bool(re.match(r"[A-Z0-9.#+]", item))
+
+
+def split_pair(body: str, labelled: bool) -> Optional[List[tuple]]:
+    """(start, end) of the two items of a 2-item comma list in ``body``, or None.
+
+    Split only when both sides are short term-like items: a labelled line ("Tools: A, B") allows
+    up to 4 words per item; an unlabelled one needs 1-3 words, each item starting with a capital
+    letter, digit or symbol. Never splits digit groups ("1,000"), prose, or 3+ item lists (segment())."""
+    if body.count(",") != 1 or re.search(r"\d,\d", body) or _AR.search(body):
+        return None
+    i = body.index(",")
+    left, right = body[:i].strip(), body[i + 1:].strip()
+    lim = 4 if labelled else 3
+    if not (_term_like(left, lim, labelled) and _term_like(right, lim, labelled)):
+        return None
+    ls = len(body[:i]) - len(body[:i].lstrip())
+    rs = i + 1 + (len(body[i + 1:]) - len(body[i + 1:].lstrip()))
+    return [(ls, ls + len(left)), (rs, rs + len(right))]
+
+
+def linkable_segments(text: str) -> List[Segment]:
+    """segment() minus headings/dates; list labels and placement phrases stripped; 2-item comma
+    lists split (issue 5). Offsets always index the original text."""
+    out: List[Segment] = []
+    for s in segment(text):
+        if is_header(s.text) or is_date_only(s.text):
+            continue
+        start, body, labelled = s.start, s.text, False
+        for pat in (_PLACEMENT, _LIST_LABEL):
+            m = pat.match(body)
+            if m and (pat is _PLACEMENT or len(m.group(1).split()) <= 4):
+                labelled = labelled or pat is _LIST_LABEL
+                start, body = start + m.end(), body[m.end():]
+        pair = split_pair(body, labelled)
+        pieces = [(start + a, body[a:b]) for a, b in pair] if pair else [(start, body)]
+        for p0, piece in pieces:
+            stripped = piece.strip()
+            if len(stripped) < 2 or is_header(stripped) or is_date_only(stripped):
+                continue
+            lead = len(piece) - len(piece.lstrip())
+            out.append(Segment(stripped, p0 + lead, p0 + lead + len(stripped)))
+    return out
+
+
 class ProfileLinker:
     """Wraps a linker + calibration.
 
@@ -131,7 +229,7 @@ class ProfileLinker:
         return [[(u, calibration.apply(self.calib, r)) for r, (u, _) in enumerate(run, 1)] for run in runs], self.min_p
 
     def link(self, text: str) -> Dict[str, List[Evidence]]:
-        segs = segment(text)
+        segs = linkable_segments(text)   # Fix 2: no headings, dates, list labels or placements
         if not segs:
             return {}
         runs, keep = self._scored_runs([s.text for s in segs])

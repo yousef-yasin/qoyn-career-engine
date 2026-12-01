@@ -1,0 +1,14 @@
+{
+ "description": "Reviewed ESCO v1.2.1 alternative labels that are attached to an unrelated concept. Removed from retrieval documents and exact-label matching only; ESCO data itself is not modified. Each entry needs a reason and a review date.",
+ "esco_version": "v1.2.1",
+ "entries": [
+  {"uri": "http://data.europa.eu/esco/skill/9ef0f3a0-9ce2-4ef1-a987-0366b5cb2dbe", "lang": "en",
+   "label": "Microcontrollers", "concept": "database development tools",
+   "reason": "Microcontrollers are embedded hardware, not database development tools (concept description: methodologies and tools for creating logical/physical database structures).",
+   "reviewed": "2026-11-30"},
+  {"uri": "http://data.europa.eu/esco/skill/21d2f96d-35f7-4e3f-9745-c533d2dd6e97", "lang": "en",
+   "label": "OpenCV", "concept": "computer programming",
+   "reason": "OpenCV is a computer-vision library; ESCO also lists it under 'computer vision', which is kept. Attaching it to generic 'computer programming' dilutes the link.",
+   "reviewed": "2026-11-30"}
+ ]
+}

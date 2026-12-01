@@ -81,8 +81,10 @@ def test_engine_tags_evidence_without_changing_strength():
     eng = EscoCareerEngine(store, None, crosswalk={"sql": ["s:sql"], "docker": ["s:sql"]})
     ev = eng.profile_evidence("Skills: SQL, Excel, Git\nFamiliar with Docker basics.", declared=["sql"])
     types = sorted(e.evidence_type for e in ev["s:sql"])
-    assert types == ["declared", "explicit_list", "weak_claim"]
-    assert {e.strength for e in ev["s:sql"] if e.kind == "profile_span"} == {0.6}
+    # lexical span + exact ESCO label match on the same "SQL" item (Fix 3), declared, weak claim
+    assert types == ["declared", "explicit_list", "explicit_list", "weak_claim"]
+    assert {e.kind for e in ev["s:sql"]} == {"declared", "profile_span", "label_match"}
+    assert {e.strength for e in ev["s:sql"] if e.kind in ("profile_span", "label_match")} == {0.6}
 
 
 # ------------------------------------------------------------- ambiguous aliases (authored hard negatives)

@@ -11,9 +11,10 @@ Abstains when the profile yields fewer than MIN_LINKED_SKILLS linked skills.
 """
 from __future__ import annotations
 
+import re
 from typing import Dict, Iterable, List, Optional
 
-from ..evidence.model import Evidence, combine, combine_distinct
+from ..evidence.model import STRENGTH, Evidence, combine, combine_distinct
 from ..kg.esco_store import EscoStore
 from ..kg.graph import load_esco_graph
 from ..sources.registry import load_registry
@@ -24,6 +25,40 @@ HIERARCHY_DISCOUNT = 0.7
 MIN_LINKED_SKILLS = 3
 EXACT_MARGIN = 0.05   # M4: chosen on synthetic validation (precision@1 98.2% clean / 64.9% noisy at >=74% coverage)
 REL_W = {"essential": 1.0, "optional": 0.3}
+# Fix 3: evidence kinds that state the skill itself (vs semantic/hierarchy inference)
+EXPLICIT_KINDS = frozenset({"profile_span", "declared", "label_match"})
+# Fix 5: acronym-only ESCO labels, optionally with a disambiguating parenthetical
+_ACRONYM = re.compile(r"([A-Z][A-Z0-9+#]{1,5})(?: \([^)]*\))?")
+# Fix 6: the link calibrator's domain is stated in every skill listing (CV-domain data pending)
+CALIBRATION_DOMAIN = ("Link probabilities calibrated on English job-ad sentences (TechWolf validation). "
+                      "Not calibrated on CVs or Arabic text; treat confidences on CVs as optimistic.")
+# Fix 7: an exact occupation needs its ISCO-4 family to LEAD (plurality) the top-10 score mass.
+# Chosen on synthetic VALIDATION by a criterion fixed beforehand (exact precision >= M4 rule, answer
+# coverage >= 90%): a strict majority (0.5) abstained on 55-70% of profiles; plurality (0.0) answered
+# 100% with exact precision 98.2% clean / 70.4% noisy. Set > 0 to abstain when the top-10 evidence
+# is spread across families.
+FAMILY_TOP_N = 10
+FAMILY_MAJORITY = 0.0
+_ACTION_WORDS = frozenset("use utilise utilize apply perform develop design build implement manage principles of "
+                          "the a an and for in with".split())
+
+
+# Post-fix audit, issue 4: an EXACT occupation additionally needs DISTINGUISHING evidence - the
+# top-1's demonstrated essential skills must not all be required (essential or optional) by a
+# sibling occupation of the same ISCO-4 family; otherwise the profile fits the sibling equally
+# well and the answer is family-level. Grounded in ESCO's occupation skill profiles, not in scores.
+EXACT_REQUIRES_DISTINCT = True
+EXACT_REQUIRES_FAMILY_LEAD = True   # fix 7 (plurality); kept switchable for validation comparisons
+
+
+def _label_core(label: str) -> frozenset:
+    """Content words of a label without parentheticals or action verbs ("utilise machine learning" -> {machine, learning})."""
+    words = re.findall(r"[a-z0-9+#]+", re.sub(r"\([^)]*\)", " ", label.lower()))
+    return frozenset(w for w in words if w not in _ACTION_WORDS)
+
+
+def _words(text: str) -> frozenset:
+    return frozenset(re.findall(r"[a-z0-9+#]+", (text or "").lower()))
 
 
 class EscoCareerEngine:
@@ -50,6 +85,32 @@ class EscoCareerEngine:
             for b in s.get("broader", []):
                 if b in store.skills:
                     self.children.setdefault(b, []).append(uri)
+        # issue 4: ISCO-4 family members and each occupation's full skill profile
+        self.family_members: Dict[str, List[str]] = {}
+        self.occ_skillset: Dict[str, frozenset] = {}
+        for u, o in store.occupations.items():
+            self.family_members.setdefault((o.get("isco_group") or "")[:4], []).append(u)
+            self.occ_skillset[u] = frozenset(o["essential_skills"]) | frozenset(o.get("optional_skills") or [])
+        self._cores: Dict[str, List[frozenset]] = {}
+
+    def label_cores(self, uri: str) -> List[frozenset]:
+        """Content-word cores of the preferred + (non-deny-listed) alternative English labels."""
+        if uri not in self._cores:
+            labs = [self.store.label(uri)] + self.store.alt_labels(uri, "en")
+            self._cores[uri] = [c for c in (_label_core(l) for l in labs) if c]
+        return self._cores[uri]
+
+    def supported_by(self, uri: str, quote: str) -> bool:
+        """The text names the concept: some label's content words all occur in the quote."""
+        w = _words(quote)
+        return any(c <= w for c in self.label_cores(uri))
+
+    def _partial_trigger(self, uri: str, quote: str) -> frozenset:
+        """Label words the quote shares with a concept it does NOT name (empty if named or no overlap)."""
+        if self.supported_by(uri, quote):
+            return frozenset()
+        w = _words(quote)
+        return frozenset().union(*[c & w for c in self.label_cores(uri)]) if self.label_cores(uri) else frozenset()
 
     # ----------------------------------------------------------- evidence
     def profile_evidence(self, text: str = "", declared: Iterable[str] = ()) -> Dict[str, List[Evidence]]:
@@ -57,10 +118,184 @@ class EscoCareerEngine:
         for item in self.lexical.extract(text, declared):
             for uri in self.crosswalk.get(item.canonical_id, []):
                 ev.setdefault(uri, []).extend(item.evidence)
+        sem: Dict[str, List[Evidence]] = {}
         if self.linker is not None and text:
             for uri, items in self.linker.link(text).items():
-                ev.setdefault(uri, []).extend(items)
-        return tag_evidence_types(text or "", ev)
+                kept = [e for e in items if self._acronym_ok(uri, e.quote)]
+                if kept:
+                    sem[uri] = kept
+        # Fix 3 (CV audit) + post-fix issue 1: a segment that IS an ESCO label is explicit
+        # ("label_match") for a preferred label, or for an alternative label that is a lexical
+        # variant of the preferred one, or that the independent semantic linker corroborates on the
+        # same span. Other alternative-label matches ("data analysis" -> statistics) are kept as
+        # INFERRED evidence ("alt_label_match").
+        for uri, e in self._label_matches(text or "", sem):
+            ev.setdefault(uri, []).append(e)
+        for uri, items in sem.items():
+            ev.setdefault(uri, []).extend(items)
+        return tag_evidence_types(text or "", self._count_correlated_once(ev))
+
+    def _label_matches(self, text: str, sem: Optional[Dict[str, List[Evidence]]] = None):
+        from ..evidence.model import _span
+        from ..linking.profile_linker import linkable_segments
+        from ..understanding.extractors import ambiguous_mention_ok
+        sem = sem or {}
+
+        def corroborated(uri, s):
+            return any((sp := _span(e)) and sp[0] < s.end and s.start < sp[1] for e in sem.get(uri, []))
+
+        out = []
+        for s in linkable_segments(text):
+            key = " ".join(s.text.lower().split())
+            cands = [u for u in self.store.uris_for_label(key) if u in self.store.skills]
+            if not cands or not ambiguous_mention_ok(text, s.start, s.end):
+                continue
+            pref = [u for u in cands if self.store.label(u).lower() == key]
+            confirmed = [u for u in cands if corroborated(u, s)]
+            if pref:
+                uri, kind = pref[0], "label_match"
+            elif confirmed:
+                uri, kind = confirmed[0], "label_match"
+            elif len(cands) == 1 and _label_core(key) & _label_core(self.store.label(cands[0])):
+                uri, kind = cands[0], "label_match"            # lexical variant of the preferred label
+            else:
+                uri, kind = self.store.uri_for_label(key) or cands[0], "alt_label_match"
+            out.append((uri, Evidence(kind, "profile", f"{s.start}-{s.end}", s.text, STRENGTH["profile_span"])))
+        return out
+
+    def _count_correlated_once(self, ev: Dict[str, List[Evidence]]) -> Dict[str, List[Evidence]]:
+        """Post-fix issue 2: INFERRED evidence for a concept the text never names - semantic links
+        that share only some label words ("application development" -> "Rapid application
+        development") and uncorroborated alternative-label matches - is correlated across
+        mentions: if the match is wrong once it is wrong every time. Such items sharing label words
+        count once (the strongest); repeats stay visible with strength 0. Noisy-OR is unchanged for
+        independent evidence."""
+        import dataclasses
+        out: Dict[str, List[Evidence]] = {}
+        for uri, items in ev.items():
+            groups: List[list] = []          # [trigger_words, best_index]
+            res = list(items)
+            for i, e in enumerate(items):
+                if e.kind == "alt_label_match":
+                    trig = _label_core(e.quote)
+                elif e.kind == "semantic_link":
+                    # partial-label words; or, for a paraphrase, the identical quote itself
+                    # (the same words linked again are the same evidence, not a new mention)
+                    trig = self._partial_trigger(uri, e.quote) or (
+                        frozenset() if self.supported_by(uri, e.quote)
+                        else frozenset({"quote:" + " ".join(e.quote.lower().split())}))
+                else:
+                    continue
+                if not trig:
+                    continue
+                g = next((g for g in groups if g[0] & trig), None)
+                if g is None:
+                    groups.append([set(trig), i])
+                    continue
+                g[0] |= trig
+                j = g[1]
+                weak, g[1] = (j, i) if e.strength > res[j].strength else (i, j)
+                res[weak] = dataclasses.replace(res[weak], strength=0.0,
+                                                locator=f"{res[weak].locator}|repeat-of:{res[g[1]].locator}")
+            out[uri] = res
+        return out
+
+    def _acronym_ok(self, uri: str, quote: str) -> bool:
+        """Fix 5 (CV audit): semantic links to acronym-only ESCO labels (LAMS, JSSS, ML, ...) need the
+        acronym literally in the segment, and must not contradict a lexical alias for that token."""
+        core = _ACRONYM.fullmatch(self.store.label(uri))
+        if not core:
+            return True
+        acr = core.group(1)
+        tokens = re.findall(r"[A-Za-z0-9+#]+", quote or "")
+        if not any(t.upper() == acr.upper() for t in tokens):
+            return False                               # "LLMs" is not "LAMS"; "JavaScript" is not "JSSS"
+        canon = self.lexical.tax.resolve(acr)
+        if canon and self.crosswalk.get(canon) and uri not in self.crosswalk[canon]:
+            return False                               # "ML" resolves to machine learning, not the ML language
+        return True
+
+    # ----------------------------------------------------------- Fix 4: near-duplicate concepts
+    def skill_groups(self, ev: Dict[str, List[Evidence]]) -> List[List[str]]:
+        """Group linked concepts backed by the SAME evidence spans that are equivalent or implied
+        (see _mergeable). Each group counts as ONE skill (display and abstention); anything else
+        stays a separate, visible entry."""
+        from ..evidence.model import _span
+        uris = list(ev)
+        spans = {u: frozenset(_span(e) for e in ev[u] if _span(e)) for u in uris}
+        parent = {u: u for u in uris}
+
+        def find(u):
+            while parent[u] != u:
+                parent[u] = parent[parent[u]]
+                u = parent[u]
+            return u
+
+        for i, a in enumerate(uris):
+            for b in uris[i + 1:]:
+                if spans[a] and spans[a] == spans[b] and self._mergeable(a, b, ev):
+                    parent[find(a)] = find(b)
+        groups: Dict[str, List[str]] = {}
+        for u in uris:
+            groups.setdefault(find(u), []).append(u)
+        return list(groups.values())
+
+    def _mergeable(self, a: str, b: str, ev: Dict[str, List[Evidence]]) -> bool:
+        """Post-fix issue 3: merge only (i) equivalent namings - identical label content words
+        (knowledge/skill pairs: "machine learning" / "utilise machine learning") - or (ii) an ESCO
+        broader concept into a narrower one that the text itself names ("CSS" -> style sheet
+        languages). A concept MORE specific than the text ("C++" -> "Microsoft Visual C++") or
+        merely label-overlapping is never hidden inside another entry."""
+        ka, kb = _label_core(self.store.label(a)), _label_core(self.store.label(b))
+        if ka and ka == kb:
+            return True
+        for narrow, broad in ((a, b), (b, a)):
+            if broad in self.store.skills.get(narrow, {}).get("broader", []) and self._named(narrow, ev):
+                return True
+        return False
+
+    def _named(self, uri: str, ev: Dict[str, List[Evidence]]) -> bool:
+        return any(e.kind in EXPLICIT_KINDS or self.supported_by(uri, e.quote) for e in ev.get(uri, []))
+
+    def distinct_skill_count(self, ev: Dict[str, List[Evidence]]) -> int:
+        return len(self.skill_groups(ev))
+
+    def profile_skills(self, text: str = "", declared: Iterable[str] = (), lang: str = "en") -> dict:
+        """Explainable skill list: one entry per distinct skill (near-duplicates folded),
+        explicit vs inferred, evidence spans, calibration domain (Fix 6)."""
+        ev = self.profile_evidence(text, declared)
+        out = []
+        for g in self.skill_groups(ev):
+            items = [e for u in g for e in ev[u]]
+            conf = combine_distinct(items)
+            explicit = any(e.kind in EXPLICIT_KINDS for e in items)
+            rep = sorted(g, key=lambda u: (not any(e.kind in EXPLICIT_KINDS for e in ev[u]),
+                                           -combine_distinct(ev[u]), len(self.store.label(u))))[0]
+            seen, evid = set(), []
+            for e in items:
+                if (e.locator, e.kind) not in seen:
+                    seen.add((e.locator, e.kind))
+                    evid.append(e.to_dict())
+            out.append({"esco_uri": rep, "label": self.store.label(rep, lang),
+                        "also_matches": [self.store.label(u, lang) for u in g if u != rep],
+                        "confidence": round(conf, 4), "demonstrated": conf >= SHOW,
+                        "explicit": explicit, "status": "explicit" if explicit else "inferred",
+                        "cautions": self._cautions(rep, items, explicit), "evidence": evid})
+        out.sort(key=lambda x: (-x["confidence"], x["label"]))
+        return {"skills": out, "distinct_skills": len(out), "linked_concepts": len(ev),
+                "calibration_domain": CALIBRATION_DOMAIN}
+
+    def _cautions(self, uri: str, items: List[Evidence], explicit: bool) -> List[str]:
+        """Post-fix issue 3: keep questionable links visible instead of hiding or silently dropping them."""
+        out = []
+        if not explicit and any(e.kind == "alt_label_match" for e in items):
+            out.append("matched only an ESCO alternative label of this concept; not corroborated by the semantic linker")
+        sem = [e for e in items if e.kind == "semantic_link"]
+        if not explicit and sem and not any(self.supported_by(uri, e.quote) for e in sem)                 and any(self._partial_trigger(uri, e.quote) for e in sem):
+            out.append("the ESCO label has words the text does not contain (may be more specific than the text)")
+        if any("|repeat-of:" in (e.locator or "") for e in items):
+            out.append("repeated partial matches of the same words counted once")
+        return out
 
     def tax_closure(self, text: str, declared: Iterable[str] = ()) -> List[str]:
         """Canonical (qoyn-skill-intelligence) skills in the profile, incl. implied ones."""
@@ -94,7 +329,7 @@ class EscoCareerEngine:
                 items.append({"esco_uri": uri, "label": self.store.label(uri, lang), "relation": rel,
                               "status": status, "confidence": round(conf, 4) if conf else None,
                               "evidence": [x.to_dict() for x in e[:3]]})
-        abstain = len(ev) < MIN_LINKED_SKILLS
+        abstain = self.distinct_skill_count(ev) < MIN_LINKED_SKILLS     # Fix 4: near-duplicates count once
         esco = self.registry.get("esco")
         return {
             "ok": True,
@@ -107,6 +342,7 @@ class EscoCareerEngine:
             "gaps": [i["label"] for i in items if i["relation"] == "essential" and i["status"] == "not_demonstrated"],
             "requirements": items,
             "linked_skills": len(ev),
+            "distinct_skills": self.distinct_skill_count(ev),
             "linker": getattr(self.linker, "system", None) or "lexical-only (degraded)",
             "citations": [{"source_id": esco.id, "attribution": esco.attribution, "url": esco.url}],
             "caveats": (["Too little linked evidence in the profile; no readiness verdict is given."] if abstain else []) + [
@@ -153,7 +389,7 @@ class EscoCareerEngine:
                   lang: str = "en", scoring: str = "bm25",
                   _ev: Optional[Dict[str, List[Evidence]]] = None) -> List[dict]:
         ev = _ev if _ev is not None else self.profile_evidence(text, declared)
-        if len(ev) < MIN_LINKED_SKILLS:
+        if self.distinct_skill_count(ev) < MIN_LINKED_SKILLS:     # Fix 4: near-duplicates count once
             return []
         conf_cache: Dict[str, float] = {}
 
@@ -196,15 +432,54 @@ class EscoCareerEngine:
                 item["sources"].append("onet")
             out.append(item)
         if out:
-            # M4 selective answering: exact occupation only when top-1 clearly leads; otherwise
-            # the engine commits to the ISCO-4 family. Margin chosen on validation (synthetic).
-            s1 = out[0]["score"]
-            s2 = out[1]["score"] if len(out) > 1 else 0.0
-            margin = (s1 - s2) / s1 if s1 else 0.0
-            fam = (out[0].get("isco_group") or "")[:4]
-            out[0]["answer_level"] = "exact" if margin >= EXACT_MARGIN else "family"
-            out[0]["top1_margin"] = round(margin, 4)
-            out[0]["family_isco4"] = fam
+            top = scored[0][1]
+            dem = {u for u in self.store.occupations[top]["essential_skills"] if conf(u) >= SHOW}
+            out[0].update(self._answer_level(scored, dem))
+        return out
+
+    def _answer_level(self, scored, demonstrated: Optional[set] = None) -> dict:
+        """When may the engine name ONE occupation ("exact")? All of:
+        - M4 margin rule: top-1 leads the runner-up by EXACT_MARGIN (relative score);
+        - Fix 7: the top-1's ISCO-4 family leads (plurality) the top-10 score mass;
+        - post-fix issue 4: the evidence DISTINGUISHES the top-1 inside its family - at least one
+          demonstrated essential skill, and no sibling occupation (same ISCO-4) whose ESCO skill
+          profile (essential + optional) contains all of the top-1's demonstrated essentials.
+        Otherwise the answer is the top-1's family (or abstain if FAMILY_MAJORITY > 0 and no family
+        holds that share). The reason, and any equally-consistent siblings, are returned."""
+        s1 = scored[0][0]
+        s2 = scored[1][0] if len(scored) > 1 else 0.0
+        margin = (s1 - s2) / s1 if s1 else 0.0
+        fam_of = lambda u: (self.store.occupations[u].get("isco_group") or "")[:4]   # noqa: E731
+        mass: Dict[str, float] = {}
+        for s, u, _ in scored[:FAMILY_TOP_N]:
+            mass[fam_of(u)] = mass.get(fam_of(u), 0.0) + max(s, 0.0)
+        total = sum(mass.values()) or 1.0
+        win_fam, win_mass = max(mass.items(), key=lambda kv: (kv[1], kv[0]))
+        share = win_mass / total
+        top, top_fam = scored[0][1], fam_of(scored[0][1])
+        dem = frozenset(demonstrated or ())
+        siblings = sorted(o for o in self.family_members.get(top_fam, []) if o != top and dem <= self.occ_skillset[o])             if dem else []
+        distinct = bool(dem) and not siblings
+        if share < FAMILY_MAJORITY:
+            level, fam, why = "abstain", None, "no ISCO-4 family holds enough of the top-10 evidence"
+        elif margin < EXACT_MARGIN:
+            level, fam, why = "family", top_fam, "top-1 margin below threshold"
+        elif EXACT_REQUIRES_FAMILY_LEAD and top_fam != win_fam:
+            level, fam, why = "family", top_fam, "top-1's family does not lead the top-10 evidence"
+        elif EXACT_REQUIRES_DISTINCT and not distinct:
+            level, fam = "family", top_fam
+            why = ("no essential skill of the top-1 is demonstrated" if not dem else
+                   f"the demonstrated essential skills fit {len(siblings)} other occupation(s) of the same "
+                   "family equally well; the evidence does not single out the top-1")
+        else:
+            level, fam, why = "exact", top_fam, ("top-1 leads by the margin, its family leads the top-10 evidence, "
+                                                 "and its demonstrated skills distinguish it within the family")
+        out = {"answer_level": level, "top1_margin": round(margin, 4), "family_isco4": fam,
+               "family_share_top10": round(share, 4), "answer_reason": why,
+               "top1_demonstrated_essentials": len(dem)}
+        if siblings:
+            out["equally_consistent_in_family"] = [self.store.occupations[o]["label"].get("en") for o in siblings[:5]]
+            out["equally_consistent_count"] = len(siblings)
         return out
 
 

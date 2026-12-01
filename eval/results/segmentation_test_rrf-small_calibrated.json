@@ -12,15 +12,15 @@
  "aggressive+en": {
   "over_segmentation_ar_labels": 0.0461,
   "ar": {
-   "recall": 23.08,
+   "recall": 23.0,
    "recall_ci95": [
-    20.67,
+    20.58,
     25.58
    ],
-   "precision": 22.37,
+   "precision": 22.27,
    "precision_ci95": [
-    20.01,
-    24.82
+    19.91,
+    24.75
    ],
    "segments_per_profile": 4.18,
    "per_profile_recall": [
@@ -120,7 +120,7 @@
     0.5,
     0.0,
     0.75,
-    0.25,
+    0.0,
     0.0,
     0.0,
     0.25,
@@ -332,10 +332,10 @@
     57.08,
     60.08
    ],
-   "precision": 55.79,
+   "precision": 55.86,
    "precision_ci95": [
-    54.19,
-    57.46
+    54.26,
+    57.51
    ],
    "segments_per_profile": 4.11,
    "per_profile_recall": [

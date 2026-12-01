@@ -1,0 +1,23 @@
+{
+ "tech": {
+  "auroc": 0.7222,
+  "ece": 0.0236,
+  "precision": 25.34,
+  "recall": 25.97,
+  "f1": 25.65
+ },
+ "house": {
+  "auroc": 0.7466,
+  "ece": 0.0407,
+  "precision": 23.91,
+  "recall": 17.65,
+  "f1": 20.31
+ },
+ "techwolf": {
+  "auroc": 0.7028,
+  "ece": 0.0143,
+  "precision": 25.11,
+  "recall": 19.76,
+  "f1": 22.12
+ }
+}
