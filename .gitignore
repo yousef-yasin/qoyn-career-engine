@@ -7,6 +7,8 @@ venv/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.coverage
+htmlcov/
 build/
 dist/
 
@@ -21,25 +23,25 @@ node_modules/
 *.pem
 *.key
 
+# ---------------------------------------------------------------- logs (benchmark, calibration, fetch runs)
+# Results that matter are written to packages/ai-engine/eval/results/*.json; logs are stdout only.
+*.log
+.logs/
+
 # ---------------------------------------------------------------- AI engine: large / generated data
 # Embedding caches (rebuilt automatically)
 .cache/
-**/.cache/
 # Full ESCO dump, O*NET and crosswalk downloads (fetched by scripts, checksum-verified)
 **/data/esco/*/.pages_*
 **/data/esco/*/*.jsonl.gz
 **/data/onet/**/*.csv
 **/data/crosswalks/*.csv
-# Benchmark / calibration logs
-.fetch_*.log
-.bench_*.log
-.cal.log
-**/.fetch_*.log
-**/.bench_*.log
+# Benchmark inputs and model weights belong next to the repository; ignore them if placed inside
+.bench/
+.hf-cache/
 
 # ---------------------------------------------------------------- private / personal data (never in git)
 private/
-**/private/
 **/cv-gold/**
 **/cv-eval/**
 *.cv.txt

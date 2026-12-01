@@ -99,7 +99,7 @@ Other changes:
     synthetic-tuned margin does not transfer to realistic text.
 
 ## 5. Human evaluation, prepared but no data yet
-See `docs/annotation/GUIDELINES.md`, `eval/annotation/schema.json` and
+See [annotation/GUIDELINES.md](annotation/GUIDELINES.md), `eval/annotation/schema.json` and
 `scripts/annotation_pipeline.py`. The tooling enforces three things:
 - private data can never be inside a git work tree;
 - PII is scrubbed, then every CV is reviewed manually;

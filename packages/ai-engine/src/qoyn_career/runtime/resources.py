@@ -1,6 +1,6 @@
 """Memory guard for model loading (stdlib only; Windows + Linux).
 
-Rule (documented in docs/STACK.md, M3): loading an fp32 model of W bytes on CPU
+Rule (documented in docs/ai-engine/STACK.md, M3): loading an fp32 model of W bytes on CPU
 requires   available_physical >= 2*W + 1 GiB   AND   available_commit >= 2*W + 1 GiB.
 2*W covers the weights plus the transient copy/activations during load and
 batched encoding; 1 GiB is headroom for the OS and the Python process.

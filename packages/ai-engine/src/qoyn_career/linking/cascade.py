@@ -9,7 +9,7 @@ Stage 2 (only if enabled AND triggered): Claude chooses among the stage-1
          Output is verified: URI must be a candidate, quote must occur in the
          segment; anything else is dropped and logged. Fails closed to stage 1.
 
-Enabling requires evidence (docs/STACK.md -> M3 cascade): a measured MRR/precision
+Enabling requires evidence (docs/ai-engine/STACK.md -> M3 cascade): a measured MRR/precision
 gain on the public benchmark at an acceptable cost per CV.
 """
 from __future__ import annotations

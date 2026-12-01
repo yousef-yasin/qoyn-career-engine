@@ -114,5 +114,5 @@ So fix 7 gives a **precision gain on noisy profiles only**, at a large cost in e
 - **Issue 5:** two-item splitting of unlabelled place names ("Paris, France") is harmless but not prevented, and no benchmark exercises it.
 - Semantic false positives remain possible. The RAD case is no longer *demonstrated* (issue 2), but the weak link is still listed. Plausible but unstated inferences (for example firmware from a microcontroller board).
 - **Fix 7 trades exact coverage for precision**, and can't detect a wrong but coherent neighbourhood.
-- **Fix 6 is open:** CV-domain and Arabic calibration need the consented gold set (docs/annotation/GUIDELINES.md).
+- **Fix 6 is open:** CV-domain and Arabic calibration need the consented gold set ([annotation/GUIDELINES.md](annotation/GUIDELINES.md)).
 - The bge-m3 and reranker experiments remain unmeasured (memory gate).

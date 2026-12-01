@@ -47,7 +47,7 @@ regressions, not as performance claims.
 - `v1` targets, set before measuring: extraction F1 ≥ 0.85 (en) and ≥ 0.75 (ar),
   ECE ≤ 0.10, citation validity = 1.0, and Recall@3 ≥ 0.70.
 
-## M2 benchmarks (reproducible; see docs/STACK.md for tables)
+## M2 benchmarks (reproducible; see [STACK.md](STACK.md) for tables)
 | Benchmark | Command | Result file |
 |---|---|---|
 | ESCO skill linking (TechWolf tech/house/techwolf, CC BY 4.0) plus synthetic Arabic→ESCO | `python scripts/bench_linking.py --split test --systems bm25,e5-small,rrf-small` | `eval/results/linking_test.json` |

@@ -64,7 +64,8 @@ Per-package commands are in [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.m
 | HTTP API contract | [docs/API_CONTRACTS.md](docs/API_CONTRACTS.md) |
 | Setup and commands | [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md) |
 | Branches, pull requests, team rules | [docs/TEAM_WORKFLOW.md](docs/TEAM_WORKFLOW.md) |
-| Engine design, evaluation, reports | [docs/ai-engine/](docs/ai-engine) |
+| Engine design, evaluation, sources, milestone reports | [docs/ai-engine/](docs/ai-engine/README.md) |
+| Engine package, CLI, scripts and data layout | [packages/ai-engine/README.md](packages/ai-engine/README.md) |
 
 Never commit CVs, personal data, secrets or private evaluation output (see `.gitignore`).
 

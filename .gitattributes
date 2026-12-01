@@ -1,3 +1,6 @@
+# Normalize text files to LF in the repository, whatever the contributor's core.autocrlf
+* text=auto
+
 # Checksummed evaluation data must be byte-identical on every OS (M4)
 packages/ai-engine/eval/authored/** -text
 packages/ai-engine/eval/datasets.json -text

@@ -6,7 +6,7 @@
 * ``person_split``     - deterministic person-level dev/test split (no person in two splits)
 * ``span_f1`` / ``cohen_kappa`` - inter-annotator agreement
 Names cannot be removed reliably by regex; the protocol requires manual review of every
-scrubbed CV before annotation (docs/annotation/GUIDELINES.md).
+scrubbed CV before annotation (docs/ai-engine/annotation/GUIDELINES.md).
 """
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Dict, Iterable, List, Sequence, Tuple
 
-REPO = Path(__file__).resolve().parents[3]
+REPO = Path(__file__).resolve().parents[3]          # the engine package (packages/ai-engine)
+_WORK_TREE = REPO.parents[1]                         # the repository root that contains it
 EVIDENCE_TYPES = ("explicit_list", "project_usage", "contextual", "weak_claim")
 LANGS = ("ar", "en", "mixed")
 
@@ -29,7 +30,7 @@ def private_path(p) -> Path:
     """Return a resolved path for private data, refusing anything inside a git work tree."""
     path = Path(p).resolve()
     for parent in [path, *path.parents]:
-        if (parent / ".git").exists() or parent == REPO:
+        if (parent / ".git").exists() or parent in (REPO, _WORK_TREE):
             raise PrivateDataLocationError(f"refusing private data inside a git work tree: {parent}")
     return path
 

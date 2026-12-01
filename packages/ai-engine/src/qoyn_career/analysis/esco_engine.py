@@ -549,7 +549,7 @@ class EscoCareerEngine:
         return out
 
 
-# Preference order, each selected + calibrated in docs/STACK.md. The first one whose model
+# Preference order, each selected + calibrated in docs/ai-engine/STACK.md. The first one whose model
 # passes the memory gate is used; otherwise lexical-only. The chosen system is named in output.
 SYSTEMS = (  # (name, e5 size, model, M3 rank table, M4 per-link calibrator)
     ("rrf:e5-base", "base", "intfloat/multilingual-e5-base", "calibration_rrf_e5-base.json", "link_calibrator_rrf_e5-base.json"),
@@ -591,7 +591,7 @@ def build_default_engine(semantic: bool = True, systems=SYSTEMS) -> EscoCareerEn
     return EscoCareerEngine(store, pl)
 
 
-# LLM cascade (linking/cascade.py) stays OFF until docs/STACK.md records a measured gain.
+# LLM cascade (linking/cascade.py) stays OFF until docs/ai-engine/STACK.md records a measured gain.
 CASCADE_ENABLED = False
 
 

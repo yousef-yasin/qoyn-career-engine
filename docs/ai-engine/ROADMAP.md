@@ -1,7 +1,7 @@
 # Roadmap
 
 ## M0: Setup and audit ✅
-Repository, packaging, CI, the source and licensing audit (`docs/SOURCES.md`), and the
+Repository, packaging, CI, the source and licensing audit ([SOURCES.md](SOURCES.md)), and the
 architecture.
 
 ## M1: Vertical slice ✅
@@ -11,7 +11,7 @@ the citations. It also includes the LLM extractor interface (span-verified), hyb
 retrieval (BM25 + RRF), the metrics and benchmark runner, and the `seed_v0` gold set.
 
 ## M2: Grounding coverage and stack audit ✅
-- [x] Source-and-stack registry with 33 entries, licence-verified and generated (`docs/SOURCE_REGISTRY.md`)
+- [x] Source-and-stack registry with 33 entries, licence-verified and generated ([SOURCE_REGISTRY.md](SOURCE_REGISTRY.md))
 - [x] Full ESCO v1.2.1 import (13,939 skills, 3,039 occupations, en + ar), reproducible with a sha256 manifest
 - [x] Reproducible linking benchmark (TechWolf, CC BY 4.0) with paired-bootstrap CIs; hybrid RRF(BM25 + e5-small) selected
 - [x] Rank calibration (test ECE 0.51 → 0.013–0.030)
@@ -34,7 +34,7 @@ retrieval (BM25 + RRF), the metrics and benchmark runner, and the `seed_v0` gold
 - [ ] bge-m3 and the reranker: still unmeasured (memory gate)
 
 ## M5: First real evidence (next)
-- [ ] **Collect and annotate the consented CV gold set** following docs/annotation/GUIDELINES.md (200+ CVs, at least 50% Arabic, agreement targets met)
+- [ ] **Collect and annotate the consented CV gold set** following [annotation/GUIDELINES.md](annotation/GUIDELINES.md) (200+ CVs, at least 50% Arabic, agreement targets met)
 - [ ] On its dev split, refit the link calibrator and `EXACT_MARGIN` on CV text. Decide Arabic index en vs en+ar, the O\*NET default, and evidence-type weights.
 - [ ] Report on its test split by language, with CIs. These are the first real-CV numbers.
 - [ ] Arabic linking precision: an Arabic-aware calibrator (needs Arabic gold) and Arabic ESCO alternative labels via review
