@@ -22,7 +22,7 @@ from typing import Dict, Iterable, List, Sequence
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / "eval" / "datasets.json"
-BENCH_DIR = Path(os.environ.get("QOYN_BENCH_DIR", ROOT.parent / ".bench"))
+BENCH_DIR = Path(os.environ.get("QOYN_BENCH_DIR", ROOT.parents[2] / ".bench"))   # outside the repo
 KINDS = ("public", "synthetic", "authored", "human")
 
 

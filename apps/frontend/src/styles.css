@@ -1,0 +1,13 @@
+:root { font-family: system-ui, sans-serif; color: #1d2433; background: #f7f8fa; }
+body { margin: 0; }
+main { max-width: 860px; margin: 0 auto; padding: 24px 16px; }
+form { display: grid; gap: 8px; }
+textarea, select, button { font: inherit; }
+textarea { padding: 8px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.result { margin-top: 24px; }
+.muted { color: #5b6475; }
+.caution { color: #9a4a00; font-size: 0.9em; }
+.skills li, .occupations li { margin: 6px 0; }
+q { display: block; color: #3a4252; font-style: italic; }
+button.link { background: none; border: none; padding: 0; color: #1b5fd1; cursor: pointer; text-decoration: underline; }

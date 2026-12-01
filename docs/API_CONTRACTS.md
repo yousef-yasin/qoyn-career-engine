@@ -1,0 +1,72 @@
+# API contracts (backend ⇄ frontend)
+
+- Source of truth: the pydantic models in `packages/shared/src/qoyn_shared/contracts.py`.
+- Machine-readable: `packages/shared/schemas/openapi.json` (OpenAPI 3). Regenerate after any API
+  change with `python apps/backend/scripts/export_openapi.py`; CI fails if it is out of date.
+- TypeScript: `apps/frontend/src/api/schema.d.ts` is generated from `openapi.json`
+  (`cd apps/frontend && npm run gen:api`) and wrapped by `ApiClient` in
+  `apps/frontend/src/api/client.ts`. CI fails if it is out of date.
+- Live docs when the backend runs: `http://127.0.0.1:8000/docs`.
+- Base path: `/v1`. All bodies are JSON (`Content-Type: application/json`).
+
+## Endpoints
+
+### `GET /health`
+`{"status": "ok", "api_version": "v1", "engine_loaded": false, "linker": null}`
+`linker` names the linker once the engine is loaded (`rrf:e5-base`, `rrf-small`, or `null` = lexical only).
+
+### `POST /v1/profile/skills`
+Request: `{"text": "...", "declared_skills": [], "lang": "en"}` (`lang`: `en` | `ar`; `text` ≤ 50,000 chars)
+
+Response `ProfileSkillsResponse`:
+```json
+{"skills": [{"esco_uri": "...", "label": "SQL", "also_matches": [], "confidence": 0.6,
+             "demonstrated": true, "explicit": true, "status": "explicit", "cautions": [],
+             "evidence": [{"kind": "label_match", "source_id": "profile", "locator": "8-11",
+                           "quote": "SQL", "strength": 0.6, "evidence_type": "explicit_list"}]}],
+ "distinct_skills": 5, "linked_concepts": 6, "calibration_domain": "..."}
+```
+- `locator` `"start-end"` = character offsets into the submitted `text` (for highlighting).
+- `demonstrated` = confidence ≥ 0.5. `status` = `explicit` (named in the text) or `inferred`.
+- `cautions` explain questionable links; show them to users.
+
+### `POST /v1/occupations/recommend`
+Request: `{"text": "...", "declared_skills": [], "lang": "en", "top_k": 10, "scoring": "bm25"}`
+(`top_k` 1-100; `scoring`: `bm25` (default) | `bm25+onet` | `coverage` | `idf_coverage`)
+
+Response `RecommendResponse`:
+```json
+{"abstained": false,
+ "answer": {"answer_level": "family", "top1_margin": 0.02, "family_isco4": "2511",
+            "family_share_top10": 0.41, "answer_reason": "top-1 margin below threshold",
+            "top1_demonstrated_essentials": 3, "equally_consistent_in_family": null,
+            "equally_consistent_count": null},
+ "occupations": [{"occupation_uri": "...", "label": "...", "isco_group": "2511.4", "score": 12.3,
+                  "essential_demonstrated": 3, "essential_total": 31, "sources": ["esco"],
+                  "onet_tech_matched": null}]}
+```
+- `abstained: true` (with `answer: null`, `occupations: []`) means too little evidence. Ask the user for more.
+- `answer.answer_level`: `exact` = the engine names the top occupation; `family` = only the ISCO-4
+  family (`family_isco4`) is claimed; show the list as candidates. `answer_reason` explains why.
+
+### `POST /v1/occupations/analyze`
+Request: `{"text": "...", "declared_skills": [], "lang": "en", "occupation_uri": "<ESCO occupation URI>"}`
+
+Response `AnalyzeResponse`: `occupation`, `verdict` (`assessed` | `insufficient_evidence`),
+`expected_coverage`, `counts`, `gaps` (essential skills without evidence), `requirements`
+(per skill: `relation`, `status` = `demonstrated` | `weak_evidence` | `not_demonstrated`,
+`confidence`, `evidence`), `linked_skills`, `distinct_skills`, `linker`, `citations`, `caveats`.
+`not_demonstrated` means "no evidence found", not "the person lacks the skill".
+
+## Errors
+| Status | Body | When |
+|---|---|---|
+| 404 | `{"error": "UNKNOWN_OCCUPATION", "detail": ""}` | `occupation_uri` is not an ESCO occupation |
+| 422 | FastAPI validation body | invalid or unknown request fields |
+| 503 | `{"error": "ENGINE_UNAVAILABLE", "detail": "..."}` | engine data/model could not be loaded |
+
+## Change rules
+- Adding an optional response field: allowed in `v1`. Update the model, regenerate `openapi.json`, note it here.
+- Renaming/removing a field, changing a type or meaning: breaking; needs `/v2` and coordination
+  with the frontend team in the pull request.
+- CORS: the backend only allows origins listed in `QOYN_CORS_ORIGINS`.

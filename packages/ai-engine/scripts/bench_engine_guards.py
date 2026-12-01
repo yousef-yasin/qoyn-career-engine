@@ -21,7 +21,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
-os.environ.setdefault("HF_HOME", str(ROOT.parent / ".hf-cache"))
+os.environ.setdefault("HF_HOME", str(ROOT.parents[2] / ".hf-cache"))
 
 import qoyn_career.analysis.esco_engine as EE  # noqa: E402
 from qoyn_career.analysis.esco_engine import SHOW, build_default_engine  # noqa: E402

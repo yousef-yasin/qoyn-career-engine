@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-os.environ.setdefault("HF_HOME", str(ROOT.parent / ".hf-cache"))
+os.environ.setdefault("HF_HOME", str(ROOT.parents[2] / ".hf-cache"))
 
 from qoyn_career.analysis.esco_engine import build_default_engine  # noqa: E402
 from qoyn_career.kg.graph import load_esco_graph  # noqa: E402

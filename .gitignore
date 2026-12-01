@@ -1,22 +1,53 @@
+# ---------------------------------------------------------------- Python / tooling
 __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
+venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
 build/
 dist/
-.env
 
+# ---------------------------------------------------------------- Node (apps/frontend)
+node_modules/
+*.tsbuildinfo
+
+# ---------------------------------------------------------------- secrets / local config
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ---------------------------------------------------------------- AI engine: large / generated data
+# Embedding caches (rebuilt automatically)
 .cache/
-data/esco/*/.pages_*
-data/esco/*/*.jsonl.gz
+**/.cache/
+# Full ESCO dump, O*NET and crosswalk downloads (fetched by scripts, checksum-verified)
+**/data/esco/*/.pages_*
+**/data/esco/*/*.jsonl.gz
+**/data/onet/**/*.csv
+**/data/crosswalks/*.csv
+# Benchmark / calibration logs
 .fetch_*.log
-data/onet/**/*.csv
-data/crosswalks/*.csv
 .bench_*.log
 .cal.log
+**/.fetch_*.log
+**/.bench_*.log
 
-# Private annotation data must never enter git (M4)
+# ---------------------------------------------------------------- private / personal data (never in git)
 private/
+**/private/
 **/cv-gold/**
+**/cv-eval/**
 *.cv.txt
+*.xlsx
+*.pdf
+
+# ---------------------------------------------------------------- OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

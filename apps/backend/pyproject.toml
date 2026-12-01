@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qoyn-backend"
+version = "0.1.0"
+description = "HTTP API (FastAPI) for QOYN Career Engine; a thin layer over the AI engine."
+readme = "README.md"
+requires-python = ">=3.10"
+# qoyn-career-engine and qoyn-shared are the local packages in packages/ (install them in the
+# same pip command; see the repository README).
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "qoyn-shared", "qoyn-career-engine"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.scripts]
+qoyn-api = "qoyn_backend.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-p no:asyncio"

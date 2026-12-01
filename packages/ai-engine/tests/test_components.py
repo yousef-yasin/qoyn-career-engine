@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -118,7 +119,7 @@ def test_citation_validity_rejects_unusable_sources():
 
 # ---------------- benchmark (regression guard on the seed set)
 def test_seed_benchmark_baseline(real):
-    r = run("eval/authored/seed_v0.jsonl", real)
+    r = run(str(Path(__file__).resolve().parents[1] / "eval/authored/seed_v0.jsonl"), real)
     assert r["cases"] == 8
     assert r["skill_extraction"]["micro_precision"] >= 0.95
     assert r["skill_extraction"]["micro_recall"] >= 0.75

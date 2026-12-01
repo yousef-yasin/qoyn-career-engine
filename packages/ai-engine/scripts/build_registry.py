@@ -167,4 +167,4 @@ for r in R:
     md.append("| " + " | ".join(cell(r[k]) for k in ("id", "kind")) + f" | [{cell(r['name'])}]({r['url']}) | "
               + " | ".join(cell(r[k]) for k in ("version", "license", "license_verified", "status", "arabic",
                                                  "limitations", "integration")) + " |")
-(Path(__file__).resolve().parents[1] / "docs" / "SOURCE_REGISTRY.md").write_text("\n".join(md) + "\n", "utf-8")
+(Path(__file__).resolve().parents[3] / "docs" / "ai-engine" / "SOURCE_REGISTRY.md").write_text("\n".join(md) + "\n", "utf-8")

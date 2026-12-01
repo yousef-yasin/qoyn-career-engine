@@ -11,6 +11,31 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      - run: pip install -e ".[dev]"
-      - run: pytest -q
+      # All three local packages in one command, so the backend's local dependencies resolve.
+      - run: pip install -e "packages/ai-engine[dev]" -e "packages/shared[dev]" -e "apps/backend[dev]"
+      # Every area (AI engine, shared contracts, backend API) from the repository root.
+      - run: python -m pytest -q
+      # Engine CLI smoke test (relative paths are resolved from the engine folder).
       - run: qoyn-career eval eval/authored/seed_v0.jsonl > /dev/null
+        working-directory: packages/ai-engine
+      # The committed OpenAPI contract must match the backend.
+      - run: python apps/backend/scripts/export_openapi.py && git diff --exit-code packages/shared/schemas/openapi.json
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - run: npm ci
+      # Generated TypeScript types must match packages/shared/schemas/openapi.json.
+      - run: npm run check:api
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build

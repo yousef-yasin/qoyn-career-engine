@@ -1,58 +1,76 @@
-# Architecture
+# Architecture (team view)
 
+QOYN Career Engine is a modular monolith: four modules in one repository, each with its own
+package manifest, tests and owner, connected through explicit interfaces. Engine internals
+(extractors, linking, evidence model, evaluation design) are described in
+[ai-engine/ARCHITECTURE.md](ai-engine/ARCHITECTURE.md) and the other files in `docs/ai-engine/`.
+
+## Modules and responsibilities
+
+| Module | Path | Package | Owns | Must not |
+|---|---|---|---|---|
+| Frontend | `apps/frontend` | `qoyn-frontend` (npm) | pages/screens (`src/main.ts`), UI rendering (`src/ui/`), styles, typed API client (`src/api/`), frontend config (`vite.config.ts`), UI tests (`tests/`) | call the engine or import Python code; edit the generated `src/api/schema.d.ts` by hand |
+| Backend / API | `apps/backend` | `qoyn_backend` | HTTP routes (`app.py`), request validation, error mapping, CORS, backend config (env), engine lifecycle and the engine integration (`service.py`) | reimplement engine logic, thresholds or scoring |
+| AI / career intelligence | `packages/ai-engine` | `qoyn_career` | ESCO/O\*NET data handling, segmentation, skill extraction and normalization, linking (BM25 + e5), evidence and confidence, explicit vs inferred skills, occupation matching and answer levels, calibration, benchmarks, CLI, engine tests | import web frameworks, `qoyn_shared` or `qoyn_backend` |
+| Shared contracts | `packages/shared` | `qoyn_shared` | HTTP request/response models (pydantic), validation limits, `schemas/openapi.json` | contain business logic or import the engine |
+| Engineering infrastructure | `docs/`, `.github/`, root config | - | documentation, CI, `.env.example`, `.gitignore`, `pytest.ini` | contain application code |
+
+The backend has no database or authentication today; the engine is stateless and reads its data
+from files. When either is added, it belongs in `apps/backend` (e.g. `qoyn_backend/repositories/`,
+`qoyn_backend/auth/`), never in the engine.
+
+## Dependencies
 ```
- profile (CV text, declared skills; ar/en)
-        │
-        ▼
- understanding/          Extractor protocol
-   LexicalExtractor  ── reuses qoyn-skill-intelligence (pinned f8095b1)
-   LLMExtractor      ── any LLM callable; span-verified, fails closed
-   EnsembleExtractor ── union, evidence kept per method
-        │  canonical skill ids + Evidence(kind, source, locator, quote, strength)
-        ▼
- kg/SkillGraph  ◄── sources/ (registry, licences)  ◄── scripts/fetch_esco_sample.py (ESCO API, pinned v1.2.1)
-   occupation ─essential|optional→ ESCO skill;   canonical id ─same_as→ ESCO skill (exact-only crosswalk)
-        │
-        ▼
- analysis/CareerEngine
-   analyze()   → per requirement: demonstrated | not_demonstrated | not_assessable
-                 coverage (over assessable), assessability, verdict | abstain,
-                 claims with evidence, citations, caveats
-   recommend() → occupations ranked by coverage × assessability
-   suggest()   → retrieval/HybridRetriever (BM25 + pluggable dense, RRF) → cited candidates
-        │
-        ▼
- evaluation/   metrics (P/R/F1, R@k, MRR, nDCG, ECE, citation validity, abstention)
-               benchmark runner; datasets registered in eval/datasets.json
+apps/frontend ──HTTP/JSON──▶ apps/backend ───────────────┐
+      │                       (qoyn_backend)              │
+      │ generated types            │                      ▼
+      └──────────────▶ packages/shared            packages/ai-engine
+                        schemas/openapi.json ◀──   (qoyn_career)
+                        (qoyn_shared, pydantic)    + qoyn-skill-intelligence (pinned)
 ```
+- No cycles: the engine imports nothing from `shared` or `backend`; `shared` imports nothing from
+  either. The backend is the only place where contract and engine meet.
+- The frontend's only build-time input from the rest of the repository is
+  `packages/shared/schemas/openapi.json`, turned into TypeScript types by `npm run gen:api`.
 
-## Design principles
-1. **No claim without evidence.** Every "has skill" claim quotes a profile span or a
-   declaration. Every "requires skill" claim cites an ESCO URI and version.
-2. **Separate "unknown" from "absent".** `not_assessable` means the engine cannot detect
-   the skill. `not_demonstrated` means it can detect the skill and found no evidence.
-   Neither one is reported as "the person lacks X".
-3. **Abstain when evidence is thin.** If less than 10% of the requirement weight is
-   assessable, or fewer than 3 requirements are, the verdict is `insufficient_evidence`.
-4. **Confidences are priors until calibrated.** The evidence strengths are fixed
-   constants (`evidence/model.py`), combined with noisy-OR. ECE is measured on the gold
-   set, and the constants are refitted once the labelled set is large enough.
-5. **LLMs propose and deterministic code verifies.** An LLM mention survives only if its
-   quote occurs verbatim in the input and resolves to a known skill.
-6. **Modules are swappable behind protocols.** These include `Extractor`, `Retriever`
-   (dense or vector DB), and the `SkillGraph` interface (graph DB or RDF later).
+## Integration points
+**Frontend → backend.** `apps/frontend/src/api/client.ts` (`ApiClient`) is the only code that
+talks HTTP. In development, Vite proxies `/v1` and `/health` to the backend (default
+`http://127.0.0.1:8000`, override with `QOYN_API_URL`), so no CORS setup is needed. A build served
+from another origin sets `VITE_API_BASE_URL` at build time, and the backend must list that origin in
+`QOYN_CORS_ORIGINS`.
 
-## Reuse boundary
-`qoyn-skill-intelligence` provides the canonical taxonomy, alias resolution and lexical
-extraction. It is installed as a pinned git dependency and is never vendored or modified.
-This repo adds ontology grounding (ESCO/O\*NET), evidence, retrieval, abstention and
-evaluation.
+**Backend → engine.** `apps/backend/src/qoyn_backend/service.py` (`EngineService`) is the single
+integration point:
+- builds the engine once, lazily, via `qoyn_career.analysis.esco_engine.build_default_engine()`
+  (ESCO data + the best embedding model that fits in memory);
+- calls the engine's public methods unchanged:
+  `profile_skills()` → `POST /v1/profile/skills`, `recommend()` → `POST /v1/occupations/recommend`,
+  `analyze()` → `POST /v1/occupations/analyze`;
+- converts the engine's dictionaries into `qoyn_shared` models. A test fails if the engine returns
+  a field the contract does not declare.
 
-## Planned components
-| Area | Next step |
-|---|---|
-| LLM understanding | Provider adapter (Claude), structured output, prompt and version logging, cost limits |
-| RAG | Corpus of ESCO descriptions, O\*NET tasks and ETF/ILO reports. The answer generator must cite retrieved chunk ids, and citations are checked against them. |
-| Hybrid retrieval | Multilingual embedding retriever (ar/en) next to BM25, then a reranker |
-| Knowledge graph | Full ESCO v1.2.1 RDF import, ESCO skill hierarchy (`broader`), O\*NET via ISCO↔SOC |
-| Recommendations | Jordan demand weighting (ILOSTAT/DoS by ISCO group), learning paths |
+**Contract drift checks.** Three automated checks keep the modules aligned:
+1. `apps/backend/tests/test_backend_api.py::test_contract_declares_every_engine_field`: engine output ⊆ contract.
+2. `apps/backend/tests/test_backend_api.py::test_openapi_snapshot_is_current`: committed `openapi.json` = backend.
+3. `npm run check:api` (CI): committed `schema.d.ts` = `openapi.json`.
+
+## Data and private material
+- Engine data lives in `packages/ai-engine/data` (large downloads are git-ignored), benchmark
+  inputs/outputs in `packages/ai-engine/eval`, embedding caches in `packages/ai-engine/.cache` (ignored).
+- Public benchmark CSVs and the Hugging Face cache default to folders **next to** the repository
+  (`../.bench`, `../.hf-cache`), outside git.
+- Private CV evaluation data is kept **outside** the repository and is never committed.
+  `qoyn_career.annotation.private_path()` refuses any path inside a git work tree, and `.gitignore`
+  blocks common personal-data locations and file types.
+
+## What moved in the restructuring (2026-12)
+| Before | After | Why |
+|---|---|---|
+| `src/qoyn_career/`, `tests/`, `scripts/`, `data/`, `eval/`, `pyproject.toml` | `packages/ai-engine/...` | Engine and everything it needs in one self-contained package; paths it computes from its own location still resolve |
+| `docs/*.md` (engine docs) | `docs/ai-engine/` | Team-level docs at `docs/`, engine docs grouped |
+| root `README.md` | `packages/ai-engine/README.md` | Root README now describes the whole repository |
+| (none) | `packages/shared`, `apps/backend` | Contracts and a thin HTTP API over the existing engine methods |
+| (none) | `apps/frontend` | Typed API client + developer console, so frontend work has a home and integration is tested |
+
+Engine logic, thresholds, scoring, ranking and data were not changed by the restructuring.

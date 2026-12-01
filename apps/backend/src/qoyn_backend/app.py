@@ -1,0 +1,75 @@
+"""FastAPI application: HTTP routes only. All engine access goes through EngineService.
+
+Run:  python -m qoyn_backend            (host/port from QOYN_API_HOST / QOYN_API_PORT)
+  or: uvicorn qoyn_backend.app:app
+Interactive docs: http://127.0.0.1:8000/docs
+"""
+from __future__ import annotations
+
+import os
+from contextlib import asynccontextmanager
+from typing import Optional
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+
+from qoyn_shared import (API_VERSION, AnalyzeRequest, AnalyzeResponse, ErrorResponse, HealthResponse,
+                         ProfileRequest, ProfileSkillsResponse, RecommendRequest, RecommendResponse)
+
+from . import __version__
+from .service import EngineService, EngineUnavailable, UnknownOccupation
+
+_ERRORS = {404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}}
+
+
+def create_app(service: Optional[EngineService] = None) -> FastAPI:
+    svc = service or EngineService()
+
+    @asynccontextmanager
+    async def lifespan(_app):
+        if os.environ.get("QOYN_ENGINE_PRELOAD") == "1":   # load ESCO + model at startup, not on first request
+            svc.engine()
+        yield
+
+    app = FastAPI(title="QOYN Career Engine API", version=__version__, lifespan=lifespan,
+                  description="Evidence-based skill and occupation analysis over ESCO. "
+                              "Contracts: packages/shared (qoyn_shared).")
+    app.state.service = svc
+
+    origins = [o.strip() for o in os.environ.get("QOYN_CORS_ORIGINS", "").split(",") if o.strip()]
+    if origins:
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
+                           allow_headers=["Content-Type"])
+
+    @app.exception_handler(EngineUnavailable)
+    async def _unavailable(_, exc):
+        return JSONResponse(status_code=503, content={"error": "ENGINE_UNAVAILABLE", "detail": str(exc)})
+
+    @app.exception_handler(UnknownOccupation)
+    async def _unknown(_, exc):
+        return JSONResponse(status_code=404, content={"error": str(exc) or "UNKNOWN_OCCUPATION", "detail": ""})
+
+    @app.get("/health", response_model=HealthResponse, tags=["service"])
+    def health():
+        return HealthResponse(status="ok", api_version=API_VERSION, engine_loaded=svc.loaded, linker=svc.linker)
+
+    @app.post(f"/{API_VERSION}/profile/skills", response_model=ProfileSkillsResponse, responses=_ERRORS,
+              tags=["profile"], summary="Skills found in a profile, explicit vs inferred, with evidence")
+    def profile_skills(req: ProfileRequest):
+        return svc.profile_skills(req.text, req.declared_skills, req.lang)
+
+    @app.post(f"/{API_VERSION}/occupations/recommend", response_model=RecommendResponse, responses=_ERRORS,
+              tags=["occupations"], summary="Rank ESCO occupations for a profile")
+    def recommend(req: RecommendRequest):
+        return svc.recommend(req.text, req.declared_skills, req.lang, req.top_k, req.scoring)
+
+    @app.post(f"/{API_VERSION}/occupations/analyze", response_model=AnalyzeResponse, responses=_ERRORS,
+              tags=["occupations"], summary="Readiness of a profile for one ESCO occupation, with gaps")
+    def analyze(req: AnalyzeRequest):
+        return svc.analyze(req.occupation_uri, req.text, req.declared_skills, req.lang)
+
+    return app
+
+
+app = create_app()

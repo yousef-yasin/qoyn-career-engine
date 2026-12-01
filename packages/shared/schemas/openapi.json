@@ -1,0 +1,951 @@
+{
+  "components": {
+    "schemas": {
+      "AnalyzeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "declared_skills": {
+            "description": "Skills the user declared explicitly.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Declared Skills",
+            "type": "array"
+          },
+          "lang": {
+            "default": "en",
+            "description": "Language for returned labels.",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "occupation_uri": {
+            "description": "ESCO occupation URI.",
+            "minLength": 1,
+            "title": "Occupation Uri",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "description": "Free-text profile / CV text (en or ar).",
+            "maxLength": 50000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occupation_uri"
+        ],
+        "title": "AnalyzeRequest",
+        "type": "object"
+      },
+      "AnalyzeResponse": {
+        "properties": {
+          "caveats": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Caveats",
+            "type": "array"
+          },
+          "citations": {
+            "items": {
+              "$ref": "#/components/schemas/Citation"
+            },
+            "title": "Citations",
+            "type": "array"
+          },
+          "counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Counts",
+            "type": "object"
+          },
+          "distinct_skills": {
+            "title": "Distinct Skills",
+            "type": "integer"
+          },
+          "expected_coverage": {
+            "title": "Expected Coverage",
+            "type": "number"
+          },
+          "gaps": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Gaps",
+            "type": "array"
+          },
+          "linked_skills": {
+            "title": "Linked Skills",
+            "type": "integer"
+          },
+          "linker": {
+            "title": "Linker",
+            "type": "string"
+          },
+          "occupation": {
+            "$ref": "#/components/schemas/OccupationRef"
+          },
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/Requirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "verdict": {
+            "enum": [
+              "assessed",
+              "insufficient_evidence"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occupation",
+          "verdict",
+          "expected_coverage",
+          "counts",
+          "gaps",
+          "requirements",
+          "linked_skills",
+          "distinct_skills",
+          "linker",
+          "citations",
+          "caveats"
+        ],
+        "title": "AnalyzeResponse",
+        "type": "object"
+      },
+      "AnswerLevel": {
+        "properties": {
+          "answer_level": {
+            "enum": [
+              "exact",
+              "family",
+              "abstain"
+            ],
+            "title": "Answer Level",
+            "type": "string"
+          },
+          "answer_reason": {
+            "title": "Answer Reason",
+            "type": "string"
+          },
+          "equally_consistent_count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equally Consistent Count"
+          },
+          "equally_consistent_in_family": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Equally Consistent In Family"
+          },
+          "family_isco4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Family Isco4"
+          },
+          "family_share_top10": {
+            "title": "Family Share Top10",
+            "type": "number"
+          },
+          "top1_demonstrated_essentials": {
+            "default": 0,
+            "title": "Top1 Demonstrated Essentials",
+            "type": "integer"
+          },
+          "top1_margin": {
+            "title": "Top1 Margin",
+            "type": "number"
+          }
+        },
+        "required": [
+          "answer_level",
+          "top1_margin",
+          "family_share_top10",
+          "answer_reason"
+        ],
+        "title": "AnswerLevel",
+        "type": "object"
+      },
+      "Citation": {
+        "properties": {
+          "attribution": {
+            "title": "Attribution",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_id",
+          "attribution",
+          "url"
+        ],
+        "title": "Citation",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "default": "",
+            "title": "Detail",
+            "type": "string"
+          },
+          "error": {
+            "description": "Machine-readable code, e.g. UNKNOWN_OCCUPATION, ENGINE_UNAVAILABLE.",
+            "title": "Error",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Evidence": {
+        "properties": {
+          "evidence_type": {
+            "default": "",
+            "title": "Evidence Type",
+            "type": "string"
+          },
+          "kind": {
+            "description": "profile_span | declared | label_match | alt_label_match | semantic_link | hierarchy ...",
+            "title": "Kind",
+            "type": "string"
+          },
+          "locator": {
+            "description": "Character span 'start-end' in the submitted text, or a URI.",
+            "title": "Locator",
+            "type": "string"
+          },
+          "quote": {
+            "default": "",
+            "title": "Quote",
+            "type": "string"
+          },
+          "source_id": {
+            "title": "Source Id",
+            "type": "string"
+          },
+          "strength": {
+            "title": "Strength",
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "source_id",
+          "locator",
+          "strength"
+        ],
+        "title": "Evidence",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "api_version": {
+            "default": "v1",
+            "title": "Api Version",
+            "type": "string"
+          },
+          "engine_loaded": {
+            "title": "Engine Loaded",
+            "type": "boolean"
+          },
+          "linker": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Linker in use once loaded (e.g. rrf:e5-base, rrf-small, or null = lexical-only).",
+            "title": "Linker"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "engine_loaded"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "OccupationMatch": {
+        "properties": {
+          "essential_demonstrated": {
+            "title": "Essential Demonstrated",
+            "type": "integer"
+          },
+          "essential_total": {
+            "title": "Essential Total",
+            "type": "integer"
+          },
+          "isco_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isco Group"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "occupation_uri": {
+            "title": "Occupation Uri",
+            "type": "string"
+          },
+          "onet_tech_matched": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Onet Tech Matched"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "sources": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Sources",
+            "type": "array"
+          }
+        },
+        "required": [
+          "occupation_uri",
+          "label",
+          "score",
+          "essential_demonstrated",
+          "essential_total",
+          "sources"
+        ],
+        "title": "OccupationMatch",
+        "type": "object"
+      },
+      "OccupationRef": {
+        "properties": {
+          "isco_group": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isco Group"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "uri": {
+            "title": "Uri",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uri",
+          "label"
+        ],
+        "title": "OccupationRef",
+        "type": "object"
+      },
+      "ProfileRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "declared_skills": {
+            "description": "Skills the user declared explicitly.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Declared Skills",
+            "type": "array"
+          },
+          "lang": {
+            "default": "en",
+            "description": "Language for returned labels.",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "description": "Free-text profile / CV text (en or ar).",
+            "maxLength": 50000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "title": "ProfileRequest",
+        "type": "object"
+      },
+      "ProfileSkillsResponse": {
+        "properties": {
+          "calibration_domain": {
+            "title": "Calibration Domain",
+            "type": "string"
+          },
+          "distinct_skills": {
+            "title": "Distinct Skills",
+            "type": "integer"
+          },
+          "linked_concepts": {
+            "title": "Linked Concepts",
+            "type": "integer"
+          },
+          "skills": {
+            "items": {
+              "$ref": "#/components/schemas/Skill"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "skills",
+          "distinct_skills",
+          "linked_concepts",
+          "calibration_domain"
+        ],
+        "title": "ProfileSkillsResponse",
+        "type": "object"
+      },
+      "RecommendRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "declared_skills": {
+            "description": "Skills the user declared explicitly.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Declared Skills",
+            "type": "array"
+          },
+          "lang": {
+            "default": "en",
+            "description": "Language for returned labels.",
+            "enum": [
+              "en",
+              "ar"
+            ],
+            "title": "Lang",
+            "type": "string"
+          },
+          "scoring": {
+            "default": "bm25",
+            "description": "bm25 is the default; bm25+onet is opt-in (see engine docs).",
+            "enum": [
+              "bm25",
+              "bm25+onet",
+              "coverage",
+              "idf_coverage"
+            ],
+            "title": "Scoring",
+            "type": "string"
+          },
+          "text": {
+            "default": "",
+            "description": "Free-text profile / CV text (en or ar).",
+            "maxLength": 50000,
+            "title": "Text",
+            "type": "string"
+          },
+          "top_k": {
+            "default": 10,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Top K",
+            "type": "integer"
+          }
+        },
+        "title": "RecommendRequest",
+        "type": "object"
+      },
+      "RecommendResponse": {
+        "properties": {
+          "abstained": {
+            "description": "True when the profile has too little evidence; occupations is then empty.",
+            "title": "Abstained",
+            "type": "boolean"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerLevel"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How confidently the engine names the top result."
+          },
+          "occupations": {
+            "items": {
+              "$ref": "#/components/schemas/OccupationMatch"
+            },
+            "title": "Occupations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "abstained",
+          "occupations"
+        ],
+        "title": "RecommendResponse",
+        "type": "object"
+      },
+      "Requirement": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "esco_uri": {
+            "title": "Esco Uri",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "relation": {
+            "enum": [
+              "essential",
+              "optional"
+            ],
+            "title": "Relation",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "demonstrated",
+              "weak_evidence",
+              "not_demonstrated"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "esco_uri",
+          "label",
+          "relation",
+          "status"
+        ],
+        "title": "Requirement",
+        "type": "object"
+      },
+      "Skill": {
+        "properties": {
+          "also_matches": {
+            "description": "Equivalent/implied ESCO concepts folded into this entry.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Also Matches",
+            "type": "array"
+          },
+          "cautions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Cautions",
+            "type": "array"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "number"
+          },
+          "demonstrated": {
+            "title": "Demonstrated",
+            "type": "boolean"
+          },
+          "esco_uri": {
+            "title": "Esco Uri",
+            "type": "string"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/Evidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "explicit": {
+            "title": "Explicit",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "explicit",
+              "inferred"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "esco_uri",
+          "label",
+          "confidence",
+          "demonstrated",
+          "explicit",
+          "status"
+        ],
+        "title": "Skill",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Evidence-based skill and occupation analysis over ESCO. Contracts: packages/shared (qoyn_shared).",
+    "title": "QOYN Career Engine API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/v1/occupations/analyze": {
+      "post": {
+        "operationId": "analyze_v1_occupations_analyze_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnalyzeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalyzeResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Readiness of a profile for one ESCO occupation, with gaps",
+        "tags": [
+          "occupations"
+        ]
+      }
+    },
+    "/v1/occupations/recommend": {
+      "post": {
+        "operationId": "recommend_v1_occupations_recommend_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecommendRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecommendResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Rank ESCO occupations for a profile",
+        "tags": [
+          "occupations"
+        ]
+      }
+    },
+    "/v1/profile/skills": {
+      "post": {
+        "operationId": "profile_skills_v1_profile_skills_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileSkillsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Skills found in a profile, explicit vs inferred, with evidence",
+        "tags": [
+          "profile"
+        ]
+      }
+    }
+  }
+}

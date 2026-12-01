@@ -21,7 +21,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-os.environ.setdefault("HF_HOME", str(ROOT.parent / ".hf-cache"))   # keep models off C:
+os.environ.setdefault("HF_HOME", str(ROOT.parents[2] / ".hf-cache"))   # keep models off C:
 
 from qoyn_career.evaluation.skill_linking import HF, evaluate, load_cases, paired_bootstrap  # noqa: E402
 from qoyn_career.kg.esco_store import load_esco_store  # noqa: E402
@@ -41,7 +41,7 @@ def models_needed(name: str) -> list:
         return models_needed(name[7:]) + ["BAAI/bge-reranker-v2-m3"]
     return [MODEL_OF[name]] if name in MODEL_OF else []
 
-DATA = ROOT.parent / ".bench"
+DATA = ROOT.parents[2] / ".bench"   # outside the repo
 LOADED: set = set()
 SEED = 13
 
