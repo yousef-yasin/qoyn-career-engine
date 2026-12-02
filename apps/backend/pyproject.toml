@@ -10,16 +10,20 @@ readme = "README.md"
 requires-python = ">=3.10"
 # qoyn-career-engine and qoyn-shared are the local packages in packages/ (install them in the
 # same pip command; see the repository README).
-dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "qoyn-shared", "qoyn-career-engine"]
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29", "qoyn-shared", "qoyn-career-engine", "qoyn-project-intelligence"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "httpx>=0.27"]
 
 [project.scripts]
 qoyn-api = "qoyn_backend.__main__:main"
+qoyn-admin = "qoyn_backend.admin:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+qoyn_backend = ["migrations/*.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

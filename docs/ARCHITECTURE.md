@@ -12,18 +12,20 @@ package manifest, tests and owner, connected through explicit interfaces. Engine
 | Frontend | `apps/frontend` | `qoyn-frontend` (npm) | pages/screens (`src/main.ts`), UI rendering (`src/ui/`), styles, typed API client (`src/api/`), frontend config (`vite.config.ts`), UI tests (`tests/`) | call the engine or import Python code; edit the generated `src/api/schema.d.ts` by hand |
 | Backend / API | `apps/backend` | `qoyn_backend` | HTTP routes (`app.py`), request validation, error mapping, CORS, backend config (env), engine lifecycle and the engine integration (`service.py`) | reimplement engine logic, thresholds or scoring |
 | AI / career intelligence | `packages/ai-engine` | `qoyn_career` | ESCO/O\*NET data handling, segmentation, skill extraction and normalization, linking (BM25 + e5), evidence and confidence, explicit vs inferred skills, occupation matching and answer levels, calibration, benchmarks, CLI, engine tests | import web frameworks, `qoyn_shared` or `qoyn_backend` |
+| Project intelligence | `packages/project-intelligence` | `qoyn_projects` | the 11 Luma agents (ported), orchestration, LLM clients, plan compiler, clarification, task-student matching, submission evaluation ([PROJECT_INTELLIGENCE.md](PROJECT_INTELLIGENCE.md)) | import web frameworks, the database, `qoyn_shared`, or call the engine directly (it is injected) |
 | Shared contracts | `packages/shared` | `qoyn_shared` | HTTP request/response models (pydantic), validation limits, `schemas/openapi.json` | contain business logic or import the engine |
 | Engineering infrastructure | `docs/`, `.github/`, root config | - | documentation, CI, `.env.example`, `.gitignore`, `pytest.ini` | contain application code |
 
-The backend has no database or authentication today; the engine is stateless and reads its data
-from files. When either is added, it belongs in `apps/backend` (e.g. `qoyn_backend/repositories/`,
-`qoyn_backend/auth/`), never in the engine.
+The backend owns persistence and authentication: SQLite with versioned migrations
+(`qoyn_backend/db.py`, `migrations/`), bearer-token auth with company/student/admin roles
+(`auth.py`), and the portal use cases (`workflow.py`). The engine stays stateless.
 
 ## Dependencies
 ```
 apps/frontend ──HTTP/JSON──▶ apps/backend ───────────────┐
       │                       (qoyn_backend)              │
-      │ generated types            │                      ▼
+      │ generated types            ├──────────────▶ packages/project-intelligence
+      │                            │                      ▼
       └──────────────▶ packages/shared            packages/ai-engine
                         schemas/openapi.json ◀──   (qoyn_career)
                         (qoyn_shared, pydantic)    + qoyn-skill-intelligence (pinned)

@@ -18,13 +18,17 @@ from qoyn_shared import (API_VERSION, AnalyzeRequest, AnalyzeResponse, ErrorResp
                          ProfileRequest, ProfileSkillsResponse, RecommendRequest, RecommendResponse)
 
 from . import __version__
+from .db import Database
+from .portal_api import PortalState, co, st, workflow_error_handler
 from .service import EngineService, EngineUnavailable, UnknownOccupation
+from .workflow import Workflow, WorkflowError
 
 _ERRORS = {404: {"model": ErrorResponse}, 503: {"model": ErrorResponse}}
 
 
-def create_app(service: Optional[EngineService] = None) -> FastAPI:
+def create_app(service: Optional[EngineService] = None, portal: Optional[PortalState] = None) -> FastAPI:
     svc = service or EngineService()
+    portal = portal or PortalState(lambda: Database(), lambda db: Workflow(db, svc))
 
     @asynccontextmanager
     async def lifespan(_app):
@@ -36,15 +40,18 @@ def create_app(service: Optional[EngineService] = None) -> FastAPI:
                   description="Evidence-based skill and occupation analysis over ESCO. "
                               "Contracts: packages/shared (qoyn_shared).")
     app.state.service = svc
+    app.state.portal = portal
 
     origins = [o.strip() for o in os.environ.get("QOYN_CORS_ORIGINS", "").split(",") if o.strip()]
     if origins:
-        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST"],
-                           allow_headers=["Content-Type"])
+        app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET", "POST", "PUT", "PATCH"],
+                           allow_headers=["Content-Type", "Authorization"])
 
     @app.exception_handler(EngineUnavailable)
     async def _unavailable(_, exc):
         return JSONResponse(status_code=503, content={"error": "ENGINE_UNAVAILABLE", "detail": str(exc)})
+
+    app.add_exception_handler(WorkflowError, workflow_error_handler)
 
     @app.exception_handler(UnknownOccupation)
     async def _unknown(_, exc):
@@ -69,6 +76,8 @@ def create_app(service: Optional[EngineService] = None) -> FastAPI:
     def analyze(req: AnalyzeRequest):
         return svc.analyze(req.occupation_uri, req.text, req.declared_skills, req.lang)
 
+    app.include_router(co)
+    app.include_router(st)
     return app
 
 

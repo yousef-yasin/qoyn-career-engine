@@ -12,6 +12,9 @@ export default defineConfig(({ mode }) => {
       strictPort: true,
       proxy: { "/v1": target, "/health": target },
     },
+    build: {
+      rollupOptions: { input: { console: "index.html", portal: "portal.html" } },
+    },
     test: {
       environment: "jsdom",
       include: ["tests/**/*.test.ts"],

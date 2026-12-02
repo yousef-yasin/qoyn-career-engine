@@ -1,6 +1,7 @@
 # API contracts (backend ⇄ frontend)
 
-- Source of truth: the pydantic models in `packages/shared/src/qoyn_shared/contracts.py`.
+- Source of truth: the pydantic models in `packages/shared/src/qoyn_shared/contracts.py` (career engine)
+  and `packages/shared/src/qoyn_shared/projects.py` (Company and Student Portal).
 - Machine-readable: `packages/shared/schemas/openapi.json` (OpenAPI 3). Regenerate after any API
   change with `python apps/backend/scripts/export_openapi.py`; CI fails if it is out of date.
 - TypeScript: `apps/frontend/src/api/schema.d.ts` is generated from `openapi.json`
@@ -57,6 +58,40 @@ Response `AnalyzeResponse`: `occupation`, `verdict` (`assessed` | `insufficient_
 (per skill: `relation`, `status` = `demonstrated` | `weak_evidence` | `not_demonstrated`,
 `confidence`, `evidence`), `linked_skills`, `distinct_skills`, `linker`, `citations`, `caveats`.
 `not_demonstrated` means "no evidence found", not "the person lacks the skill".
+
+## Company Portal and Student Portal (`/v1/company/*`, `/v1/student/*`)
+All portal routes need `Authorization: Bearer <token>` (issued by `qoyn-admin issue-token`).
+401 = missing/invalid token, 403 = wrong role, 404 = not found **or not yours** (ids of other
+organisations or students are never confirmed). Workflow design: [PROJECT_INTELLIGENCE.md](PROJECT_INTELLIGENCE.md).
+
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| POST | `/v1/company/projects` | company | submit a brief (`ProjectBriefIn`) → `ProjectOut` (status `draft`, open questions) |
+| GET | `/v1/company/projects`, `/v1/company/projects/{id}` | company | projects of my organisation |
+| PUT | `/v1/company/projects/{id}/brief` | company | edit the brief before approval |
+| POST | `/v1/company/projects/{id}/clarifications` | company | answer questions `{"answers": [{"question", "answer"}]}` |
+| POST | `/v1/company/projects/{id}/analysis` | company | 202: start the 11 agents; 409 `CLARIFICATION_REQUIRED` (+`questions`), 409 `ANALYSIS_ALREADY_RUNNING`, 503 `LLM_UNAVAILABLE` |
+| GET | `/v1/company/projects/{id}/analysis`, `.../analysis/trace` | company | per-agent status; call trace |
+| GET | `/v1/company/projects/{id}/plan` | company | `ProjectPlan`: milestones, tasks (skills with ESCO ids, rubric, workload), issues |
+| PATCH | `/v1/company/projects/{id}/plan/tasks/{task_code}` | company | edit a draft task (`TaskEditIn`); 409 once approved |
+| POST | `/v1/company/projects/{id}/plan/approve` | company | freeze the plan, open its tasks |
+| GET | `/v1/company/projects/{id}/tasks`, `.../progress` | company | tasks; progress by status/workload |
+| GET | `/v1/company/projects/{id}/recommendations` | company | ranked candidates per task + recommended assignment |
+| GET | `/v1/company/projects/{id}/blueprint` | company | the original Blueprint (sections A–Y, diagrams, validation) |
+| GET | `/v1/company/projects/{id}/blueprint.md` | company | the Blueprint as Markdown (original renderer) |
+| GET | `/v1/company/projects/{id}/student-fit` | company | every student's fit to the project (original skill-fit formula), best first |
+| POST | `/v1/company/projects/{id}/assignments/auto` | company | assign each open task to its recommended student (same checks as manual) |
+| POST | `/v1/company/tasks/{task_id}/assignment` | company | `{"student_id"}`; 422 `ROLE_MISMATCH` / `NO_CAPACITY`, 409 `TASK_NOT_OPEN` |
+| GET | `/v1/company/projects/{id}/submissions` | company | submissions with AI evaluation |
+| POST | `/v1/company/submissions/{id}/review` | company | `{"decision": "accept"|"revise", "feedback"}`; accept verifies skills |
+| GET | `/v1/student/portfolio` | student | verified/claimed skills with evidence, readiness, history |
+| PUT | `/v1/student/profile` | student | learning path, weekly hours, profile text, declared skills |
+| GET | `/v1/student/opportunities` | student | open tasks passing role and availability gates, ranked |
+| POST | `/v1/student/opportunities/{task_id}/interest` | student | express interest (shown to the company) |
+| GET | `/v1/student/tasks`, `/v1/student/submissions` | student | my tasks; my submissions and reviews |
+| POST | `/v1/student/tasks/{task_id}/submissions` | student | `SubmissionIn` (summary ≥ 20 chars, ≤ 10 http(s) links, ≤ 5 base64 files ≤ 2 MB) → `Submission` with `evaluation`; 413 `FILE_TOO_LARGE` |
+
+Portal errors use the same body as the engine routes: `{"error": "<CODE>", "detail": "..."}`.
 
 ## Errors
 | Status | Body | When |

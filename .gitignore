@@ -53,3 +53,10 @@ private/
 Thumbs.db
 .idea/
 .vscode/
+
+# ---------------------------------------------------------------- portal data (default location is OUTSIDE the repo)
+.qoyn-data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite

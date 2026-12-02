@@ -21,6 +21,331 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/company/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Projects of my organisation */
+        get: operations["list_projects_v1_company_projects_get"];
+        put?: never;
+        /** Submit a project brief (draft) */
+        post: operations["create_project_v1_company_projects_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Project, open questions, analysis status, progress */
+        get: operations["get_project_v1_company_projects__pid__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/analysis": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Latest analysis run: per-agent status */
+        get: operations["analysis_status_v1_company_projects__pid__analysis_get"];
+        put?: never;
+        /** Run the 11 agents (background); 409 lists blocking questions */
+        post: operations["start_analysis_v1_company_projects__pid__analysis_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/analysis/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Trace of every agent call (latest run) */
+        get: operations["analysis_trace_v1_company_projects__pid__analysis_trace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/assignments/auto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign every open task to its recommended student (same role and capacity checks) */
+        post: operations["auto_assign_v1_company_projects__pid__assignments_auto_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/blueprint": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The original Blueprint: sections A-Y, diagrams, validation (deterministic, no LLM call) */
+        get: operations["get_blueprint_v1_company_projects__pid__blueprint_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/blueprint.md": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The Blueprint as Markdown (the original renderer) */
+        get: operations["get_blueprint_markdown_v1_company_projects__pid__blueprint_md_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/brief": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit the brief (before approval) */
+        put: operations["update_brief_v1_company_projects__pid__brief_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/clarifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answer clarification questions */
+        post: operations["clarify_v1_company_projects__pid__clarifications_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Compiled plan: milestones, tasks, rubrics, issues */
+        get: operations["get_plan_v1_company_projects__pid__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/plan/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve the plan; tasks open to students */
+        post: operations["approve_v1_company_projects__pid__plan_approve_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/plan/tasks/{task_code}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit a task of the draft plan */
+        patch: operations["edit_task_v1_company_projects__pid__plan_tasks__task_code__patch"];
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Progress by task status and workload */
+        get: operations["progress_v1_company_projects__pid__progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/recommendations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ranked students per task and a capacity-aware assignment recommendation */
+        get: operations["recommendations_v1_company_projects__pid__recommendations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/student-fit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every student's fit to this project (original skill_fit.php formula), best first */
+        get: operations["student_fit_v1_company_projects__pid__student_fit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Submissions with AI evaluation */
+        get: operations["submissions_v1_company_projects__pid__submissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/projects/{pid}/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tasks of an approved project */
+        get: operations["project_tasks_v1_company_projects__pid__tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/submissions/{sid}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept (skills become verified) or request revision */
+        post: operations["review_v1_company_submissions__sid__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/company/tasks/{task_id}/assignment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a student (role and capacity checked) */
+        post: operations["assign_v1_company_tasks__task_id__assignment_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/occupations/analyze": {
         parameters: {
             query?: never;
@@ -72,10 +397,250 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/student/career": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Career direction: ranked ESCO occupations, skill gap for the target, readiness inputs */
+        get: operations["career_v1_student_career_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/opportunities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open tasks that fit my role path and availability */
+        get: operations["opportunities_v1_student_opportunities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/opportunities/{task_id}/interest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the company I am interested */
+        post: operations["interest_v1_student_opportunities__task_id__interest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/portfolio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Verified and claimed skills, readiness, history */
+        get: operations["portfolio_v1_student_portfolio_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Role path, availability and profile text (Career Engine reads it) */
+        put: operations["update_profile_v1_student_profile_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My submissions and their reviews */
+        get: operations["my_submissions_v1_student_submissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My assigned tasks */
+        get: operations["my_tasks_v1_student_tasks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/student/tasks/{task_id}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit work; returns the AI evaluation */
+        post: operations["submit_v1_student_tasks__task_id__submissions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AgentMetrics
+         * @description Measured per agent from the call trace of this run.
+         */
+        AgentMetrics: {
+            /**
+             * Calls
+             * @description LLM calls including repair calls
+             * @default 0
+             */
+            calls: number;
+            /**
+             * Llm Ms
+             * @description time spent waiting on the model
+             * @default 0
+             */
+            llm_ms: number;
+            /** Output Tokens */
+            output_tokens?: number | null;
+            /**
+             * Prompt Chars
+             * @default 0
+             */
+            prompt_chars: number;
+            /**
+             * Prompt Tokens
+             * @description as counted by the provider (null when not reported)
+             */
+            prompt_tokens?: number | null;
+            /**
+             * Repairs
+             * @default 0
+             */
+            repairs: number;
+            /**
+             * Retries
+             * @default 0
+             */
+            retries: number;
+            /**
+             * Valid First Reply
+             * @description schema-valid on the first call (no repair/retry)
+             */
+            valid_first_reply?: boolean | null;
+        };
+        /** AgentStatus */
+        AgentStatus: {
+            /** Agent Id */
+            agent_id: string;
+            /**
+             * Attempts
+             * @default 0
+             */
+            attempts: number;
+            /** Confidence */
+            confidence?: number | null;
+            /** Conflicts */
+            conflicts?: string[];
+            /**
+             * Error
+             * @default
+             */
+            error: string;
+            /** Failure Kind */
+            failure_kind?: string | null;
+            metrics?: components["schemas"]["AgentMetrics"] | null;
+            /**
+             * Status
+             * @description pending | running | completed | failed | blocked
+             */
+            status: string;
+            /** Title */
+            title: string;
+            /** Unknowns */
+            unknowns?: string[];
+        };
+        /** AnalysisRun */
+        AnalysisRun: {
+            /** Agents */
+            agents?: components["schemas"]["AgentStatus"][];
+            /**
+             * Error
+             * @default
+             */
+            error: string;
+            /** Finished At */
+            finished_at?: string | null;
+            /** Id */
+            id: number;
+            /** Llm */
+            llm: string;
+            /** Started At */
+            started_at: string;
+            /**
+             * Status
+             * @description running | completed | failed | paused_due_to_quota
+             */
+            status: string;
+            /**
+             * Trace Events
+             * @default 0
+             */
+            trace_events: number;
+        };
         /** AnalyzeRequest */
         AnalyzeRequest: {
             /**
@@ -161,6 +726,118 @@ export interface components {
             /** Top1 Margin */
             top1_margin: number;
         };
+        /** AssignIn */
+        AssignIn: {
+            /** Student Id */
+            student_id: number;
+        };
+        /** AutoAssignment */
+        AutoAssignment: {
+            /** Reason */
+            reason?: string | null;
+            /** Score */
+            score?: number | null;
+            /**
+             * Status
+             * @description assigned | unassigned
+             */
+            status: string;
+            /** Student Id */
+            student_id?: number | null;
+            /**
+             * Student Name
+             * @default
+             */
+            student_name: string;
+            /** Task Code */
+            task_code: string;
+            /** Task Id */
+            task_id: number;
+        };
+        /**
+         * Blueprint
+         * @description The original QOYN Phase 3 Blueprint (lib/luma_blueprint_compiler.php), compiled deterministically from the
+         *     11 agents' outputs. Top-level lists mirror the plan; sections A-Y are the document.
+         */
+        Blueprint: {
+            /** Conflicts */
+            conflicts?: string[];
+            /**
+             * Diagrams
+             * @description Mermaid: erd, architecture, sitemap
+             */
+            diagrams?: {
+                [key: string]: string;
+            }[];
+            /** Generated At */
+            generated_at: string;
+            /** Open Decisions */
+            open_decisions?: string[];
+            /** Plan Status */
+            plan_status: string;
+            /** Plan Version */
+            plan_version: number;
+            /** Project */
+            project?: {
+                [key: string]: unknown;
+            };
+            /** Sections */
+            sections: components["schemas"]["BlueprintSection"][];
+            /**
+             * Validation
+             * @description rules_checked, issues, passed, high_severity_count
+             */
+            validation?: {
+                [key: string]: unknown;
+            };
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * BlueprintSection
+         * @description One section A-Y of the original Blueprint; the fields depend on `kind`.
+         */
+        BlueprintSection: {
+            /** Key */
+            key: string;
+            /**
+             * Kind
+             * @description text | context | list | actors | requirements | usecases | entities | endpoints | screens | milestones | tasks | roles | skills | risks | traceability | validation
+             */
+            kind: string;
+            /** Title */
+            title: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /** Candidate */
+        Candidate: {
+            /** Available Hours Per Week */
+            available_hours_per_week: number;
+            /** Components */
+            components: {
+                [key: string]: number;
+            };
+            /** Has Track Record */
+            has_track_record: boolean;
+            /**
+             * Interested
+             * @default false
+             */
+            interested: boolean;
+            /** Matched Skills */
+            matched_skills?: components["schemas"]["MatchedSkill"][];
+            /** Missing Skills */
+            missing_skills?: string[];
+            /** Name */
+            name: string;
+            /** Required Hours Per Week */
+            required_hours_per_week: number;
+            /** Score */
+            score: number;
+            /** Student Id */
+            student_id: number;
+        };
         /** Citation */
         Citation: {
             /** Attribution */
@@ -169,6 +846,43 @@ export interface components {
             source_id: string;
             /** Url */
             url: string;
+        };
+        /** ClarificationAnswer */
+        ClarificationAnswer: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
+        };
+        /** ClarificationsIn */
+        ClarificationsIn: {
+            /** Answers */
+            answers: components["schemas"]["ClarificationAnswer"][];
+        };
+        /** CriterionResult */
+        CriterionResult: {
+            /** Description */
+            description: string;
+            /** Evidence */
+            evidence?: string[];
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /**
+             * Rationale
+             * @default
+             */
+            rationale: string;
+            /** Score */
+            score?: number | null;
+            /**
+             * Status
+             * @description met | partial | not_met | insufficient_evidence | not_assessed
+             */
+            status: string;
+            /** Weight */
+            weight: number;
         };
         /** ErrorResponse */
         ErrorResponse: {
@@ -182,6 +896,31 @@ export interface components {
              * @description Machine-readable code, e.g. UNKNOWN_OCCUPATION, ENGINE_UNAVAILABLE.
              */
             error: string;
+        };
+        /** Evaluation */
+        Evaluation: {
+            /**
+             * Assessed Weight
+             * @default 0
+             */
+            assessed_weight: number;
+            /** Criteria */
+            criteria?: components["schemas"]["CriterionResult"][];
+            /** Demonstrated Skills */
+            demonstrated_skills?: components["schemas"]["SkillEvidence"][];
+            /** Gaps */
+            gaps?: string[];
+            /** Other Skills */
+            other_skills?: components["schemas"]["SkillEvidence"][];
+            /** Reviewer Model */
+            reviewer_model?: string | null;
+            /**
+             * Score
+             * @description 0-100 over the assessed rubric weight only; null if nothing assessable.
+             */
+            score?: number | null;
+            /** Warnings */
+            warnings?: string[];
         };
         /** Evidence */
         Evidence: {
@@ -235,6 +974,68 @@ export interface components {
              */
             status: "ok";
         };
+        /** LinkedRequirement */
+        LinkedRequirement: {
+            /** Acceptance Criteria */
+            acceptance_criteria?: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Key */
+            key: string;
+            /**
+             * Priority
+             * @default medium
+             */
+            priority: string;
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /**
+             * Type
+             * @default FR
+             */
+            type: string;
+        };
+        /** MatchedSkill */
+        MatchedSkill: {
+            /** Label */
+            label: string;
+            /** Verified */
+            verified: boolean;
+        };
+        /** Milestone */
+        Milestone: {
+            /** Deliverables */
+            deliverables?: string[];
+            /** Dependencies */
+            dependencies?: string[];
+            /**
+             * Estimate Label
+             * @default
+             */
+            estimate_label: string;
+            /** Exit Criteria */
+            exit_criteria?: string[];
+            /** Key */
+            key: string;
+            /**
+             * Objective
+             * @default
+             */
+            objective: string;
+            /**
+             * Sequence
+             * @default 0
+             */
+            sequence: number;
+            /** Title */
+            title: string;
+        };
         /** OccupationMatch */
         OccupationMatch: {
             /** Essential Demonstrated */
@@ -262,6 +1063,167 @@ export interface components {
             label: string;
             /** Uri */
             uri: string;
+        };
+        /** Opportunity */
+        Opportunity: {
+            /** Components */
+            components: {
+                [key: string]: number;
+            };
+            /**
+             * Interested
+             * @default false
+             */
+            interested: boolean;
+            /** Matched Skills */
+            matched_skills?: components["schemas"]["MatchedSkill"][];
+            /** Missing Skills */
+            missing_skills?: string[];
+            project_fit?: components["schemas"]["ProjectFit"] | null;
+            /** Score */
+            score: number;
+            task: components["schemas"]["Task"];
+        };
+        /** PlanIssue */
+        PlanIssue: {
+            /** Detail */
+            detail: string;
+            /** Resolution */
+            resolution: string;
+            /** Severity */
+            severity: string;
+            /** Title */
+            title: string;
+            /** Where */
+            where: string;
+        };
+        /** PlanTask */
+        PlanTask: {
+            /** Acceptance Criteria */
+            acceptance_criteria?: string[];
+            /** Affected Artifacts */
+            affected_artifacts?: string[];
+            /** Deliverables */
+            deliverables?: string[];
+            /** Dependencies */
+            dependencies?: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Difficulty
+             * @default intermediate
+             */
+            difficulty: string;
+            /** Due Date */
+            due_date?: string | null;
+            /**
+             * Estimated Effort
+             * @default medium
+             */
+            estimated_effort: string;
+            /** Milestone Key */
+            milestone_key: string;
+            /** Prerequisites */
+            prerequisites?: string[];
+            /**
+             * Priority
+             * @default medium
+             */
+            priority: string;
+            /** Required Skills */
+            required_skills?: components["schemas"]["RequiredSkill"][];
+            /** Requirement Ids */
+            requirement_ids?: string[];
+            /** Role Key */
+            role_key: string;
+            /**
+             * Role Name
+             * @default
+             */
+            role_name: string;
+            /** Rubric */
+            rubric?: components["schemas"]["RubricCriterion"][];
+            /**
+             * Sequence
+             * @default 0
+             */
+            sequence: number;
+            /** Task Code */
+            task_code: string;
+            /** Title */
+            title: string;
+            /** Workload Hours */
+            workload_hours: number;
+        };
+        /** Portfolio */
+        Portfolio: {
+            /** Acceptance Rate */
+            acceptance_rate?: number | null;
+            /**
+             * Committed Hours Per Week
+             * @default 0
+             */
+            committed_hours_per_week: number;
+            /**
+             * Completed Tasks
+             * @default 0
+             */
+            completed_tasks: number;
+            /**
+             * Declared Role Key
+             * @default
+             */
+            declared_role_key: string;
+            /**
+             * Engine Available
+             * @default true
+             */
+            engine_available: boolean;
+            /** Name */
+            name: string;
+            /**
+             * Path Role Key
+             * @default
+             */
+            path_role_key: string;
+            /**
+             * Readiness
+             * @description Average evaluated score (0-1) of accepted submissions.
+             */
+            readiness?: number | null;
+            /** Skills */
+            skills?: components["schemas"]["PortfolioSkill"][];
+            /** Student Id */
+            student_id: number;
+            /**
+             * Weekly Hours
+             * @default 0
+             */
+            weekly_hours: number;
+        };
+        /** PortfolioSkill */
+        PortfolioSkill: {
+            /**
+             * Confidence
+             * @default 0
+             */
+            confidence: number;
+            /** Esco Uri */
+            esco_uri?: string | null;
+            /** Evidence */
+            evidence?: components["schemas"]["SkillEvidenceItem"][];
+            /** Label */
+            label: string;
+            /** Source Submission Id */
+            source_submission_id?: number | null;
+            /**
+             * Status
+             * @description verified (accepted submission) | claimed (profile)
+             */
+            status: string;
         };
         /** ProfileRequest */
         ProfileRequest: {
@@ -294,6 +1256,224 @@ export interface components {
             linked_concepts: number;
             /** Skills */
             skills: components["schemas"]["Skill"][];
+        };
+        /** Progress */
+        Progress: {
+            /** By Status */
+            by_status: {
+                [key: string]: number;
+            };
+            /** Percent Complete */
+            percent_complete: number;
+            /** Tasks Total */
+            tasks_total: number;
+            /** Workload Hours Accepted */
+            workload_hours_accepted: number;
+            /** Workload Hours Total */
+            workload_hours_total: number;
+        };
+        /** ProjectBriefIn */
+        ProjectBriefIn: {
+            /**
+             * Brief
+             * @description What should be built and why.
+             * @default
+             */
+            brief: string;
+            /**
+             * Business Objective
+             * @default
+             */
+            business_objective: string;
+            /**
+             * Constraints
+             * @default
+             */
+            constraints: string;
+            /**
+             * Deadline
+             * @description ISO date (YYYY-MM-DD) or a duration such as '8 weeks'.
+             * @default
+             */
+            deadline: string;
+            /**
+             * Existing Systems
+             * @default
+             */
+            existing_systems: string;
+            /** Expected Deliverables */
+            expected_deliverables?: string[];
+            /** Goals */
+            goals?: string[];
+            /**
+             * Preferred Technologies
+             * @default
+             */
+            preferred_technologies: string;
+            /** Required Skills */
+            required_skills?: string[];
+            /** Requirements */
+            requirements?: string[];
+            /**
+             * Source Text
+             * @description Text of company documents (specs, notes).
+             * @default
+             */
+            source_text: string;
+            /**
+             * Target Users
+             * @default
+             */
+            target_users: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * ProjectFit
+         * @description Original lib/skill_fit.php student<->project match: weighted fuzzy overlap with the project's
+         *     skills x 0.85, +10 when the student's role aligns with a project task role (never from zero).
+         */
+        ProjectFit: {
+            /** Base Skill Fit */
+            base_skill_fit: number;
+            /** Fit Percent */
+            fit_percent: number;
+            /** Has Project Skills Data */
+            has_project_skills_data: boolean;
+            /** Matching Skills */
+            matching_skills?: string[];
+            /** Missing Skills */
+            missing_skills?: string[];
+            /** Role Alignment Bonus Applied */
+            role_alignment_bonus_applied: boolean;
+        };
+        /** ProjectOut */
+        ProjectOut: {
+            /** Brief */
+            brief: {
+                [key: string]: unknown;
+            };
+            /** Created At */
+            created_at: string;
+            /** Id */
+            id: number;
+            latest_run?: components["schemas"]["AnalysisRun"] | null;
+            /** Plan Version */
+            plan_version?: number | null;
+            progress?: components["schemas"]["Progress"] | null;
+            /** Questions */
+            questions?: components["schemas"]["Question"][];
+            /**
+             * Status
+             * @description draft | analyzing | needs_clarification | plan_ready | analysis_failed | analysis_paused | approved | completed
+             */
+            status: string;
+            /** Title */
+            title: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** ProjectPlan */
+        ProjectPlan: {
+            /** Agent Confidence */
+            agent_confidence?: {
+                [key: string]: number;
+            };
+            /** Deliverables */
+            deliverables?: string[];
+            /** Derived Recommendations */
+            derived_recommendations?: string[];
+            /** Issues */
+            issues?: components["schemas"]["PlanIssue"][];
+            /** Milestones */
+            milestones?: components["schemas"]["Milestone"][];
+            /** Requirements */
+            requirements?: {
+                [key: string]: unknown;
+            }[];
+            /** Risks */
+            risks?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Skills
+             * @description Project-level skills (original compiler): name, weight (summed, max 10), source COMPANY_CONFIRMED | AI_DERIVED, esco_uri
+             */
+            skills?: {
+                [key: string]: unknown;
+            }[];
+            /** Source Facts */
+            source_facts?: string[];
+            /**
+             * Status
+             * @description draft | approved | superseded
+             */
+            status: string;
+            /** Summary */
+            summary?: {
+                [key: string]: unknown;
+            };
+            /** Tasks */
+            tasks?: components["schemas"]["PlanTask"][];
+            /** Team Roles */
+            team_roles?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Total Workload Hours
+             * @default 0
+             */
+            total_workload_hours: number;
+            /** Version */
+            version: number;
+        };
+        /** Question */
+        Question: {
+            /** Blocking */
+            blocking: boolean;
+            /** Field */
+            field?: string | null;
+            /** Id */
+            id: string;
+            /** Question */
+            question: string;
+            /**
+             * Source
+             * @description brief_check | agent_XX_*
+             */
+            source: string;
+        };
+        /**
+         * ReadinessProfile
+         * @description Transparent readiness inputs -- no blended score (no outcome data exists to fit weights).
+         */
+        ReadinessProfile: {
+            /** Acceptance Rate */
+            acceptance_rate?: number | null;
+            /** Accepted Tasks */
+            accepted_tasks: number;
+            /**
+             * Average Accepted Score
+             * @description 0-1, mean evaluated score of accepted work
+             */
+            average_accepted_score?: number | null;
+            /** Claimed Skills */
+            claimed_skills: number;
+            /** Reviewed Submissions */
+            reviewed_submissions: number;
+            /**
+             * Target Coverage
+             * @description demonstrated / total essential skills of the target
+             */
+            target_coverage?: number | null;
+            /** Target Essential Demonstrated */
+            target_essential_demonstrated?: number | null;
+            /** Target Essential Total */
+            target_essential_total?: number | null;
+            /** Target Occupation */
+            target_occupation?: string | null;
+            /** Verified Skills */
+            verified_skills: number;
         };
         /** RecommendRequest */
         RecommendRequest: {
@@ -340,6 +1520,41 @@ export interface components {
             /** Occupations */
             occupations: components["schemas"]["OccupationMatch"][];
         };
+        /** RequiredSkill */
+        RequiredSkill: {
+            /** Esco Label */
+            esco_label?: string | null;
+            /** Esco Uri */
+            esco_uri?: string | null;
+            /**
+             * Level
+             * @default intermediate
+             */
+            level: string;
+            /** Name */
+            name: string;
+            /**
+             * Weight
+             * @default 1
+             */
+            weight: number;
+        };
+        /** RequiredSkillIn */
+        RequiredSkillIn: {
+            /**
+             * Level
+             * @default intermediate
+             * @enum {string}
+             */
+            level: "beginner" | "intermediate" | "advanced";
+            /** Name */
+            name: string;
+            /**
+             * Weight
+             * @default 1
+             */
+            weight: number;
+        };
         /** Requirement */
         Requirement: {
             /** Confidence */
@@ -360,6 +1575,35 @@ export interface components {
              * @enum {string}
              */
             status: "demonstrated" | "weak_evidence" | "not_demonstrated";
+        };
+        /** ReviewIn */
+        ReviewIn: {
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accept" | "revise";
+            /**
+             * Feedback
+             * @default
+             */
+            feedback: string;
+        };
+        /** RubricCriterion */
+        RubricCriterion: {
+            /** Description */
+            description: string;
+            /** Esco Uri */
+            esco_uri?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @description acceptance | skill
+             */
+            kind: string;
+            /** Weight */
+            weight: number;
         };
         /** Skill */
         Skill: {
@@ -387,6 +1631,269 @@ export interface components {
              * @enum {string}
              */
             status: "explicit" | "inferred";
+        };
+        /** SkillEvidence */
+        SkillEvidence: {
+            /**
+             * Confidence
+             * @default 0
+             */
+            confidence: number;
+            /** Demonstrated */
+            demonstrated: boolean;
+            /** Esco Uri */
+            esco_uri?: string | null;
+            /**
+             * Label
+             * @default
+             */
+            label: string;
+            /** Name */
+            name: string;
+            /** Quotes */
+            quotes?: string[];
+        };
+        /** SkillEvidenceItem */
+        SkillEvidenceItem: {
+            /**
+             * Method
+             * @description how the engine found it: profile_span | label_match | semantic_link | declared
+             * @default
+             */
+            method: string;
+            /** Quote */
+            quote: string;
+            /**
+             * Source
+             * @description profile | declared | submission:<id>
+             */
+            source: string;
+        };
+        /**
+         * StudentCareer
+         * @description Career direction (Career Engine, deterministic): ranked ESCO occupations for the student's
+         *     evidence, the skill gap for the chosen target, and the readiness inputs. Inputs: profile text,
+         *     declared skills, and skills VERIFIED by accepted submissions.
+         */
+        StudentCareer: {
+            /** Inputs */
+            inputs?: {
+                [key: string]: unknown;
+            };
+            readiness: components["schemas"]["ReadinessProfile"];
+            recommendation: components["schemas"]["RecommendResponse"];
+            target?: components["schemas"]["AnalyzeResponse"] | null;
+        };
+        /** StudentProfileIn */
+        StudentProfileIn: {
+            /** Declared Role Key */
+            declared_role_key?: ("fullstack" | "ml_engineer" | "algorithm_engineer" | "pentester") | null;
+            /** Declared Skills */
+            declared_skills?: string[];
+            /**
+             * Path Role Key
+             * @description The QOYN learning path the student follows.
+             */
+            path_role_key?: ("fullstack" | "ml_engineer" | "algorithm_engineer" | "pentester") | null;
+            /**
+             * Profile Text
+             * @description CV / profile text (Career Engine reads it).
+             * @default
+             */
+            profile_text: string;
+            /**
+             * Weekly Hours
+             * @description Hours per week available for project work.
+             * @default 0
+             */
+            weekly_hours: number;
+        };
+        /** StudentProjectFit */
+        StudentProjectFit: {
+            fit: components["schemas"]["ProjectFit"];
+            /** Name */
+            name: string;
+            /**
+             * Path Role Key
+             * @default
+             */
+            path_role_key: string;
+            /** Student Id */
+            student_id: number;
+        };
+        /** Submission */
+        Submission: {
+            /**
+             * Company Feedback
+             * @default
+             */
+            company_feedback: string;
+            /** Created At */
+            created_at: string;
+            evaluation: components["schemas"]["Evaluation"];
+            /** Files */
+            files?: components["schemas"]["SubmissionFile"][];
+            /** Id */
+            id: number;
+            /** Links */
+            links?: string[];
+            /** Reviewed At */
+            reviewed_at?: string | null;
+            /**
+             * Status
+             * @description evaluated | accepted | revision_requested
+             */
+            status: string;
+            /** Student Id */
+            student_id: number;
+            /** Summary */
+            summary: string;
+            /** Task Id */
+            task_id: number;
+        };
+        /** SubmissionFile */
+        SubmissionFile: {
+            /** Content Type */
+            content_type: string;
+            /** Name */
+            name: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Text Extracted */
+            text_extracted: boolean;
+        };
+        /** SubmissionFileIn */
+        SubmissionFileIn: {
+            /** Content Base64 */
+            content_base64: string;
+            /**
+             * Content Type
+             * @default application/octet-stream
+             */
+            content_type: string;
+            /** Name */
+            name: string;
+        };
+        /** SubmissionIn */
+        SubmissionIn: {
+            /** Files */
+            files?: components["schemas"]["SubmissionFileIn"][];
+            /** Links */
+            links?: string[];
+            /**
+             * Summary
+             * @description What was done, how, and where the evidence is.
+             */
+            summary: string;
+        };
+        /** Task */
+        Task: {
+            /** Acceptance Criteria */
+            acceptance_criteria?: string[];
+            /** Assigned Student Id */
+            assigned_student_id?: number | null;
+            /**
+             * Assigned Student Name
+             * @default
+             */
+            assigned_student_name: string;
+            /** Deliverables */
+            deliverables?: string[];
+            /** Dependencies */
+            dependencies?: string[];
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /**
+             * Difficulty
+             * @default intermediate
+             */
+            difficulty: string;
+            /** Due Date */
+            due_date?: string | null;
+            /** Id */
+            id: number;
+            /**
+             * Milestone Key
+             * @default
+             */
+            milestone_key: string;
+            /** Prerequisites */
+            prerequisites?: string[];
+            /**
+             * Priority
+             * @default medium
+             */
+            priority: string;
+            /** Project Id */
+            project_id: number;
+            /** Project Title */
+            project_title: string;
+            /** Required Skills */
+            required_skills?: components["schemas"]["RequiredSkill"][];
+            /**
+             * Requirements
+             * @description Blueprint requirements this task implements (why it exists)
+             */
+            requirements?: components["schemas"]["LinkedRequirement"][];
+            /** Role Key */
+            role_key: string;
+            /** Rubric */
+            rubric?: components["schemas"]["RubricCriterion"][];
+            /**
+             * Status
+             * @description open | assigned | submitted | revision_requested | accepted
+             */
+            status: string;
+            /** Task Code */
+            task_code: string;
+            /** Title */
+            title: string;
+            /** Workload Hours */
+            workload_hours: number;
+        };
+        /**
+         * TaskEditIn
+         * @description Company edits to a draft plan task; the rubric is rebuilt from the edited criteria/skills.
+         */
+        TaskEditIn: {
+            /** Acceptance Criteria */
+            acceptance_criteria?: string[] | null;
+            /** Deliverables */
+            deliverables?: string[] | null;
+            /** Description */
+            description?: string | null;
+            /** Difficulty */
+            difficulty?: ("beginner" | "intermediate" | "advanced") | null;
+            /** Due Date */
+            due_date?: string | null;
+            /** Required Skills */
+            required_skills?: components["schemas"]["RequiredSkillIn"][] | null;
+            /** Role Key */
+            role_key?: ("fullstack" | "ml_engineer" | "algorithm_engineer" | "pentester") | null;
+            /** Title */
+            title?: string | null;
+            /** Workload Hours */
+            workload_hours?: number | null;
+        };
+        /** TaskRecommendation */
+        TaskRecommendation: {
+            /** Reason */
+            reason?: string | null;
+            /** Recommended Student Id */
+            recommended_student_id?: number | null;
+            /** Role Key */
+            role_key: string;
+            /** Status */
+            status: string;
+            /** Task Code */
+            task_code: string;
+            /** Task Id */
+            task_id: number;
+            /** Top Candidates */
+            top_candidates?: components["schemas"]["Candidate"][];
         };
         /** ValidationError */
         ValidationError: {
@@ -426,6 +1933,1445 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HealthResponse"];
+                };
+            };
+        };
+    };
+    list_projects_v1_company_projects_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_project_v1_company_projects_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectBriefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_project_v1_company_projects__pid__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analysis_status_v1_company_projects__pid__analysis_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisRun"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    start_analysis_v1_company_projects__pid__analysis_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisRun"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    analysis_trace_v1_company_projects__pid__analysis_trace_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    }[];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    auto_assign_v1_company_projects__pid__assignments_auto_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AutoAssignment"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_blueprint_v1_company_projects__pid__blueprint_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Blueprint"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_blueprint_markdown_v1_company_projects__pid__blueprint_md_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_brief_v1_company_projects__pid__brief_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectBriefIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    clarify_v1_company_projects__pid__clarifications_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ClarificationsIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_plan_v1_company_projects__pid__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPlan"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approve_v1_company_projects__pid__plan_approve_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    edit_task_v1_company_projects__pid__plan_tasks__task_code__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+                task_code: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskEditIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProjectPlan"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    progress_v1_company_projects__pid__progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Progress"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    recommendations_v1_company_projects__pid__recommendations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskRecommendation"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    student_fit_v1_company_projects__pid__student_fit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentProjectFit"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submissions_v1_company_projects__pid__submissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    project_tasks_v1_company_projects__pid__tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pid: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    review_v1_company_submissions__sid__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sid: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    assign_v1_company_tasks__task_id__assignment_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
         };
@@ -574,6 +3520,549 @@ export interface operations {
             };
             /** @description Service Unavailable */
             503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    career_v1_student_career_get: {
+        parameters: {
+            query?: {
+                occupation_uri?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StudentCareer"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    opportunities_v1_student_opportunities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opportunity"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    interest_v1_student_opportunities__task_id__interest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Opportunity"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    portfolio_v1_student_portfolio_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portfolio"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_profile_v1_student_profile_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentProfileIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Portfolio"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    my_submissions_v1_student_submissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    my_tasks_v1_student_tasks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Task"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    submit_v1_student_tasks__task_id__submissions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmissionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Submission"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

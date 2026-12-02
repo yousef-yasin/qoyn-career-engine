@@ -11,3 +11,9 @@ textarea { padding: 8px; }
 .skills li, .occupations li { margin: 6px 0; }
 q { display: block; color: #3a4252; font-style: italic; }
 button.link { background: none; border: none; padding: 0; color: #1b5fd1; cursor: pointer; text-decoration: underline; }
+input { font: inherit; padding: 6px; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+th, td { border-bottom: 1px solid #dde1e8; padding: 6px; text-align: left; vertical-align: top; }
+article.result { border: 1px solid #dde1e8; border-radius: 6px; padding: 12px; background: #fff; }
+p.notice { background: #e8f4ec; border: 1px solid #b6dcc3; border-radius: 6px; padding: 8px 12px; }
+pre.md { white-space: pre-wrap; font-size: 0.85rem; background: #f6f7f9; padding: 0.6rem; border-radius: 4px; }

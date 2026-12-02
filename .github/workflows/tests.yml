@@ -11,8 +11,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
-      # All three local packages in one command, so the backend's local dependencies resolve.
-      - run: pip install -e "packages/ai-engine[dev]" -e "packages/shared[dev]" -e "apps/backend[dev]"
+      # All four local packages in one command, so the backend's local dependencies resolve.
+      - run: pip install -e "packages/ai-engine[dev]" -e "packages/shared[dev]" -e "packages/project-intelligence[dev]" -e "apps/backend[dev]"
       # Every area (AI engine, shared contracts, backend API) from the repository root.
       - run: python -m pytest -q
       # Engine CLI smoke test (relative paths are resolved from the engine folder).

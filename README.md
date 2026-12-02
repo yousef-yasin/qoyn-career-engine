@@ -18,6 +18,8 @@ packages/
   ai-engine/     qoyn_career - skill extraction, ESCO linking, evidence, occupation matching, CLI,
                  benchmarks, engine data. No web code.                (AI / career intelligence)
   shared/        qoyn_shared - request/response models + schemas/openapi.json.  (shared contracts)
+  project-intelligence/  qoyn_projects - the 11 Luma agents, orchestration, project plans,
+                 task-student matching, submission evaluation.   (company/student portals)
 docs/            team docs (this level) + docs/ai-engine/ (engine design, evaluation, reports)
 .github/         CI: Python tests for every package, contract checks, frontend checks
 pytest.ini       runs every Python package's tests from the root
@@ -34,7 +36,7 @@ ESCO data download: [docs/DEVELOPMENT_SETUP.md](docs/DEVELOPMENT_SETUP.md).
 ```bash
 python -m venv .venv
 .venv\Scripts\activate            # Windows (macOS/Linux: source .venv/bin/activate)
-pip install -e "packages/ai-engine[dev,semantic]" -e "packages/shared[dev]" -e "apps/backend[dev]"
+pip install -e "packages/ai-engine[dev,semantic]" -e "packages/shared[dev]" -e "packages/project-intelligence[dev]" -e "apps/backend[dev]"
 cd apps/frontend && npm install && cd ../..
 ```
 
@@ -45,6 +47,7 @@ cd apps/frontend && npm install && cd ../..
 | Backend API | `python -m qoyn_backend` → http://127.0.0.1:8000/docs | anywhere |
 | Frontend | `npm run dev` → http://localhost:5173 (proxies the API to :8000) | `apps/frontend/` |
 | Whole application | backend in one terminal, frontend in another | |
+| Company/Student Portal | `qoyn-admin create-org ...`, `create-user`, `issue-token`; open http://localhost:5173/portal.html | see [docs/PROJECT_INTELLIGENCE.md](docs/PROJECT_INTELLIGENCE.md) |
 
 The engine loads on the first API request (ESCO + embedding model; about a minute), or at startup
 with `QOYN_ENGINE_PRELOAD=1`.
