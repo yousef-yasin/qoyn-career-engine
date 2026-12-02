@@ -57,9 +57,14 @@ def test_issue2_repeated_partial_label_matches_count_once():
     assert any("more specific than the text" in c for c in rad["cautions"])
 
 
-def test_issue2_concept_named_in_several_sentences_still_reinforces():
+def test_issue2_concept_named_in_several_sentences_still_reinforces(monkeypatch):
     text = "Built robotics demos.\nTaught robotics to students.\nResearch in robotics"
     eng = engine({s.text: [(S + "rob", 0.4)] for s in linkable_segments(text)})
+    # since the CareerCorpus inner-label fix each sentence also NAMES robotics (explicit, 0.6 each)
+    rob = _entry(eng.profile_skills(text), "robotics")
+    assert rob["explicit"] and rob["confidence"] == pytest.approx(1 - 0.4 ** 3, abs=1e-3)
+    from qoyn_career.analysis import esco_engine as EE
+    monkeypatch.setattr(EE, "INNER_LABEL_MATCH", False)          # the semantic links alone, as before:
     rob = _entry(eng.profile_skills(text), "robotics")
     assert rob["confidence"] == pytest.approx(1 - 0.6 ** 3, abs=1e-3)            # independent mentions: noisy-OR
 

@@ -298,10 +298,11 @@ def validate_collection(records: Sequence[dict], manifest: dict, store=None) -> 
             "complete_docs": sum(1 for d in items if done[d]), "n_docs": len(items)}
 
 
-def gold_by_doc(records: Sequence[dict], manifest: dict) -> Dict[str, dict]:
+def gold_by_doc(records: Sequence[dict], manifest: dict, allow_single: bool = False) -> Dict[str, dict]:
     """One gold record per document: the adjudicated record if present, else the single complete
     annotation of a single-annotator document. Double-annotated documents without adjudication are
-    not gold yet."""
+    not gold yet - unless ``allow_single`` (no second annotator exists; agreement is then
+    unavailable and must be reported so) and exactly one annotator completed them."""
     items = {it["doc_id"]: it for it in manifest["items"]}
     by = defaultdict(dict)
     for r in records:
@@ -311,9 +312,14 @@ def gold_by_doc(records: Sequence[dict], manifest: dict) -> Dict[str, dict]:
     for doc, recs in by.items():
         if ADJUDICATOR in recs:
             gold[doc] = recs[ADJUDICATOR]
-        elif items[doc]["annotators_required"] == 1 and len(recs) == 1:
+        elif len(recs) == 1 and (items[doc]["annotators_required"] == 1 or allow_single):
             gold[doc] = next(iter(recs.values()))
     return gold
+
+
+def is_assisted(rec: dict) -> bool:
+    """True when the record was made with engine proposals visible (import-review tags it)."""
+    return "[assisted:" in (rec.get("notes") or "")
 
 
 def agreement(records: Sequence[dict], manifest: dict) -> dict:
@@ -368,6 +374,35 @@ def occupation_hits(gold_occs: Sequence[dict], predicted: Sequence[dict], ks: It
         out[f"exact@{k}"] = any(p["esco_uri"] in uris for p in top) if uris else None
         out[f"family@{k}"] = any((p.get("isco_group") or "")[:4] in fams for p in top)
     return out
+
+
+def error_analysis(gold: Dict[str, dict], predictions: Dict[str, dict], label=lambda u: u, top: int = 12) -> dict:
+    """Where the engine fails on gold: gold ESCO spans never proposed by the segmenter (extraction
+    miss), proposed but not linked correctly (linking miss), demonstrated links matching no gold
+    skill (false positive), and top-1 occupations outside every gold ISCO-4 group (by gold -> predicted family)."""
+    ext, link, fp, occ = Counter(), Counter(), Counter(), Counter()
+    ok = lambda p, g: (g["esco_uri"] == p["esco_uri"] or g["esco_uri"] in p.get("equivalent", ())) and _overlap(p, g)   # noqa: E731
+    for d, g in gold.items():
+        p = predictions.get(d)
+        if p is None:
+            continue
+        gs = [s for s in g["skills"] if s["esco_uri"] != NO_ESCO]
+        for s in gs:
+            if not any(a < s["end"] and s["start"] < b for a, b in p.get("segments", [])):
+                ext[label(s["esco_uri"])] += 1
+            elif not any(ok(x, s) for x in p.get("links", [])):
+                link[label(s["esco_uri"])] += 1
+        for x in p.get("links", []):
+            if not any(ok(x, s) for s in gs):
+                fp[label(x["esco_uri"])] += 1
+        fams = {str(o["isco4"]) for o in g["occupations"]}
+        top1 = (p.get("occupations") or [{}])[0].get("isco_group") or ""
+        if top1[:4] not in fams:
+            occ[f"{g['occupations'][0]['isco4']} -> {top1[:4] or 'none'}"] += 1
+    return {"extraction_misses": {"total": sum(ext.values()), "top": ext.most_common(top)},
+            "linking_misses": {"total": sum(link.values()), "top": link.most_common(top)},
+            "false_positive_links": {"total": sum(fp.values()), "top": fp.most_common(top)},
+            "occupation_family_misses_top1": {"total": sum(occ.values()), "top": occ.most_common(top)}}
 
 
 def evaluate(gold: Dict[str, dict], predictions: Dict[str, dict], ks: Iterable[int] = (1, 3, 5)) -> dict:

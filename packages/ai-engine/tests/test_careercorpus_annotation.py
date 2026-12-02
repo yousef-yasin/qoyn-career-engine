@@ -316,6 +316,9 @@ def test_cli_sample_writes_manifest_texts_and_templates_outside_git(tmp_path, cl
     m = json.loads((out / "sample_manifest.json").read_text("utf-8"))
     assert CC.validate_manifest(m) == [] and m["dataset_sha256"] == CC.file_sha256(xlsx)
     assert len(list((out / "texts").rglob("*.txt"))) == 80
+    for it in m["items"]:                       # byte-exact: offsets must index the hashed text on every OS
+        raw = (out / "texts" / it["split"] / f"{it['doc_id']}.txt").read_bytes()
+        assert CC.sha256(raw.decode("utf-8")) == it["text_sha256"] and b"\r\n" not in raw
     a1 = cli.read_jsonl([out / "templates" / "A1.jsonl"])
     a2 = cli.read_jsonl([out / "templates" / "A2.jsonl"])
     assert len(a1) + len(a2) == 100                                     # 60 single + 20 double x 2
@@ -388,8 +391,11 @@ def test_cli_predict_then_evaluate_on_dev_with_a_stub_engine(tmp_path, cli, monk
     assert cli.main(["evaluate", "--manifest", str(man), "--records", str(w / "gold.jsonl"),
                      "--predictions", str(w / "pred.json"), "--no-esco"]) == 0
     res = json.loads(capsys.readouterr().out)
-    assert res["docs_evaluated"] == len(dev) == 40
-    assert res["extraction_recall"]["value"] == res["linking_recall"]["value"] == res["linking_precision"]["value"] == 100.0
-    with pytest.raises(SystemExit, match="not test"):
+    al = res["all"]
+    assert al["docs_evaluated"] == len(dev) == 40 and res["_meta"]["gold_docs"] == 40
+    assert al["extraction_recall"]["value"] == al["linking_recall"]["value"] == al["linking_precision"]["value"] == 100.0
+    assert res["blind"]["docs_gold"] == 40 and res["assisted"]["docs_gold"] == 0        # hand-written: no [assisted] tag
+    assert res["agreement"].startswith("unavailable") and res["errors"]["false_positive_links"]["total"] == 0
+    with pytest.raises(SystemExit, match="not frozen"):                    # test needs the frozen engine
         cli.main(["evaluate", "--manifest", str(man), "--records", str(w / "gold.jsonl"),
                   "--predictions", str(w / "pred.json"), "--no-esco", "--split", "test", "--final-test"])

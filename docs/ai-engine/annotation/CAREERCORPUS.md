@@ -10,13 +10,25 @@ they are stricter.
 - **Record schema:** `packages/ai-engine/eval/annotation/careercorpus.schema.json` (`qoyn-careercorpus-annotation/1`).
 
 ## Ground rules
-- **Labels come from people only.** The engine never pre-fills spans, skills or occupations, and
-  annotators do not look at engine output for a CV before finishing it.
+- **Labels come from people only.** Engine output is shown only as **PROPOSED** labels. A proposal
+  becomes part of a label only when a person accepts it; rejections are stored too. A CV cannot be
+  completed while any confident proposal or unlabelled text chunk is undecided, and accepted
+  proposals keep the note `engine-suggested, accepted`.
+- **Anchoring is controlled.** Proposals push the labels toward the engine: plausible wrong links
+  get accepted, and what the engine missed stays missed. So the double-annotated CVs are reviewed
+  **blind** (no engine output of any kind) and **first**, before the annotator has seen any
+  proposals. Metrics are reported separately for blind and assisted CVs; the gap measures the bias.
+  Agreement uses the blind CVs only.
+- **No decision is ever lost.** The review server writes every save to an append-only journal; a
+  record it replaces goes to `records/history/`; a complete record written outside the page is
+  shown read-only and never overwritten.
 - **No CV text in git.** The sample folder (texts, templates, records, predictions) lives outside
   every git work tree; the tool refuses to write inside one. Manifests and records hold ids,
   offsets and hashes only.
 - **The split is fixed before annotation.** Dev is used for all analysis and decisions. Test is
-  scored **once**, after the decisions are final; the tool requires `--final-test` for it.
+  touched only by a **frozen** engine (`freeze` records a sha256 of every engine source and data
+  file plus package versions; any change blocks the test commands) and is scored **once**:
+  `final-test` refuses to run again once a result exists.
 - CareerCorpus is CC BY 4.0. Cite it as: CareerCorpus v1, Mendeley Data, DOI 10.17632/wzzwn37gmd.1.
 
 ## The sample
@@ -47,33 +59,95 @@ Run from `packages/ai-engine/`. `$W` is a private folder outside git, for exampl
    ```bash
    python scripts/careercorpus_annotation.py sample --xlsx <CareerCorpus.xlsx> --out $W --annotators A1,A2
    ```
-2. **Annotate.** Each annotator copies their template to `$W/records/<annotator>.jsonl`, fills in
-   one record per CV (see "What to label"), and sets `status` to `complete` when done.
-3. **Validate often.** Validation checks every record against the schema, the manifest and the
-   ESCO v1.2.1 dump (`--no-esco` checks format only). It exits non-zero on errors, and lists CVs
-   still missing annotations and double annotations awaiting adjudication.
+2. **Propose (dev).** The real engine (`rrf:e5-base`; it stops if a smaller linker loaded) writes
+   PROPOSED labels: skill spans with confidence, evidence type and flags (`uncertain` = below the
+   engine's own threshold, `inferred` = the text does not name the skill, `ambiguous` = another
+   skill is proposed on the same words), unlinked text, and the top-10 occupations.
    ```bash
+   python scripts/careercorpus_annotation.py propose --manifest $W/sample_manifest.json --out $W/engine/proposals_dev.json
+   ```
+3. **Review.** One command starts a local page (127.0.0.1 only) and opens it. Every click is saved
+   to `$W/records/<annotator>.jsonl` at once - there is no export/import step. Progress that the
+   earlier browser-only pages kept is recovered on first open, into CVs without decisions only.
+   ```bash
+   python scripts/careercorpus_annotation.py serve --manifest $W/sample_manifest.json
+   ```
+   Per CV: (1) choose 1-3 occupations (proposed ones are one click; the page says when the engine
+   is unsure); (2) accept or reject each confident proposal (`accept N confident` covers only
+   strong, unambiguous ones); (3) check the text the engine did not confidently label - each chunk
+   gets "no skill", a one-click hint (an uncertain engine proposal, or an ESCO label that contains
+   every word of the chunk), or "+ skill"; "I read them: no other skills" closes the rest. Any text
+   can be selected and added with Enter. Blind CVs show none of this: select each skill mention,
+   press Enter, pick the ESCO skill. When the last dev CV is completed, step 7 runs by itself.
+   - Second annotator (blind, the double-annotated CVs only): `serve ... --mode blind --annotator A2`.
+   - Adjudication (once both are done): `serve ... --mode adjudicate`.
+   - By hand: copy the template and edit the JSONL; `import-review` still validates exported batches.
+4. **Validate often** (`status` prints where things stand and the next action). Validation checks
+   every record against the schema, the manifest and the ESCO v1.2.1 dump (`--no-esco` checks
+   format only), and lists CVs still missing annotations and double annotations awaiting adjudication.
+   ```bash
+   python scripts/careercorpus_annotation.py status --manifest $W/sample_manifest.json
    python scripts/careercorpus_annotation.py validate --manifest $W/sample_manifest.json --records $W/records/*.jsonl
    ```
-4. **Agreement.** Measure agreement on the 20 double-annotated CVs before using any label. If the
-   targets below are missed, revise the instructions and re-annotate; do not adjudicate around it.
+5. **Agreement.** Measure agreement on the double-annotated CVs before using any label as an
+   accuracy claim. If the targets below are missed, revise the instructions and re-annotate; do not
+   adjudicate around it. Without a second annotator, agreement is reported as **unavailable**, the
+   single blind record is used as gold for those CVs, and the report says so.
    ```bash
    python scripts/careercorpus_annotation.py agreement --manifest $W/sample_manifest.json --records $W/records/*.jsonl
    ```
-5. **Adjudicate.** For each double-annotated CV, a third person (or both annotators together)
+6. **Adjudicate.** For each double-annotated CV, a third person (or both annotators together)
    writes one more record with `annotator_id: "adjudicated"`. Only that record is used as gold for
    those CVs.
-6. **Engine predictions, dev only.** The engine reads the same texts; the predictions hold spans
-   and ids, never text.
+7. **Score dev** (automatic after the last dev CV; or by hand). Writes `$W/reports/dev_eval.json`
+   and `$W/reports/REPORT.md` with all / blind / assisted columns, CIs and an error breakdown.
    ```bash
-   python scripts/careercorpus_annotation.py predict --xlsx <CareerCorpus.xlsx> --manifest $W/sample_manifest.json --out $W/predictions_dev.json
+   python scripts/careercorpus_annotation.py finish-dev --manifest $W/sample_manifest.json
+   python scripts/careercorpus_annotation.py evaluate --manifest $W/sample_manifest.json --records $W/records/*.jsonl --predictions $W/engine/predictions_dev_baseline.json --single-annotator
    ```
-7. **Score dev.**
+8. **Fix on dev, then freeze.** Only fixes backed by dev errors, each with a regression test. Then:
    ```bash
-   python scripts/careercorpus_annotation.py evaluate --manifest $W/sample_manifest.json --records $W/records/*.jsonl --predictions $W/predictions_dev.json
+   python scripts/careercorpus_annotation.py freeze --manifest $W/sample_manifest.json
    ```
-8. **Test, once.** After every decision taken on dev is final and committed, run steps 6 and 7
-   with `--split test --final-test`. Report the test numbers as they are, even if they are worse.
+9. **Test, once.** With the frozen engine: propose and review the test CVs (same page,
+   `--split test`), then score. `final-test` predicts with the frozen engine, scores, writes
+   `$W/reports/test_final.json` and refuses any second run. Report the numbers as they are.
+   ```bash
+   python scripts/careercorpus_annotation.py propose --manifest $W/sample_manifest.json --out $W/engine/proposals_test.json --split test --final-test
+   python scripts/careercorpus_annotation.py serve --manifest $W/sample_manifest.json --split test
+   python scripts/careercorpus_annotation.py final-test --manifest $W/sample_manifest.json
+   ```
+
+## Automated diagnostic track (when no human labels exist)
+`scripts/careercorpus_pseudo.py` (code: `qoyn_career.annotation.pseudo`) replaces the supervised
+accuracy evaluation with a clearly named **automated diagnostic evaluation** when no person labels
+the sample. It is non-interactive and never writes to `records/`.
+
+- **Pseudo-labels, not gold.** Every machine label lives in `$W/pseudo/` with the status
+  `PSEUDO-LABEL: machine-generated, NOT human gold`; the human-gold commands never read it.
+- **Independent references** (chosen not to share the engine's e5 linker or its recommender):
+  the dataset's own domain label mapped a priori to ISCO-08 groups (`pseudo.DOMAIN_ISCO`, strict and
+  broad); verbatim ESCO skill labels (one-word labels only if >= 7 characters or tool-like); a
+  local LLM rater (`llama3.2:3b`, temperature 0) whose skill mentions and job title are kept only
+  if they occur verbatim in the CV; verbatim ESCO occupation titles; and a MiniLM verifier (not e5)
+  that scores every engine link against its evidence span.
+- **Diagnostics**, with 95% bootstrap CIs over CVs: extraction and linking coverage of the
+  references, the share of engine links with independent support, and occupation consistency with
+  the dataset domain and with medium/high-confidence occupation pseudo-labels.
+- **Same split discipline.** Analysis and fixes on dev only; `freeze --diagnostic-only` records
+  the engine; `diagnose-test` builds the test pseudo-labels, predicts with the frozen engine and
+  scores **once** (a second run is refused, and so is any re-freeze after the test was run). A later
+  human `final-test` must use that same frozen engine.
+- **What it cannot show:** accuracy, agreement, or skills that no reference finds. Lexical
+  agreement is partly by construction (the engine also matches ESCO names).
+  ```bash
+  python scripts/careercorpus_pseudo.py llm-rate --manifest $W/sample_manifest.json --split dev   # and --split test
+  python scripts/careercorpus_pseudo.py build --manifest $W/sample_manifest.json --split dev
+  python scripts/careercorpus_pseudo.py diagnose-dev --manifest $W/sample_manifest.json [--predictions <dev predictions>]
+  python scripts/careercorpus_annotation.py freeze --manifest $W/sample_manifest.json --diagnostic-only
+  python scripts/careercorpus_pseudo.py diagnose-test --manifest $W/sample_manifest.json
+  python scripts/careercorpus_pseudo.py report --manifest $W/sample_manifest.json   # -> $W/reports/FINAL_REPORT.md
+  ```
 
 ## What to label (one record per CV and annotator)
 ```json

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import dataclasses
 import re
+from types import SimpleNamespace
 from typing import Dict, Iterable, List, Optional
 
 from ..evidence.model import STRENGTH, Evidence, combine, combine_distinct
@@ -69,6 +70,17 @@ _STOPWORDS = frozenset("a an the and or of for in on with to at by as from".spli
 # are the software publishers with two or more product labels in ESCO v1.2.1 (closed list, not
 # fitted); SAS is excluded because it is also a language name. "MS" is the usual Microsoft prefix.
 VENDOR_PRODUCT_GUARD = True
+# CareerCorpus dev diagnostic (automated, no human gold): explicit label matching required the WHOLE
+# segment to be an ESCO label, so a label named inside a longer segment ("BBA, Accounting",
+# "fluent in English & Spanish", "coursework in photonics") was never explicit and usually not
+# linked at all (46% of verbatim, single-concept ESCO skill names on dev were linked). Inner
+# matches are explicit only for PREFERRED labels (or an alternative label the semantic linker
+# corroborates on that span); one-word inner matches need >= 4 characters (>= 5 if lowercase),
+# an ALL-CAPS word only matches a label written that way ("The SALT Group" is not Salt); the ambiguity,
+# acronym and vendor guards apply as for any other mention. Longest match first, no overlaps.
+INNER_LABEL_MATCH = True
+_INNER_TOKEN = re.compile(r"[A-Za-z0-9+#][A-Za-z0-9+#'\-]*|\.[A-Za-z]+")
+_INNER_MAX = 6
 _VENDORS = frozenset({"adobe", "microsoft", "oracle", "ibm", "sap", "apache"})
 _VENDOR_ALIASES = {"ms": "microsoft"}
 
@@ -174,6 +186,9 @@ class EscoCareerEngine:
         for s in linkable_segments(text):
             key = " ".join(s.text.lower().split())
             cands = [u for u in self.store.uris_for_label(key) if u in self.store.skills]
+            if not cands and INNER_LABEL_MATCH:
+                out += self._inner_label_matches(text, s, corroborated)
+                continue
             if not cands or not ambiguous_mention_ok(text, s.start, s.end):
                 continue
             pref = [u for u in cands if self.store.label(u).lower() == key]
@@ -188,6 +203,44 @@ class EscoCareerEngine:
                 uri, kind = self.store.uri_for_label(key) or cands[0], "alt_label_match"
             out.append((uri, Evidence(kind, "profile", f"{s.start}-{s.end}", s.text, STRENGTH["profile_span"])))
         return out
+
+    def _inner_label_matches(self, text: str, seg, corroborated) -> list:
+        """ESCO labels named INSIDE a longer segment (see INNER_LABEL_MATCH): longest first."""
+        from ..understanding.extractors import ambiguous_mention_ok
+        toks = [(seg.start + m.start(), seg.start + m.end()) for m in _INNER_TOKEN.finditer(seg.text)]
+        out, i = [], 0
+        while i < len(toks):
+            hit = None
+            for n in range(min(_INNER_MAX, len(toks) - i), 0, -1):
+                a, b = toks[i][0], toks[i + n - 1][1]
+                if (a, b) == (seg.start, seg.end):
+                    continue                                   # whole segment: handled by the caller
+                q = text[a:b]
+                key = " ".join(q.lower().split())
+                if n == 1 and (len(key) < 4 or (q.islower() and len(key) < 5)):
+                    continue                                   # "SQL"/"plan": too ambiguous inside prose
+                cands = [u for u in self.store.uris_for_label(key) if u in self.store.skills]
+                pref = [u for u in cands if self.store.label(u).lower() == key]
+                conf = [u for u in cands if corroborated(u, SimpleNamespace(start=a, end=b))]
+                if q.isupper() and len(q) > 1:                 # "The SALT Group" is not Salt (a tool):
+                    cands = [u for u in cands if any(x == q for x in self._label_forms(u))]
+                    pref, conf = [u for u in pref if u in cands], [u for u in conf if u in cands]
+                uri = (pref or conf or [None])[0]
+                if uri and ambiguous_mention_ok(text, a, b) and self._acronym_ok(uri, q) \
+                        and self._acronym_pair_ok(uri, q) and self._vendor_product_ok(uri, q):
+                    hit = (n, uri, a, b, q)
+                    break
+            if hit:
+                n, uri, a, b, q = hit
+                out.append((uri, Evidence("label_match", "profile", f"{a}-{b}", q, STRENGTH["profile_span"])))
+                i += n
+            else:
+                i += 1
+        return out
+
+    def _label_forms(self, uri: str) -> list:
+        sk = self.store.skills.get(uri) or {}
+        return [(sk.get("label") or {}).get("en") or ""] + list((sk.get("alt") or {}).get("en") or [])
 
     def _count_correlated_once(self, ev: Dict[str, List[Evidence]]) -> Dict[str, List[Evidence]]:
         """Post-fix issue 2: INFERRED evidence for a concept the text never names - semantic links

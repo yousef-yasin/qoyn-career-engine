@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerCorpus review</title>
+<!-- Template only (no data). `careercorpus_annotation.py serve` serves it on 127.0.0.1 and saves every click to the private folder. -->
+<style>
+:root { --bg:#ffffff; --fg:#1c1c1e; --mut:#6a6a70; --line:#dedee3; --card:#f6f6f8; --acc:#18794e; --accbg:#d6f5e3;
+  --pend:#fff0b3; --rej:#8a8a90; --hum:#d4e5ff; --chunk:#c26a00; --bad:#b42318; --blue:#2453d6; --warnbg:#fff4e5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#16171a; --fg:#ececef; --mut:#9d9da6; --line:#32343a;
+  --card:#1f2125; --acc:#5ad08f; --accbg:#17402b; --pend:#4d4110; --rej:#77777f; --hum:#1d355f; --chunk:#f0a040; --bad:#ff8b80;
+  --blue:#86a8ff; --warnbg:#3a2a12; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+button { font:inherit; font-size:14px; padding:5px 12px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); cursor:pointer; }
+button:hover { border-color:var(--mut); } button:disabled { opacity:.4; cursor:default; }
+button.go { background:var(--acc); border-color:var(--acc); color:#fff; font-weight:600; }
+button.y.on { background:var(--acc); border-color:var(--acc); color:#fff; } button.n.on { background:var(--bad); border-color:var(--bad); color:#fff; }
+button.sm { padding:2px 9px; font-size:13px; }
+header { position:sticky; top:0; z-index:3; background:var(--bg); border-bottom:1px solid var(--line); padding:8px 16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap; }
+header b { font-size:16px; } .bar { flex:1; min-width:140px; height:8px; background:var(--card); border-radius:4px; overflow:hidden; }
+.bar i { display:block; height:100%; background:var(--acc); } #saved { font-size:13px; color:var(--mut); min-width:60px; }
+select { font:inherit; font-size:13px; padding:3px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; }
+main { display:grid; grid-template-columns:minmax(0,1fr) minmax(380px,0.9fr); }
+#text { padding:16px 20px; white-space:pre-wrap; font:14px/1.7 ui-monospace,Consolas,monospace; border-right:1px solid var(--line); height:calc(100vh - 52px); overflow:auto; }
+#side { padding:14px 18px 60px; height:calc(100vh - 52px); overflow:auto; }
+.m-acc { background:var(--accbg); } .m-pend { background:var(--pend); } .m-rej { text-decoration:line-through; color:var(--rej); }
+.m-hum { background:var(--hum); } .m-chunk { text-decoration:underline dotted var(--chunk) 2px; text-underline-offset:3px; }
+.flash { outline:2px solid var(--blue); }
+.banner { padding:8px 12px; border-radius:8px; margin-bottom:10px; font-size:14px; }
+.banner.blind { background:var(--hum); } .banner.assist { background:var(--warnbg); } .banner.done { background:var(--accbg); }
+h3 { font-size:13px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); margin:18px 0 6px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+h3 .n { font-weight:400; text-transform:none; letter-spacing:0; }
+.row { display:flex; gap:8px; align-items:flex-start; padding:6px 8px; border:1px solid var(--line); border-radius:8px; margin:5px 0; }
+.row.ok { border-color:var(--acc); } .row.no { opacity:.55; }
+.row .yn { display:flex; gap:4px; flex-shrink:0; } .row .body { flex:1; min-width:0; }
+.lab { font-weight:600; } .q { color:var(--mut); font-size:13px; cursor:pointer; } .q:hover { color:var(--fg); text-decoration:underline; }
+.chip { display:inline-block; font-size:11px; font-weight:600; padding:0 6px; border-radius:6px; margin-left:4px; border:1px solid var(--line); color:var(--mut); vertical-align:1px; }
+.chip.PROPOSED { color:var(--chunk); border-color:var(--chunk); } .chip.warn { color:var(--bad); border-color:var(--bad); }
+.chip.good { color:var(--acc); border-color:var(--acc); }
+.hint { font-size:13px; margin-top:3px; } .hint button { margin-left:4px; }
+.occ { display:flex; gap:6px; align-items:center; margin:4px 0; } .occ span { flex:1; }
+.small { font-size:13px; color:var(--mut); } #probs { color:var(--bad); font-size:13px; margin-top:6px; }
+.foot { margin-top:18px; padding-top:12px; border-top:1px solid var(--line); }
+#pop { position:fixed; inset:10% 18% auto 18%; z-index:6; background:var(--bg); border:1px solid var(--line); border-radius:10px; box-shadow:0 12px 40px rgba(0,0,0,.3); padding:12px; display:none; }
+#pop input { width:100%; font:inherit; padding:7px 9px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:7px; }
+#res { max-height:55vh; overflow:auto; margin-top:6px; } #res div { padding:4px 7px; border-radius:5px; cursor:pointer; } #res div.sel { background:var(--hum); }
+#res small { color:var(--mut); } #addsel { position:fixed; display:none; z-index:5; }
+input[type=text] { font:inherit; font-size:14px; padding:4px 8px; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:6px; }
+@media (max-width:900px) { main { grid-template-columns:1fr; } #text, #side { height:auto; border-right:0; } #pop { inset:5% 16px auto 16px; } }
+</style>
+</head>
+<body>
+<header><b id="ttl">Loading…</b><span id="pos" class="small"></span><div class="bar"><i id="barfill"></i></div>
+  <span id="cnt" class="small"></span><button id="prev" class="sm">← prev</button><select id="jump"></select><button id="next" class="sm">next →</button><span id="saved"></span></header>
+<main><div id="text"></div><div id="side"></div></main>
+<button id="addsel" class="go">+ Add skill for selection</button>
+<div id="pop"><input id="q" autocomplete="off"><div id="res"></div><p class="small">↑ ↓ Enter to pick · Esc to close</p></div>
+<script src="/esco_index.js"></script>
+<script>
+"use strict";
+const ET = ["explicit_list", "project_usage", "contextual", "weak_claim"];
+const SK = "http://data.europa.eu/esco/skill/", OC = "http://data.europa.eu/esco/occupation/";
+const skLab = new Map(ESCO.skills.map(s => [s[0], s[1]]));
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const labOf = u => u === "NO_ESCO_MATCH" ? "∅ skill, no ESCO match" : (skLab.get(u.replace(SK, "")) || u);
+const K = (u, s, e) => `${u}|${s}|${e}`, CK = c => `${c.start}-${c.end}`;
+const ov = (a, b, c, d) => a < d && c < b;
+let P, S, cur = 0, chars = [];
+
+async function boot() {
+  P = await (await fetch("/api/data")).json(); S = P.state;
+  const first = P.docs.findIndex(d => !d.external && S[d.doc_id].status !== "complete");
+  cur = first < 0 ? 0 : first;
+  const h = +location.hash.slice(1); if (h >= 1 && h <= P.docs.length) cur = h - 1;
+  render();
+  if (P.rescue) flash(P.rescue);
+}
+const D = () => P.docs[cur], X = () => S[D().doc_id];
+const locked = () => D().external || X().status === "complete";
+
+// ---------- save (every change goes to the private folder via the local server)
+let tmr = null;
+function changed(now) { clearTimeout(tmr); setSaved("…"); tmr = setTimeout(push, now ? 0 : 400); render(); }
+async function push(complete) {
+  const d = D(), st = X();
+  if (complete) st.status = "complete";
+  try {
+    const r = await (await fetch("/api/save", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ doc_id: d.doc_id, state: st }) })).json();
+    st.status = r.status || st.status; if (r.progress) P.progress = r.progress;
+    setSaved(r.ok ? "saved ✓" : "saved"); return r;
+  } catch (e) { setSaved("NOT SAVED – is the server running?"); return { ok: false, problems: ["server not reachable"] }; }
+}
+function setSaved(t) { document.getElementById("saved").textContent = t; }
+function flash(t) { const p = document.getElementById("probs"); if (p) p.textContent = t; }
+
+// ---------- local rules (the server re-checks them)
+function decOf(p) { const v = p.spans.map(s => X().decisions[K(p.esco_uri, s.start, s.end)]);
+  return v.some(x => x === undefined || x === null) ? null : v.some(Boolean); }
+function setProp(p, val) { for (const s of p.spans) { const k = K(p.esco_uri, s.start, s.end); if (val === null) delete X().decisions[k]; else X().decisions[k] = val; } }
+function chunkDone(c) { const x = X(); if (x.chunks_done.includes(CK(c))) return true;
+  if (x.added.some(a => ov(a.start, a.end, c.start, c.end))) return true;
+  return c.hints.some(h => h.spans.some(([s, e]) => x.decisions[K(D().skills[h.i].esco_uri, s, e)] !== undefined)); }
+function kept() { const d = D(), x = X(); let n = x.added.length;
+  for (const k in x.decisions) if (x.decisions[k] === true) n++; return n; }
+function problems() { const d = D(), x = X(), p = [];
+  const und = d.plan.confident.filter(i => decOf(d.skills[i]) === null).length; if (und) p.push(`${und} proposed skill(s) to decide`);
+  const left = d.plan.chunks.filter(c => !chunkDone(c)).length; if (left) p.push(`${left} text chunk(s) to check`);
+  const k = kept(); if (!k && !x.no_skills) p.push("no skills yet (tick 'no skills' if none)"); if (k && x.no_skills) p.push("'no skills' ticked but skills kept");
+  if (x.occ.length < 1) p.push("choose an occupation"); return p; }
+
+// ---------- render
+function render() {
+  const d = D(), x = X(); chars = Array.from(d.text);
+  const pr = P.progress;
+  document.getElementById("ttl").textContent = P.title;
+  document.getElementById("pos").textContent = `CV ${cur + 1} of ${P.docs.length}`;
+  document.getElementById("barfill").style.width = (100 * pr.done / pr.total) + "%";
+  document.getElementById("cnt").textContent = `${pr.done}/${pr.total} done` + (pr.blind_total ? ` · blind ${pr.blind_done}/${pr.blind_total}` : "");
+  const j = document.getElementById("jump"); j.innerHTML = P.docs.map((q, i) => { const s = S[q.doc_id];
+    const m = q.external || s.status === "complete" ? "✓" : "·"; return `<option value="${i}" ${i === cur ? "selected" : ""}>${m} ${i + 1}. ${esc(q.domain)}${q.blind ? " (blind)" : ""}</option>`; }).join("");
+  renderText(); renderSide();
+}
+function renderText() {
+  const d = D(), x = X(), marks = [];
+  d.plan.chunks.forEach(c => { if (!chunkDone(c)) marks.push({ s: c.start, e: c.end, cls: "m-chunk", pr: 0, tip: "not labelled yet: check for a missing skill" }); });
+  d.skills.forEach((p, i) => p.spans.forEach(s => { const v = x.decisions[K(p.esco_uri, s.start, s.end)];
+    if (v === true) marks.push({ s: s.start, e: s.end, cls: "m-acc", pr: 3, tip: p.label, i });
+    else if (v === false) marks.push({ s: s.start, e: s.end, cls: "m-rej", pr: 1, tip: p.label + " (rejected)", i });
+    else if (p.tier !== "uncertain") marks.push({ s: s.start, e: s.end, cls: "m-pend", pr: 2, tip: p.label + " (proposed)", i }); }));
+  for (const k in x.decisions) if (x.decisions[k] === true) { const m = k.match(/^(.*)\|(\d+)\|(\d+)$/);   // earlier-page decisions
+    if (m && !d.skills.some(p => p.esco_uri === m[1])) marks.push({ s: +m[2], e: +m[3], cls: "m-acc", pr: 3, tip: labOf(m[1]) }); }
+  x.added.forEach(a => marks.push({ s: a.start, e: a.end, cls: "m-hum", pr: 4, tip: labOf(a.esco_uri) + " (added by you)" }));
+  const cuts = new Set([0, chars.length]); marks.forEach(m => { cuts.add(m.s); cuts.add(m.e); });
+  const pts = [...cuts].sort((a, b) => a - b), box = document.getElementById("text"); box.innerHTML = "";
+  for (let k = 0; k + 1 < pts.length; k++) { const a = pts[k], z = pts[k + 1], el = document.createElement("span");
+    el.dataset.s = a; el.textContent = chars.slice(a, z).join("");
+    const cov = marks.filter(m => m.s <= a && z <= m.e).sort((p, q) => q.pr - p.pr);
+    if (cov.length) { el.className = cov[0].cls; el.title = cov.map(m => m.tip).join(" | ");
+      if (cov[0].i !== undefined) { el.style.cursor = "pointer"; el.onclick = () => { const r = document.getElementById("p" + cov[0].i); if (r) r.scrollIntoView({ block: "center" }); }; } }
+    box.appendChild(el); }
+}
+function quote(s, e, n = 90) { const t = chars.slice(s, e).join("").replace(/\s+/g, " "); return `<span class="q" data-a="${s}">“${esc(t.length > n ? t.slice(0, n) + "…" : t)}”</span>`; }
+function propRow(p, i) { const v = decOf(p), lock = locked();
+  const chips = [`<span class="chip">${Math.round(100 * p.confidence)}%</span>`];
+  if (p.tier === "strong") chips.push(`<span class="chip good">confident</span>`);
+  if ((p.flags || []).includes("inferred")) chips.push(`<span class="chip warn" title="The text does not name this skill; it is inferred">not named in text</span>`);
+  if ((p.flags || []).includes("ambiguous")) chips.push(`<span class="chip warn" title="Another skill is proposed on the same words">ambiguous: also ${esc((p.alternatives || []).join(", "))}</span>`);
+  (p.flags || []).filter(f => / only$/.test(f)).forEach(f => chips.push(`<span class="chip warn">${esc(f)}</span>`));
+  if (v === null) chips.push(`<span class="chip PROPOSED">PROPOSED</span>`);
+  const et = X().et[K(p.esco_uri, p.spans[0].start, p.spans[0].end)] || p.spans[0].evidence_type;
+  return `<div class="row ${v === true ? "ok" : v === false ? "no" : ""}" id="p${i}"><div class="yn">
+    <button class="y ${v === true ? "on" : ""}" data-y="${i}" ${lock ? "disabled" : ""} title="correct">✓</button>
+    <button class="n ${v === false ? "on" : ""}" data-n="${i}" ${lock ? "disabled" : ""} title="wrong">✗</button></div>
+    <div class="body"><span class="lab">${esc(p.label)}</span>${chips.join("")}
+    <div>${p.spans.map(s => quote(s.start, s.end, 70)).join(" ")}</div>
+    ${v === true ? `<select data-et="${i}" ${lock ? "disabled" : ""}>${ET.map(e => `<option ${e === et ? "selected" : ""}>${e}</option>`).join("")}</select>` : ""}</div></div>`; }
+
+function renderSide() {
+  const d = D(), x = X(), side = document.getElementById("side"), lock = locked(); let h = "";
+  if (d.external) h += `<div class="banner done">Completed outside this page (record file). Shown read-only; it is never overwritten here.</div>`;
+  else if (x.status === "complete") h += `<div class="banner done">✓ Complete and saved. <button class="sm" id="reopen">Reopen to edit</button></div>`;
+  if (d.blind) h += `<div class="banner blind"><b>Blind CV.</b> No engine output is shown here (unbiased subset). Select each skill mention in the text, then pick its ESCO skill.</div>`;
+  else if (P.source === "engine") h += `<div class="banner assist">Yellow = <b>PROPOSED</b> by the engine, not a label. Only your ✓ makes it a label.${d.answer_level && d.answer_level !== "exact" ? ` Engine is <b>unsure about the occupation</b>: ${esc(d.answer_reason || "")}.` : ""}</div>`;
+  else h += `<div class="banner assist">Adjudication: rows are the annotators' labels. Keep what is right.</div>`;
+  h += `<div class="small">${esc(d.doc_id)} · dataset domain: ${esc(d.domain)} (ignore it when judging)</div>`;
+  // 1. occupation
+  h += `<h3>1 · Occupation <span class="n">pick 1–3, best first</span></h3>`;
+  x.occ.forEach((o, k) => { h += `<div class="occ"><b>${k + 1}.</b><span>${esc(o.label || o.esco_uri)} <span class="chip">ISCO ${o.isco4}</span></span>
+    <button class="sm" data-ou="${k}" ${k && !lock ? "" : "disabled"}>↑</button><button class="sm" data-od="${k}" ${lock ? "disabled" : ""}>✗</button></div>`; });
+  if (!lock && !d.blind && d.occupations.length) {
+    const left = d.occupations.map((o, k) => [o, k]).filter(([o]) => !x.occ.some(c => c.esco_uri === o.esco_uri && c.isco4 === o.isco4)).slice(0, 5);
+    h += left.map(([o, k]) => `<div class="occ"><span>${esc(o.label)} <span class="chip">ISCO ${o.isco4}</span><span class="chip PROPOSED">PROPOSED</span>
+      <span class="small">${esc(o.why || "")}</span></span><button class="sm" data-op="${k}">choose</button></div>`).join(""); }
+  if (!lock) h += `<div class="occ"><button class="sm" id="osearch">Search ESCO occupations…</button>
+      <span class="small">or ISCO-4 only: <input type="text" id="isco" size="5" maxlength="4" placeholder="2411"> <button class="sm" id="iscoadd">add</button></span></div>`;
+  // 2. confident proposals
+  const conf = d.plan.confident;
+  if (conf.length) {
+    const bulk = conf.filter(i => d.skills[i].tier === "strong" && !(d.skills[i].flags || []).includes("ambiguous") && decOf(d.skills[i]) === null);
+    const und = conf.filter(i => decOf(d.skills[i]) === null).length;
+    h += `<h3>2 · Proposed skills <span class="n">${und} to decide</span>
+      ${lock ? "" : `<button class="sm" id="accAll" ${bulk.length ? "" : "disabled"}>✓ accept ${bulk.length} confident</button>
+      <button class="sm" id="rejRest" ${und ? "" : "disabled"}>✗ reject the ${und} undecided</button>`}</h3>`;
+    h += conf.map(i => propRow(d.skills[i], i)).join("");
+  }
+  // 3. text without a confident proposal
+  const ch = d.plan.chunks, open = ch.filter(c => !chunkDone(c));
+  if (ch.length) {
+    h += `<h3>3 · Missing skills? <span class="n">${open.length} of ${ch.length} text chunks unchecked (dotted underline)</span>
+      ${lock || !open.length ? "" : `<button class="sm" id="noneAll">I read them: no other skills</button>`}</h3>`;
+    h += open.map(c => { const k = ch.indexOf(c);
+      let hints = c.hints.map(hh => { const p = d.skills[hh.i];
+        return `<div class="hint"><span class="chip">engine, uncertain</span> ${esc(p.label)} <span class="small">${Math.round(100 * p.confidence)}%</span><button class="sm" data-hy="${k}:${hh.i}">✓</button></div>`; }).join("");
+      hints += lexHints(c).map(e => `<div class="hint"><span class="chip" title="ESCO labels containing every word of this text (not engine output)">ESCO name match</span> ${esc(e[1])}<button class="sm" data-lx="${k}:${e[0]}">✓</button></div>`).join("");
+      return `<div class="row"><div class="body">${quote(c.start, c.end, 140)}${hints}</div><div class="yn">
+        <button class="sm" data-ca="${k}">+ skill</button><button class="sm" data-cn="${k}">no skill</button></div></div>`; }).join("");
+  }
+  // 4. added
+  h += `<h3>${d.blind ? "2" : "4"} · Skills you added <span class="n">select text in the CV, press Enter, pick the ESCO skill</span></h3>`;
+  h += x.added.map((a, j) => `<div class="row ok"><div class="yn"><button class="sm" data-del="${j}" ${lock ? "disabled" : ""}>✗</button></div>
+    <div class="body"><span class="lab">${esc(labOf(a.esco_uri))}</span><div>${quote(a.start, a.end)}</div>
+    <select data-aet="${j}" ${lock ? "disabled" : ""}>${ET.map(e => `<option ${e === a.evidence_type ? "selected" : ""}>${e}</option>`).join("")}</select></div></div>`).join("") || `<div class="small">none</div>`;
+  h += `<p><label><input type="checkbox" id="nosk" ${x.no_skills ? "checked" : ""} ${lock ? "disabled" : ""}> This CV has no skills at all</label></p>`;
+  h += `<p class="small">Notes <input type="text" id="notes" style="width:100%" value="${esc(x.notes)}" ${lock ? "disabled" : ""}></p>`;
+  const pb = problems();
+  h += `<div class="foot">${lock ? `<button class="go" id="nextopen">Next unfinished CV →</button>` :
+    `<button class="go" id="done">Complete &amp; next (Ctrl+Enter)</button>`}<div id="probs">${lock ? "" : esc(pb.join(" · "))}</div></div>`;
+  if (P.report && P.report.status !== "not started") h += `<div class="banner done">Dev evaluation: ${esc(P.report.status)} ${esc(P.report.path || P.report.error || "")}</div>`;
+  side.innerHTML = h; wire();
+}
+
+function wire() {
+  const d = D(), side = document.getElementById("side"), $ = id => document.getElementById(id);
+  const on = (sel, f) => side.querySelectorAll(sel).forEach(b => b.onclick = () => { f(b); changed(); });
+  on("[data-y]", b => { const p = d.skills[+b.dataset.y]; setProp(p, decOf(p) === true ? null : true); });
+  on("[data-n]", b => { const p = d.skills[+b.dataset.n]; setProp(p, decOf(p) === false ? null : false); });
+  on("[data-cn]", b => X().chunks_done.push(CK(d.plan.chunks[+b.dataset.cn])));
+  on("[data-hy]", b => { const [k, i] = b.dataset.hy.split(":").map(Number), c = d.plan.chunks[k], p = d.skills[i];
+    c.hints.find(h => h.i === i).spans.forEach(([s, e]) => X().decisions[K(p.esco_uri, s, e)] = true); });
+  on("[data-lx]", b => { const [k, id] = b.dataset.lx.split(":"), c = d.plan.chunks[+k];
+    X().added.push({ start: c.start, end: c.end, esco_uri: SK + id, evidence_type: "explicit_list" }); X().added.sort((a, b) => a.start - b.start); });
+  on("[data-del]", b => X().added.splice(+b.dataset.del, 1));
+  on("[data-od]", b => X().occ.splice(+b.dataset.od, 1));
+  on("[data-ou]", b => { const k = +b.dataset.ou, o = X().occ; [o[k - 1], o[k]] = [o[k], o[k - 1]]; });
+  on("[data-op]", b => addOcc(d.occupations[+b.dataset.op]));
+  side.querySelectorAll("[data-ca]").forEach(b => b.onclick = () => { const c = d.plan.chunks[+b.dataset.ca];
+    openPop("skill", chars.slice(c.start, c.end).join("").slice(0, 40), [c.start, c.end]); });
+  side.querySelectorAll("[data-et]").forEach(s => s.onchange = () => { const p = d.skills[+s.dataset.et];
+    p.spans.forEach(sp => X().et[K(p.esco_uri, sp.start, sp.end)] = s.value); changed(); });
+  side.querySelectorAll("[data-aet]").forEach(s => s.onchange = () => { X().added[+s.dataset.aet].evidence_type = s.value; changed(); });
+  side.querySelectorAll(".q[data-a]").forEach(q => q.onclick = () => { const el = [...document.getElementById("text").children].find(c => +c.dataset.s === +q.dataset.a);
+    if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1200); } });
+  if ($("accAll")) $("accAll").onclick = () => { d.plan.confident.forEach(i => { const p = d.skills[i];
+    if (p.tier === "strong" && !(p.flags || []).includes("ambiguous") && decOf(p) === null) setProp(p, true); }); changed(); };
+  if ($("rejRest")) $("rejRest").onclick = () => { d.plan.confident.forEach(i => { if (decOf(d.skills[i]) === null) setProp(d.skills[i], false); }); changed(); };
+  if ($("noneAll")) $("noneAll").onclick = () => { d.plan.chunks.forEach(c => { if (!chunkDone(c)) X().chunks_done.push(CK(c)); }); changed(); };
+  if ($("nosk")) $("nosk").onchange = e => { X().no_skills = e.target.checked; changed(); };
+  if ($("notes")) $("notes").oninput = e => { X().notes = e.target.value; clearTimeout(tmr); tmr = setTimeout(push, 600); };
+  if ($("osearch")) $("osearch").onclick = () => openPop("occ", "");
+  if ($("iscoadd")) $("iscoadd").onclick = () => { const v = $("isco").value.trim();
+    if (!/^\d{4}$/.test(v)) return flash("ISCO-4 needs 4 digits"); addOcc({ esco_uri: "ISCO4_ONLY", label: "ISCO-4 group only", isco4: v }); changed(); };
+  if ($("reopen")) $("reopen").onclick = () => { X().status = "in_progress"; changed(true); };
+  if ($("done")) $("done").onclick = complete;
+  if ($("nextopen")) $("nextopen").onclick = nextOpen;
+}
+async function complete() {
+  const pb = problems(); if (pb.length) return flash("Not yet: " + pb.join(" · "));
+  clearTimeout(tmr); const r = await push(true);
+  if (!r.ok) { X().status = "in_progress"; render(); return flash("Not saved as complete: " + (r.problems || []).join(" · ")); }
+  nextOpen();
+}
+function nextOpen() { const n = P.docs.findIndex((q, i) => i > cur && !q.external && S[q.doc_id].status !== "complete");
+  const m = n >= 0 ? n : P.docs.findIndex(q => !q.external && S[q.doc_id].status !== "complete");
+  if (m >= 0) { cur = m; render(); document.getElementById("text").scrollTop = 0; document.getElementById("side").scrollTop = 0; }
+  else { render(); flash("All CVs on this page are complete. Return to the terminal / Claude."); refresh(); } }
+async function refresh() { for (let k = 0; k < 60; k++) { await new Promise(r => setTimeout(r, 3000));
+  const q = await (await fetch("/api/data")).json(); P.report = q.report; render(); if (q.report.status !== "running") break; } }
+function addOcc(o) { const x = X(); if (x.occ.some(c => c.esco_uri === o.esco_uri && c.isco4 === o.isco4)) return flash("already chosen");
+  if (x.occ.length >= 3) return flash("at most 3 occupations"); x.occ.push({ esco_uri: o.esco_uri, isco4: String(o.isco4), label: o.label }); }
+
+// ---------- nav
+document.getElementById("prev").onclick = () => { if (cur > 0) { cur--; render(); } };
+document.getElementById("next").onclick = () => { if (cur + 1 < P.docs.length) { cur++; render(); } };
+document.getElementById("jump").onchange = e => { cur = +e.target.value; render(); };
+document.addEventListener("keydown", e => {
+  if (popMode || locked() || e.key !== "Enter" || /INPUT|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.ctrlKey || e.metaKey) { e.preventDefault(); complete(); return; }
+  const sp = selCp(); if (sp) { e.preventDefault(); document.getElementById("addsel").style.display = "none";   // Enter on a selection = add skill
+    openPop("skill", chars.slice(sp[0], sp[1]).join("").slice(0, 40), sp); } });
+
+// ---------- add a skill from a text selection
+function selCp() { const sel = getSelection(); if (!sel.rangeCount || sel.isCollapsed) return null;
+  const r = sel.getRangeAt(0), box = document.getElementById("text"); if (!box.contains(r.startContainer) || !box.contains(r.endContainer)) return null;
+  const at = (n, off) => { const el = n.nodeType === 3 ? n.parentElement : n; if (!el.dataset || el.dataset.s === undefined) return null;
+    return +el.dataset.s + Array.from(n.nodeType === 3 ? n.textContent.slice(0, off) : "").length; };
+  let a = at(r.startContainer, r.startOffset), z = at(r.endContainer, r.endOffset); if (a === null || z === null) return null;
+  while (a < z && /\s/.test(chars[a])) a++; while (z > a && /\s/.test(chars[z - 1])) z--; return a < z ? [a, z] : null; }
+document.addEventListener("mouseup", ev => { const b = document.getElementById("addsel"); if (ev.target === b) return;
+  setTimeout(() => { const sp = locked() ? null : selCp(); if (!sp) { b.style.display = "none"; return; }
+    b.style.left = Math.min(ev.clientX + 8, innerWidth - 230) + "px"; b.style.top = Math.min(ev.clientY + 12, innerHeight - 50) + "px"; b.style.display = "block";
+    b.onclick = () => { b.style.display = "none"; openPop("skill", chars.slice(sp[0], sp[1]).join("").slice(0, 40), sp); }; }, 0); });
+
+// ---------- ESCO name match for short unlabelled chunks (a plain label search, NOT engine output)
+const STOP = new Set("and or of the in for to with a an on at by from as & · - – —".split(" "));
+const lexCache = new Map();
+function lexHints(c) {
+  const id = D().doc_id + ":" + c.start; if (lexCache.has(id)) return lexCache.get(id);
+  const w = chars.slice(c.start, c.end).join("").toLowerCase().split(/[^a-z0-9+#]+/).filter(t => t.length > 1 && !STOP.has(t));
+  let out = [];
+  if (w.length && w.length <= 5) {
+    const rx = w.map(t => new RegExp("\\b" + t.replace(/[+#]/g, "\\$&") + "(?![a-z])"));
+    if (!window.SKLC) window.SKLC = ESCO.skills.map(e => (e[1] + " | " + e[2]).toLowerCase());
+    out = ESCO.skills.filter((e, n) => w.every(t => SKLC[n].includes(t)) && rx.every(r => r.test(SKLC[n])))
+      .map(e => [e, rx.filter(r => r.test(e[1].toLowerCase())).length * 10 - e[1].length / 20])
+      .sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]);
+  }
+  lexCache.set(id, out); return out;
+}
+
+// ---------- ESCO search popup
+let popMode = null, popSpan = null, hits = [], hi = 0;
+function openPop(m, seed, span) { popMode = m; popSpan = span; hi = 0; document.getElementById("pop").style.display = "block";
+  const q = document.getElementById("q"); q.value = (seed || "").replace(/\s+/g, " ").trim(); q.placeholder = m === "skill" ? "Search ESCO skills…" : "Search ESCO occupations…";
+  q.focus(); q.select(); run(); }
+function closePop() { popMode = null; document.getElementById("pop").style.display = "none"; }
+function run() { const q = document.getElementById("q").value.toLowerCase().trim(), w = q.split(/[\s,;:()]+/).filter(t => t.length > 1);
+  const pool = popMode === "skill" ? ESCO.skills : ESCO.occupations, alt = popMode === "skill" ? 2 : 3;
+  const sc = e => { const hay = (e[1] + " | " + (e[alt] || "")).toLowerCase(), l = e[1].toLowerCase();
+    const n = w.filter(t => hay.includes(t)).length; if (!n) return -1;
+    return n * 10 + (l === q ? 100 : 0) + (l.startsWith(q) ? 40 : 0) + w.filter(t => l.includes(t)).length * 5 - l.length / 100; };
+  hits = w.length ? pool.map(e => [sc(e), e]).filter(r => r[0] >= 0).sort((a, b) => b[0] - a[0]).slice(0, 40).map(r => r[1]) : [];
+  if (popMode === "skill") hits.push(["NO_ESCO_MATCH", "∅ it is a skill, but no ESCO skill fits", ""]);
+  const res = document.getElementById("res"); res.innerHTML = "";
+  hits.forEach((e, i) => { const el = document.createElement("div"); el.className = i === hi ? "sel" : "";
+    el.innerHTML = esc(e[1]) + (popMode === "occ" ? ` <small>ISCO ${e[2]}</small>` : e[2] ? ` <small>${esc(e[2].slice(0, 90))}</small>` : "");
+    el.onclick = () => { hi = i; pick(); }; res.appendChild(el); });
+  const s = res.children[hi]; if (s) s.scrollIntoView({ block: "nearest" }); }
+function pick() { const e = hits[hi]; if (!e) return; const x = X();
+  if (popMode === "skill") x.added.push({ start: popSpan[0], end: popSpan[1], esco_uri: e[0] === "NO_ESCO_MATCH" ? e[0] : SK + e[0], evidence_type: "explicit_list" });
+  else addOcc({ esco_uri: OC + e[0], label: e[1], isco4: e[2] });
+  x.added.sort((a, b) => a.start - b.start); closePop(); changed(); }
+document.getElementById("q").addEventListener("input", () => { hi = 0; run(); });
+document.getElementById("q").addEventListener("keydown", ev => {
+  if (ev.key === "ArrowDown") { hi = Math.min(hi + 1, hits.length - 1); run(); ev.preventDefault(); }
+  else if (ev.key === "ArrowUp") { hi = Math.max(hi - 1, 0); run(); ev.preventDefault(); }
+  else if (ev.key === "Enter") { pick(); ev.preventDefault(); } else if (ev.key === "Escape") closePop(); });
+boot();
+</script>
+</body>
+</html>
