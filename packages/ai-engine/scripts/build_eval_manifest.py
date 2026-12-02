@@ -2,7 +2,8 @@
 
     python scripts/build_eval_manifest.py
 
-Public files live outside git (E:/QOYN-AI/.bench, re-downloadable); in-repo files are
+Public files live outside git (../.bench next to the repository, or QOYN_BENCH_DIR;
+re-downloadable); in-repo files are
 checksummed in place. Human data is never listed with a path inside the repository.
 """
 import csv

@@ -19,7 +19,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 Ranked = List[Tuple[str, float]]
 
-# Claude Opus 5.5 list prices (claude-api skill table, cached 2026-11-03), USD per 1M tokens.
+# Anthropic list prices as recorded 2026-11-03, USD per 1M tokens (input, output).
 PRICES = {"claude-opus-5-5": (4.00, 20.00), "claude-sonnet-5-5": (2.00, 10.00), "claude-haiku-5-5": (0.10, 0.50)}
 DEFAULT_MODEL = "claude-opus-5-5"
 

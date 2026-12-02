@@ -19,7 +19,8 @@ location.
    the option to withdraw. Store a `consent_id` and never the consent form itself in
    analysis files.
 2. Store the raw CVs only in encrypted storage outside git. Recommended:
-   `E:\QOYN-AI\private\cv-gold\` on an encrypted volume, or an access-controlled bucket.
+   a `private/cv-gold/` folder next to (never inside) the repository on an encrypted volume,
+   or an access-controlled bucket.
 3. Run `scrub()`, which removes emails, URLs, Jordanian and generic phone numbers, and long
    numeric IDs. Then **review every CV manually** to remove names, addresses, photos,
    employers that identify the person, and similar details. Annotation happens on the

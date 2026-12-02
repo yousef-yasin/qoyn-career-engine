@@ -1,4 +1,4 @@
-# Fixes from the private single-CV audit (post-M4, uncommitted work)
+# Fixes from the private single-CV audit (post-M4)
 
 **Source.** A privacy-safe audit of one consented CV produced 7 engine fixes. The CV and all
 CV-derived output stay outside git. This document contains no CV content. One CV is an
@@ -66,7 +66,7 @@ So fix 7 gives a **precision gain on noisy profiles only**, at a large cost in e
 - Explicitly flagged skills: 9 → 14.
 - **Side effect:** an ESCO alternative label ("data analysis" on *statistics*) now produces an explicit "statistics" claim that the CV doesn't make.
 
-## Post-fix audit (issues 1-5, uncommitted)
+## Post-fix audit (issues 1-5)
 
 | # | Issue | Change | Tests (`tests/test_postfix_audit.py`) |
 |---|---|---|---|
