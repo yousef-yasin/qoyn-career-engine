@@ -108,6 +108,11 @@ when the quote names the vendor but none of the product words and none of the co
 CareerCorpus is public (CC BY 4.0), so annotating it needs no consent process. That makes it the
 fastest route to labelled real-CV data while the consented gold set (M5) is collected.
 
+**Tooling is ready:** annotation format version 1, the seeded sampler, validation, agreement and
+metrics. Instructions, the workflow and exact metric definitions are in
+[annotation/CAREERCORPUS.md](annotation/CAREERCORPUS.md). The dev/test split was drawn once, before
+any annotation. No labels exist yet.
+
 1. **Sample.** 80 résumés, stratified by domain with Apparel and Banking oversampled (20 each, 10
    for each other domain). Split by résumé into dev (40) and test (40) **before** annotating; the
    test half is not looked at until a change is final.

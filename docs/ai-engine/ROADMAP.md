@@ -35,6 +35,7 @@ retrieval (BM25 + RRF), the metrics and benchmark runner, and the `seed_v0` gold
 
 ## M5: First real evidence (next)
 - [x] External diagnostic on CareerCorpus (no labels): error sources separated, vendor-only mention guard ([EXTERNAL_EVAL.md](EXTERNAL_EVAL.md))
+- [x] CareerCorpus annotation tooling: format v1, seeded 80-CV sample with a CV-level dev/test split, validation, agreement, metrics ([annotation/CAREERCORPUS.md](annotation/CAREERCORPUS.md))
 - [ ] **Annotate 80 public CareerCorpus résumés** (spans → ESCO skills, occupations; dev/test split first) to split extraction from linking misses ([plan](EXTERNAL_EVAL.md#annotation-plan-next-milestone))
 - [ ] **Collect and annotate the consented CV gold set** following [annotation/GUIDELINES.md](annotation/GUIDELINES.md) (200+ CVs, at least 50% Arabic, agreement targets met)
 - [ ] On its dev split, refit the link calibrator and `EXACT_MARGIN` on CV text. Decide Arabic index en vs en+ar, the O\*NET default, and evidence-type weights.

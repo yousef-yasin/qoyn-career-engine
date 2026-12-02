@@ -89,6 +89,7 @@ evaluation, sources and milestone reports).
 | | `bench_authored_m4.py` | `eval/results/occupations_m4_authored*.json` |
 | | `bench_engine_guards.py [--only <GUARD>]` | `eval/results/engine_guards_validation[_<guard>].json` |
 | Annotation | `annotation_pipeline.py` | private paths outside git only (refuses any git work tree) |
+| | `careercorpus_annotation.py sample\|validate\|agreement\|predict\|evaluate` | private paths outside git only; see `docs/ai-engine/annotation/CAREERCORPUS.md` |
 
 Files in `src/qoyn_career/data/` ship with the engine and change scoring; regenerate them only
 with validation evidence (see the PR template).

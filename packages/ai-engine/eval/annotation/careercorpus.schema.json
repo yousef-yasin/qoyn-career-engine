@@ -1,0 +1,32 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "qoyn-careercorpus-annotation/1",
+ "title": "QOYN CareerCorpus annotation record, version 1 (one annotator, one CV)",
+ "description": "One JSON object per line (JSONL), stored OUTSIDE git. Holds offsets, ids and a hash, never CV text. Offsets index the text built by qoyn_career.annotation.careercorpus.corpus_text. Validated by careercorpus.validate_record / validate_collection, which add checks JSON Schema cannot express (span inside the text, manifest split and hash, ESCO ids exist, ISCO-4 matches ESCO, no duplicate labels). Workflow: docs/ai-engine/annotation/CAREERCORPUS.md.",
+ "type": "object",
+ "required": ["schema_version", "doc_id", "annotator_id", "split", "text_sha256", "status", "skills", "no_skills", "occupations"],
+ "additionalProperties": false,
+ "properties": {
+  "schema_version": {"const": "qoyn-careercorpus-annotation/1"},
+  "doc_id": {"type": "string", "pattern": "^cc-[0-9a-f]{12}$", "description": "from the sample manifest (derived from the text hash)"},
+  "annotator_id": {"type": "string", "minLength": 1, "description": "pseudonymous annotator code; 'adjudicated' for the record that resolves a double annotation"},
+  "split": {"enum": ["dev", "test"], "description": "copied from the manifest; must match it"},
+  "text_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the exact text annotated; must match the manifest"},
+  "status": {"enum": ["in_progress", "complete"], "description": "only complete records count as labels"},
+  "no_skills": {"type": "boolean", "description": "true only when the CV has no skill mention at all; an empty skills list without it is a missing label"},
+  "skills": {"type": "array", "items": {
+   "type": "object", "required": ["start", "end", "esco_uri", "evidence_type"], "additionalProperties": false,
+   "properties": {
+    "start": {"type": "integer", "minimum": 0},
+    "end": {"type": "integer", "minimum": 1, "description": "exclusive"},
+    "esco_uri": {"type": "string", "description": "http://data.europa.eu/esco/skill/... (ESCO v1.2.1) or NO_ESCO_MATCH"},
+    "evidence_type": {"enum": ["explicit_list", "project_usage", "contextual", "weak_claim"]},
+    "note": {"type": "string"}}}},
+  "occupations": {"type": "array", "maxItems": 3, "description": "1-3 when complete, most appropriate first", "items": {
+   "type": "object", "required": ["esco_uri", "isco4"], "additionalProperties": false,
+   "properties": {
+    "esco_uri": {"type": "string", "description": "http://data.europa.eu/esco/occupation/... or ISCO4_ONLY when no single ESCO occupation fits"},
+    "isco4": {"type": "string", "pattern": "^[0-9]{4}$", "description": "ISCO-08 unit group; must equal the ESCO occupation's group"}}}},
+  "notes": {"type": "string"}
+ }
+}
