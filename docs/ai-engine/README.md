@@ -24,3 +24,4 @@ Design, evaluation and provenance for `packages/ai-engine` (`qoyn_career`). Repo
 | [M3_REPORT.md](M3_REPORT.md) | M3 precision upgrade (2026-11-30) |
 | [M4_REPORT.md](M4_REPORT.md) | M4 evaluation data and Arabic precision (2026-11-30) |
 | [CV_AUDIT_FIXES.md](CV_AUDIT_FIXES.md) | Engine fixes from the private single-CV audit (post-M4) |
+| [EXTERNAL_EVAL.md](EXTERNAL_EVAL.md) | CareerCorpus diagnostic (302 public résumés, no labels): error sources, engine guards, annotation plan |

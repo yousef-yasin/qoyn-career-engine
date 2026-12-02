@@ -63,6 +63,14 @@ _SHORT_ACR = r"[A-Z][A-Z0-9]{1,3}"
 GENERIC_EVIDENCE_GUARD = False
 GENERIC_CAP = SHOW - 0.01   # "below the demonstration threshold" by construction; not fitted
 _STOPWORDS = frozenset("a an the and or of for in on with to at by as from".split())
+# External-eval finding 4: a quote that names a software VENDOR but none of the words of a vendor's
+# PRODUCT label cannot support that product: "MS Office" is not evidence of Microsoft Visio,
+# "Adobe Acrobat" is not evidence of Adobe Illustrator, "Adobe CC" names no single product. Vendors
+# are the software publishers with two or more product labels in ESCO v1.2.1 (closed list, not
+# fitted); SAS is excluded because it is also a language name. "MS" is the usual Microsoft prefix.
+VENDOR_PRODUCT_GUARD = True
+_VENDORS = frozenset({"adobe", "microsoft", "oracle", "ibm", "sap", "apache"})
+_VENDOR_ALIASES = {"ms": "microsoft"}
 
 
 def _label_core(label: str) -> frozenset:
@@ -135,7 +143,8 @@ class EscoCareerEngine:
         sem: Dict[str, List[Evidence]] = {}
         if self.linker is not None and text:
             for uri, items in self.linker.link(text).items():
-                kept = [e for e in items if self._acronym_ok(uri, e.quote) and self._acronym_pair_ok(uri, e.quote)]
+                kept = [e for e in items if self._acronym_ok(uri, e.quote) and self._acronym_pair_ok(uri, e.quote)
+                        and self._vendor_product_ok(uri, e.quote)]
                 if GENERIC_EVIDENCE_GUARD:
                     kept = [dataclasses.replace(e, strength=min(e.strength, GENERIC_CAP))
                             if self.generic_for(uri, e.quote) else e for e in kept]
@@ -253,6 +262,23 @@ class EscoCareerEngine:
                 if not self._partner_agrees(uri, m.group(1) or m.group(2)):
                     return False
         return True
+
+    def _vendor_product_ok(self, uri: str, quote: str) -> bool:
+        """External-eval finding 4. For a concept whose preferred label is "<Vendor> <Product ...>"
+        (e.g. "Microsoft Visio"), reject a semantic link whose quote names the vendor but none of the
+        product words and none of the concept's labels ("MS Office", "Adobe Acrobat", "Adobe CC").
+        Quotes that do not mention the vendor ("Visio"), or that name the product ("Adobe
+        Photoshop/Illustrator" -> Adobe Illustrator), and all other concepts are unaffected."""
+        if not VENDOR_PRODUCT_GUARD or not quote:
+            return True
+        label = re.sub(r"\([^)]*\)", " ", self.store.label(uri)).lower().split()
+        if len(label) < 2 or label[0] not in _VENDORS:
+            return True
+        words = {_VENDOR_ALIASES.get(w, w) for w in _words(quote)}
+        if label[0] not in words:
+            return True                                # the vendor is not named: nothing to contradict
+        product = _label_core(" ".join(label[1:]))
+        return bool(product & words) or self.supported_by(uri, quote)
 
     def _partner_agrees(self, uri: str, partner: str) -> bool:
         cache = self.__dict__.setdefault("_partner_cache", {})

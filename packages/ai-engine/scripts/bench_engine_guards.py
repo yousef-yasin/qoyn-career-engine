@@ -29,10 +29,14 @@ from qoyn_career.evaluation.datasets import bootstrap_ci, load_public  # noqa: E
 
 
 DEFAULTS = {"ACRONYM_PAIR_GUARD": EE.ACRONYM_PAIR_GUARD, "GENERIC_EVIDENCE_GUARD": EE.GENERIC_EVIDENCE_GUARD}
+ONLY = None   # --only NAME: compare NAME False vs True, every other guard at its engine default
 
 
 def set_guards(on: bool):
-    """on -> the engine defaults; off -> both guards disabled."""
+    """on -> the engine defaults; off -> both guards disabled. With --only, just that guard toggles."""
+    if ONLY:
+        setattr(EE, ONLY, on)
+        return
     for k, v in DEFAULTS.items():
         setattr(EE, k, v if on else False)
 
@@ -92,14 +96,30 @@ def occupations(eng):
 
 
 def main() -> int:
+    global ONLY
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", default=None, help="toggle one engine guard (e.g. VENDOR_PRODUCT_GUARD); "
+                                                  "writes engine_guards_validation_<name>.json")
+    ONLY = ap.parse_args().only
+    if ONLY and not isinstance(getattr(EE, ONLY, None), bool):
+        ap.error(f"unknown guard {ONLY!r}")
+    default = getattr(EE, ONLY) if ONLY else None
     eng = build_default_engine()
     system = getattr(eng.linker, "system", None)
     print("linker", system, flush=True)
-    res = {"_meta": {"split": "validation", "linker": system, "show": SHOW,
-                     "config_off": {k: False for k in DEFAULTS}, "config_on": dict(DEFAULTS)},
+    others = {k: getattr(EE, k) for k in ("ACRONYM_PAIR_GUARD", "GENERIC_EVIDENCE_GUARD", "VENDOR_PRODUCT_GUARD")
+              if k != ONLY}
+    meta = ({"config_off": {ONLY: False, **others}, "config_on": {ONLY: True, **others}} if ONLY else
+            {"config_off": {k: False for k in DEFAULTS}, "config_on": dict(DEFAULTS)})
+    res = {"_meta": {"split": "validation", "linker": system, "show": SHOW, **meta},
            "techwolf_validation_engine_links": linking(eng), "synthetic_occupations_validation": occupations(eng)}
-    set_guards(True)
-    p = ROOT / "eval" / "results" / "engine_guards_validation.json"
+    if ONLY:
+        setattr(EE, ONLY, default)
+    else:
+        set_guards(True)
+    name = f"engine_guards_validation_{ONLY.lower()}.json" if ONLY else "engine_guards_validation.json"
+    p = ROOT / "eval" / "results" / name
     p.write_text(json.dumps(res, indent=1) + "\n", "utf-8")
     print("->", p)
     return 0
