@@ -19,10 +19,11 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .matching import StudentProfile, StudentSkill, TaskNeed, role_family, skill_key
+from .skill_evidence import normalize_student_evidence, scoring_level
 from .skill_similarity import canonical_skill_name, skill_names_similar
 
 # --- model parameters (all reported in the output so the reasoning is auditable) ---------------------
-LEVEL = {"advanced": 100, "intermediate": 75, "beginner": 50}   # unstated level -> 50 (conservative)
+LEVEL = {"advanced": 100, "intermediate": 75, "beginner": 50}   # scores of RECORDED levels; unknown levels: skill_evidence
 TEAM_MIN, TEAM_MAX = 2, 4
 W_COVER = 1000        # per project: weighted skill coverage, 0..100 % (x10 = 0..1000 points per % point scale)
 W_FIT = 200           # per assigned student: individual fit, 0..100
@@ -55,12 +56,13 @@ def map_snapshot(snap: dict) -> dict:
             excluded.append({"student_id": uid, "reason": "legacy record has 0 user_skills rows, no user_selected_role "
                              "and no user_selected_path: nothing to match against any project requirement"})
             continue
-        levels: Dict[str, int] = {}
-        for r in skills[uid]:                      # duplicate rows for one skill: keep the highest stated level
-            k = skill_key(r["skill"])
-            levels[k] = max(levels.get(k, 0), LEVEL.get((r.get("level") or "").lower(), 50))
+        # Evidence model (skill_evidence): records kept as recorded; unknown level stays UNKNOWN there.
+        # ``levels`` is the optimiser's numeric view of it (scoring_level: best recorded level, the documented
+        # UNKNOWN_LEVEL_SCORING_ASSUMPTION for unknown-only skills) -- identical numbers to the previous rule.
+        evidence = normalize_student_evidence(uid, skills[uid])
+        levels: Dict[str, int] = {k: scoring_level(s) for k, s in evidence.items()}
         p = perf.get(uid)
-        students.append({"profile": sp, "levels": levels, "major": u.get("major"), "rows": skills[uid],
+        students.append({"profile": sp, "levels": levels, "evidence": evidence, "major": u.get("major"), "rows": skills[uid],
                          "assessments": {"count": p["n"], "avg_pct": round(p["avg_pct"] or 0, 1)} if p else None})
 
     tasks_by_p: Dict[int, List[TaskNeed]] = defaultdict(list)
@@ -106,7 +108,8 @@ def student_families(sp: StudentProfile) -> set:
 
 
 def skill_level(st: dict, skill: str) -> int:
-    """Best self-reported level (0..100) of a student skill matching ``skill`` (0 = not held)."""
+    """Optimiser score (0..100) of the student's recorded evidence matching ``skill``.
+    0 means NO RECORDED EVIDENCE (unknown), not that the student lacks the skill."""
     best = 0
     for k in st["profile"].skills:
         if skill_names_similar(skill, k.label):

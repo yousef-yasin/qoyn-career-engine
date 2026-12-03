@@ -1,0 +1,65 @@
+{
+ "_comment": "SYNTHETIC allocation snapshot for characterization tests. Invented ids and skills; not derived from any real student. Same shape as the legacy snapshot read by qoyn_projects.allocation.map_snapshot.",
+ "students": [
+  {"id": 101, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 102, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 103, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 104, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 105, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 106, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 107, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 108, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 109, "major": "synthetic", "coins": 0, "level": 1},
+  {"id": 110, "major": "synthetic", "coins": 0, "level": 1}
+ ],
+ "user_skills": [
+  {"user_id": 102, "skill_id": 9001, "skill": "React", "source": "profile_wizard", "confidence": 1, "level": "Advanced"},
+  {"user_id": 102, "skill_id": 9002, "skill": "Node.js", "source": "profile_wizard", "confidence": 1, "level": "Intermediate"},
+  {"user_id": 103, "skill_id": 9001, "skill": "React", "source": "profile_wizard", "confidence": 1, "level": "Beginner"},
+  {"user_id": 104, "skill_id": 9001, "skill": "React", "source": "profile_wizard", "confidence": 1, "level": "Beginner"},
+  {"user_id": 105, "skill_id": 9003, "skill": "Python", "source": "keyword", "confidence": 1, "level": null},
+  {"user_id": 106, "skill_id": 9001, "skill": "React", "source": "profile_wizard", "confidence": 1, "level": "Beginner"},
+  {"user_id": 108, "skill_id": 9003, "skill": "Python", "source": "profile_wizard", "confidence": 1, "level": "Advanced"},
+  {"user_id": 109, "skill_id": 9001, "skill": "React", "source": "profile_wizard", "confidence": 1, "level": "Advanced"},
+  {"user_id": 110, "skill_id": 9003, "skill": "Python", "source": "profile_wizard", "confidence": 1, "level": "Beginner"}
+ ],
+ "selected_role": [
+  {"user_id": 101, "role_key": "fullstack", "score": 0},
+  {"user_id": 102, "role_key": "fullstack", "score": 0},
+  {"user_id": 104, "role_key": "ml_engineer", "score": 0},
+  {"user_id": 105, "role_key": "ml_engineer", "score": 0},
+  {"user_id": 106, "role_key": "fullstack", "score": 0},
+  {"user_id": 108, "role_key": "ml_engineer", "score": 0},
+  {"user_id": 109, "role_key": "fullstack", "score": 0},
+  {"user_id": 110, "role_key": "ml_engineer", "score": 0}
+ ],
+ "selected_path": [],
+ "performance": [],
+ "projects": [
+  {"id": 1, "title": "Synthetic Web App", "status": "PUBLISHED", "luma_status": null, "approved": true},
+  {"id": 2, "title": "Synthetic ML Service", "status": "PUBLISHED", "luma_status": null, "approved": true},
+  {"id": 3, "title": "Synthetic Ops Platform", "status": "PUBLISHED", "luma_status": null, "approved": true},
+  {"id": 4, "title": "Synthetic Draft Project", "status": "DRAFT", "luma_status": null, "approved": false},
+  {"id": 5, "title": "Synthetic Project Without Skills", "status": "PUBLISHED", "luma_status": null, "approved": true}
+ ],
+ "tasks": [
+  {"id": 11, "project_id": 1, "code": "WEB_UI", "order": 1, "role_key": "fullstack", "role_name": "Full Stack", "title": "UI", "status": "OPEN", "skills": ["React", "Node.js"]},
+  {"id": 12, "project_id": 1, "code": "WEB_STYLE", "order": 2, "role_key": "fullstack", "role_name": "Full Stack", "title": "Styling", "status": "OPEN", "skills": ["React", "CSS"]},
+  {"id": 13, "project_id": 1, "code": "WEB_DB", "order": 3, "role_key": "fullstack", "role_name": "Full Stack", "title": "Database", "status": "OPEN", "skills": ["SQL"]},
+  {"id": 21, "project_id": 2, "code": "ML_PREP", "order": 1, "role_key": "ml_engineer", "role_name": "ML Engineer", "title": "Data prep", "status": "OPEN", "skills": ["Python", "Pandas"]},
+  {"id": 22, "project_id": 2, "code": "ML_TRAIN", "order": 2, "role_key": "ml_engineer", "role_name": "ML Engineer", "title": "Training", "status": "OPEN", "skills": ["Python"]},
+  {"id": 23, "project_id": 2, "code": "ML_API", "order": 3, "role_key": "ml_engineer", "role_name": "ML Engineer", "title": "Serving", "status": "OPEN", "skills": ["Flask"]},
+  {"id": 31, "project_id": 3, "code": "OPS_CONTAINER", "order": 1, "role_key": "fullstack", "role_name": "Full Stack", "title": "Containers", "status": "OPEN", "skills": ["Docker"]},
+  {"id": 32, "project_id": 3, "code": "OPS_ORCH", "order": 2, "role_key": "fullstack", "role_name": "Full Stack", "title": "Orchestration", "status": "OPEN", "skills": ["Kubernetes"]},
+  {"id": 33, "project_id": 3, "code": "OPS_IAC", "order": 3, "role_key": "fullstack", "role_name": "Full Stack", "title": "Infrastructure", "status": "OPEN", "skills": ["Terraform"]},
+  {"id": 34, "project_id": 3, "code": "OPS_PROXY", "order": 4, "role_key": "fullstack", "role_name": "Full Stack", "title": "Proxy", "status": "OPEN", "skills": ["Nginx"]},
+  {"id": 41, "project_id": 4, "code": "DRAFT_T", "order": 1, "role_key": "fullstack", "role_name": "Full Stack", "title": "Draft task", "status": "OPEN", "skills": ["React"]},
+  {"id": 51, "project_id": 5, "code": "EMPTY_T", "order": 1, "role_key": "fullstack", "role_name": "Full Stack", "title": "No skills", "status": "OPEN", "skills": []},
+  {"id": 91, "project_id": 99, "code": "ORPHAN_T", "order": 1, "role_key": "fullstack", "role_name": "Full Stack", "title": "Orphan", "status": "OPEN", "skills": ["React"]}
+ ],
+ "project_skills": [],
+ "legacy_assignments": [
+  {"project_id": 1, "task_id": 11, "student_id": 103, "match_score": 0.1, "status": "ASSIGNED"},
+  {"project_id": 3, "task_id": 31, "student_id": 103, "match_score": 0.1, "status": "ASSIGNED"}
+ ]
+}
