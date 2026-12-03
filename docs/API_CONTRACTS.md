@@ -93,6 +93,14 @@ organisations or students are never confirmed). Workflow design: [PROJECT_INTELL
 
 Portal errors use the same body as the engine routes: `{"error": "<CODE>", "detail": "..."}`.
 
+## Team allocation (`/v1/allocation`)
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| GET | `/v1/allocation` | company, admin | CP-SAT student-to-project team allocation over the anonymised legacy snapshot: teams, fit matrix, solver status, baseline comparison, unplaced students with counterfactual re-solves. 404 `LEGACY_SNAPSHOT_MISSING` when the snapshot file is absent. |
+
+The 200 body is not yet a typed model in `qoyn_shared` (the OpenAPI schema is `{}`); its shape is the
+`Result` type in `apps/frontend/src/allocation.ts`.
+
 ## Errors
 | Status | Body | When |
 |---|---|---|

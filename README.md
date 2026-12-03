@@ -48,9 +48,18 @@ cd apps/frontend && npm install && cd ../..
 | Frontend | `npm run dev` → http://localhost:5173 (proxies the API to :8000) | `apps/frontend/` |
 | Whole application | backend in one terminal, frontend in another | |
 | Company/Student Portal | `qoyn-admin create-org ...`, `create-user`, `issue-token`; open http://localhost:5173/portal.html | see [docs/PROJECT_INTELLIGENCE.md](docs/PROJECT_INTELLIGENCE.md) |
+| Team allocation (CP-SAT) | sign in on the portal as a company or admin, then open http://localhost:5173/allocation.html | needs the legacy snapshot, see below |
 
 The engine loads on the first API request (ESCO + embedding model; about a minute), or at startup
 with `QOYN_ENGINE_PRELOAD=1`.
+
+**Team allocation** (`GET /v1/allocation`, company or admin token) assigns students from the legacy
+QOYN database to project teams with OR-Tools CP-SAT (`packages/project-intelligence/src/qoyn_projects/allocation.py`;
+OR-Tools is installed with `packages/project-intelligence`). It is deterministic and uses no LLM. It reads an
+anonymised snapshot of the legacy database that is **not in the repository** (student data):
+`../.qoyn-data/legacy/allocation_snapshot.json` next to the repository, or the path in `QOYN_LEGACY_SNAPSHOT`.
+Without it the endpoint returns 404 `LEGACY_SNAPSHOT_MISSING`. Offline run:
+`python -m qoyn_projects.allocation [snapshot.json] [out.json]`.
 
 ## Test
 ```bash

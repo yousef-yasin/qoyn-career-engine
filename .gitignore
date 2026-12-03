@@ -48,6 +48,11 @@ private/
 *.xlsx
 *.pdf
 
+# ---------------------------------------------------------------- local working notes (machine-specific; not project docs)
+/GIT_COMMIT_INVESTIGATION.md
+/QOYN_FINAL_STATUS.md
+/REAL_AI_PROGRESS.md
+
 # ---------------------------------------------------------------- OS / editor
 .DS_Store
 Thumbs.db

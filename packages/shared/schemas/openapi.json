@@ -3184,6 +3184,60 @@
         ]
       }
     },
+    "/v1/allocation": {
+      "get": {
+        "operationId": "allocation_v1_allocation_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Optimised student-to-project team allocation (OR-Tools CP-SAT) over the legacy QOYN data",
+        "tags": [
+          "allocation"
+        ]
+      }
+    },
     "/v1/company/projects": {
       "get": {
         "operationId": "list_projects_v1_company_projects_get",
