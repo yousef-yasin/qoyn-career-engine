@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => {
       proxy: { "/v1": target, "/health": target },
     },
     build: {
-      rollupOptions: { input: { console: "index.html", portal: "portal.html" } },
+      rollupOptions: { input: { console: "index.html", portal: "portal.html", allocation: "allocation.html" } },
     },
     test: {
       environment: "jsdom",
