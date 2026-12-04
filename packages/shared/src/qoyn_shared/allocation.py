@@ -31,7 +31,7 @@ class MatchedRequirement(_Out):
     weight: int
     critical: bool
     state: EvidenceStateOut
-    proficiency: ProficiencyOut                      # highest RECORDED level, or "unknown"
+    proficiency: ProficiencyOut                      # highest level on a VERIFIED record, or "unknown"
     records: List[EvidenceRecordOut]
 
 

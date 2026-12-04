@@ -170,9 +170,9 @@ def test_full_company_project_to_student_workflow(w):
     pid = w.approved_project()
     pf = _student_profile(w, w.stu)
     assert [(s["label"], s["status"]) for s in pf["skills"]] == [("Python", "claimed")] and pf["readiness"] is None
-    _student_profile(w, w.stu2, role="ml_engineer", hours=25, text="machine learning with Python")
+    _student_profile(w, w.stu2, role="ml_engineer", hours=25, text="machine learning")
     opp = w.call("GET", "/v1/student/opportunities", w.stu)
-    assert [o["task"]["task_code"] for o in opp] == ["T-API"]                       # role gate: T-ML is ml_engineer
+    assert [o["task"]["task_code"] for o in opp] == ["T-API"]                       # no machine-learning evidence for T-ML
     assert opp[0]["matched_skills"] == [{"label": "Python", "verified": False}] and opp[0]["missing_skills"] == ["SQL"]
     tid = opp[0]["task"]["id"]
     w.call("POST", f"/v1/student/opportunities/{tid}/interest", w.stu)
@@ -180,7 +180,7 @@ def test_full_company_project_to_student_workflow(w):
     assert rec["T-API"]["recommended_student_id"] == w.sid and rec["T-API"]["top_candidates"][0]["interested"]
     assert rec["T-ML"]["recommended_student_id"] == w.sid2
     bad = w.client.post(f"/v1/company/tasks/{tid}/assignment", headers=w.co, json={"student_id": w.sid2})
-    assert bad.status_code == 422 and bad.json()["error"] == "ROLE_MISMATCH"
+    assert bad.status_code == 422 and bad.json()["error"] == "NO_SKILL_EVIDENCE"      # no Python/SQL evidence
     assert w.call("POST", f"/v1/company/tasks/{tid}/assignment", w.co, json={"student_id": w.sid})["status"] == "assigned"
     assert w.client.post(f"/v1/company/tasks/{tid}/assignment", headers=w.co, json={"student_id": w.sid}).status_code == 409
 
@@ -213,6 +213,28 @@ def test_full_company_project_to_student_workflow(w):
     assert len(w.call("GET", f"/v1/company/projects/{pid}/submissions", w.co)) == 2
     assert w.client.get(f"/v1/company/projects/{pid}/submissions", headers=w.co2).status_code == 404
     assert w.db.one("SELECT COUNT(*) AS n FROM audit_log WHERE action LIKE 'submission.%'")["n"] == 4
+
+
+def test_role_only_student_is_never_eligible_and_role_only_breaks_ties(w):
+    """A learning path alone is not skill evidence: no opportunity, no interest, no assignment, no recommendation.
+    Between students with the same evidence, the role-aligned one ranks first."""
+    pid = w.approved_project()                       # T-API (fullstack): Python 2 + SQL 1
+    _student_profile(w, w.stu, role="fullstack", hours=20, text="I enjoy team sports.")      # role only, no skill
+    tid = next(t["id"] for t in w.call("GET", f"/v1/company/projects/{pid}/tasks", w.co) if t["task_code"] == "T-API")
+    assert w.call("GET", "/v1/student/opportunities", w.stu) == []
+    r = w.client.post(f"/v1/student/opportunities/{tid}/interest", headers=w.stu)
+    assert (r.status_code, r.json()["error"]) == (422, "NO_SKILL_EVIDENCE")
+    r = w.client.post(f"/v1/company/tasks/{tid}/assignment", headers=w.co, json={"student_id": w.sid})
+    assert (r.status_code, r.json()["error"]) == (422, "NO_SKILL_EVIDENCE")
+
+    _student_profile(w, w.stu2, role="ml_engineer", hours=20, text="I write Python.")       # evidence, other role
+    rec = {x["task_code"]: x for x in w.call("GET", f"/v1/company/projects/{pid}/recommendations", w.co)}
+    assert [c["student_id"] for c in rec["T-API"]["top_candidates"]] == [w.sid2]
+    _student_profile(w, w.stu, role="fullstack", hours=20, text="I write Python.")          # same evidence, aligned role
+    rec = {x["task_code"]: x for x in w.call("GET", f"/v1/company/projects/{pid}/recommendations", w.co)}
+    cands = rec["T-API"]["top_candidates"]
+    assert [c["student_id"] for c in cands] == [w.sid, w.sid2] and cands[0]["score"] == cands[1]["score"]
+    assert [c["components"]["role_alignment"] for c in cands] == [1.0, 0.0]
 
 
 def test_capacity_is_enforced_and_oversized_files_rejected(w):
@@ -254,7 +276,7 @@ def test_auto_assign_respects_role_capacity_and_ownership(w):
     assert [r["task_code"] for r in again] == ["T-ML"] and again[0]["status"] == "unassigned"
 
 
-def test_student_project_fit_uses_the_original_skill_fit_formula(w):
+def test_student_project_fit_uses_recorded_evidence_only(w):
     pid = w.approved_project()                       # project skills: Python (2) + SQL (1) from T-API, machine learning (1)
     w.call("PUT", "/v1/student/profile", w.stu, json={"path_role_key": "fullstack", "weekly_hours": 12,
                                                       "profile_text": "I write Python."})
@@ -264,13 +286,15 @@ def test_student_project_fit_uses_the_original_skill_fit_formula(w):
     assert {s["name"]: s["weight"] for s in plan["skills"]} == {"Python": 2, "SQL": 1, "machine learning": 1}
     assert plan["source_facts"] and all(f.startswith("[agent_") for f in plan["source_facts"])
     fits = {f["student_id"]: f["fit"] for f in w.call("GET", f"/v1/company/projects/{pid}/student-fit", w.co)}
-    # Python matched: base = 2/4 = 50 %, x0.85 + 10 role bonus (Fullstack Developer task exists) = 52.5
-    assert (fits[w.sid]["base_skill_fit"], fits[w.sid]["fit_percent"], fits[w.sid]["role_alignment_bonus_applied"]) == (50.0, 52.5, True)
-    assert fits[w.sid2]["fit_percent"] == 0.0         # the role bonus never creates a match from zero
+    # Python matched: weight 2 of 4 = 50 %; the role adds nothing (it is reported for tie-breaking only)
+    assert (fits[w.sid]["base_skill_fit"], fits[w.sid]["fit_percent"], fits[w.sid]["role_alignment_bonus_applied"]) == (50.0, 50.0, False)
+    assert (fits[w.sid]["matching_skills"], fits[w.sid]["missing_skills"]) == (["Python"], ["SQL", "machine learning"])
+    assert (fits[w.sid]["verified_matches"], fits[w.sid]["role_alignment"]) == (0, "match")       # claimed = unverified
+    assert (fits[w.sid2]["fit_percent"], fits[w.sid2]["role_alignment"]) == (0.0, "match")       # aligned role, no evidence
     assert w.client.get(f"/v1/company/projects/{pid}/student-fit", headers=w.co2).status_code == 404
     assert w.client.get(f"/v1/company/projects/{pid}/student-fit", headers=w.stu).status_code == 403
     opp = w.call("GET", "/v1/student/opportunities", w.stu)
-    assert opp and opp[0]["project_fit"]["fit_percent"] == 52.5
+    assert opp and opp[0]["project_fit"]["fit_percent"] == 50.0
 
 
 def test_only_supported_profile_skills_become_claims():

@@ -23,10 +23,10 @@ from typing import Callable, Dict, List, Optional
 from qoyn_projects import agents as A
 from qoyn_projects import blueprint as B
 from qoyn_projects import clarify as C
+from qoyn_projects import eligibility as EL
 from qoyn_projects import evaluation as E
 from qoyn_projects import matching as M
 from qoyn_projects import orchestrator as O
-from qoyn_projects import skill_similarity as SS
 from qoyn_projects.llm import LLMClient, LLMUnavailable, client_from_env
 from qoyn_shared import projects as P
 
@@ -487,11 +487,11 @@ class Workflow:
         if not self.db.one("SELECT 1 FROM users WHERE id = ? AND role = 'student'", (student_id,)):
             raise WorkflowError(404, "STUDENT_NOT_FOUND")
         s, need = self._student_profile(student_id), self._need(t)
-        if not M.is_role_compatible(s, need):
-            raise WorkflowError(422, "ROLE_MISMATCH", "the student's role path does not match this task's role")
-        if not M.has_capacity(s, need):
-            raise WorkflowError(422, "NO_CAPACITY", "the student does not have enough weekly hours for this task")
-        match = M.score(s, need)
+        fit = M.task_fit(s, need)
+        blocked = M.ineligibility(s, need, fit)      # recorded skill evidence first, then capacity; a role never qualifies
+        if blocked:
+            raise WorkflowError(422, *blocked)
+        match = M.score(s, need, fit)
         with self.db.tx() as c:
             c.execute("INSERT INTO assignments(task_id, student_id, weekly_hours, match_json, assigned_by) VALUES (?, ?, ?, ?, ?)",
                       (task_id, student_id, M.weekly_load(need), _j(match), p.user_id))
@@ -673,7 +673,7 @@ class Workflow:
         return P.StudentCareer(recommendation=rec, target=target, readiness=ready,
                                inputs={"profile_text_chars": len(text), "declared_skills": declared, "verified_skills": verified})
 
-    # ---------------------------------------------------------------- original skill_fit.php project match
+    # ---------------------------------------------------------------- project fit (shared evidence rules)
     def _project_fit_inputs(self, pid: int):
         row = self.db.one("SELECT plan_json FROM plans WHERE project_id = ? AND status != 'superseded' ORDER BY version DESC LIMIT 1", (pid,))
         if not row:
@@ -682,17 +682,22 @@ class Workflow:
         skills = plan.get("skills")
         if skills is None:                                         # plans compiled before project skills existed
             skills = B.project_skills([B.PlanTask(**t) for t in plan.get("tasks", [])])
-        roles = sorted({B.ROLE_NAMES.get(t.get("role_key"), "") for t in plan.get("tasks", [])} - {""})
-        return skills, roles
+        families = {M.role_family(t.get("role_key") or "") for t in plan.get("tasks", [])} - {""}
+        return skills, families
 
     def _project_fit(self, uid: int, pid: int, cache: Optional[dict] = None) -> P.ProjectFit:
-        skills, roles = (cache.setdefault(pid, self._project_fit_inputs(pid)) if cache is not None
-                         else self._project_fit_inputs(pid))
-        u = self.db.one("SELECT path_role_key FROM student_profiles WHERE user_id = ?", (uid,))
-        stu = [{"label": r["label"], "key": r["skill_key"], "esco_uri": r["esco_uri"]}
-               for r in self.db.q("SELECT skill_key, label, esco_uri FROM student_skills WHERE user_id = ?", (uid,))]
-        role_name = B.ROLE_NAMES.get((u or {}).get("path_role_key") or "")
-        return P.ProjectFit(**SS.student_project_match(skills, stu, role_name, roles))
+        """Weighted share of the project's skills with recorded evidence (``eligibility.skill_fit``, the same rule as
+        task matching and team allocation). The role is reported for tie-breaking only; it adds nothing to the fit."""
+        skills, families = (cache.setdefault(pid, self._project_fit_inputs(pid)) if cache is not None
+                            else self._project_fit_inputs(pid))
+        me = self._student_profile(uid)
+        reqs = [{"skill": x.get("name") or "", "weight": x.get("weight") or 1, "esco_uri": x.get("esco_uri")}
+                for x in skills if x.get("name")]
+        f = EL.skill_fit(M.student_evidence(me), reqs, M.student_families(me), families)
+        return P.ProjectFit(fit_percent=f["score"], base_skill_fit=f["score"], has_project_skills_data=bool(reqs),
+                            role_alignment_bonus_applied=False, matching_skills=[m["requirement"] for m in f["matched"]],
+                            missing_skills=f["missing"], verified_matches=f["verified_matches"],
+                            role_alignment=f["role_alignment"])
 
     def student_project_fit(self, p: Principal, pid: int) -> List[P.StudentProjectFit]:
         """Company view (original api/phase3/company_project_matches.php): every student, ranked by fit."""
@@ -702,7 +707,8 @@ class Workflow:
                                    fit=self._project_fit(r["user_id"], pid, cache))
                for r in self.db.q("SELECT sp.user_id, sp.path_role_key, u.display_name FROM student_profiles sp "
                                   "JOIN users u ON u.id = sp.user_id WHERE u.role = 'student'")]
-        return sorted(out, key=lambda x: (-x.fit.fit_percent, x.student_id))
+        return sorted(out, key=lambda x: (-x.fit.fit_percent, -x.fit.verified_matches,
+                                          0 if x.fit.role_alignment == "match" else 1, x.student_id))
 
     def opportunities(self, p: Principal) -> List[P.Opportunity]:
         me = self._student_profile(p.user_id)
@@ -712,12 +718,15 @@ class Workflow:
         out, fit_cache = [], {}
         for t in rows:
             need = self._need(t)
-            if M.is_role_compatible(me, need) and M.has_capacity(me, need):
-                s = M.score(me, need)
-                out.append(P.Opportunity(task=self._task_out(t), score=s["score"], components=s["components"],
-                                         matched_skills=s["matched_skills"], missing_skills=s["missing_skills"],
-                                         interested=t["id"] in mine, project_fit=self._project_fit(p.user_id, t["project_id"], fit_cache)))
-        return sorted(out, key=lambda o: -o.score)
+            fit = M.task_fit(me, need)
+            if M.ineligibility(me, need, fit) is None:          # recorded evidence + capacity; a role never qualifies
+                s = M.score(me, need, fit)
+                out.append((EL.rank_key(fit, t["id"]),
+                            P.Opportunity(task=self._task_out(t), score=s["score"], components=s["components"],
+                                          matched_skills=s["matched_skills"], missing_skills=s["missing_skills"],
+                                          interested=t["id"] in mine,
+                                          project_fit=self._project_fit(p.user_id, t["project_id"], fit_cache))))
+        return [o for _, o in sorted(out, key=lambda x: x[0])]
 
     def express_interest(self, p: Principal, task_id: int) -> P.Opportunity:
         t = self.db.one("SELECT t.*, pr.title AS project_title FROM tasks t JOIN projects pr ON pr.id = t.project_id "
@@ -725,12 +734,13 @@ class Workflow:
         if not t:
             raise WorkflowError(404, "TASK_NOT_FOUND")
         me, need = self._student_profile(p.user_id), self._need(t)
-        if not M.is_role_compatible(me, need):
-            raise WorkflowError(422, "ROLE_MISMATCH")
+        fit = M.task_fit(me, need)
+        if not M.is_eligible(me, need, fit):
+            raise WorkflowError(422, *M.ineligibility(me, need, fit))
         with self.db.tx() as c:
             c.execute("INSERT OR IGNORE INTO task_interests(task_id, student_id) VALUES (?, ?)", (task_id, p.user_id))
             self._audit(c, p, "task.interest", "task", task_id)
-        s = M.score(me, need)
+        s = M.score(me, need, fit)
         return P.Opportunity(task=self._task_out(t), score=s["score"], components=s["components"], matched_skills=s["matched_skills"],
                              missing_skills=s["missing_skills"], interested=True)
 

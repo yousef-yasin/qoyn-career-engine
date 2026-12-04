@@ -88,7 +88,7 @@ function comparison(r: Result): HTMLElement {
       `Consistency check (plain-Python evaluator, independent of the solver): ${chk.optimum_constraint_violations.length} violations; `
       + Object.entries(chk.solver_vs_evaluator).map(([k, v]) => `${k} ${v.join(" / ")}`).join("; ")
       + ` → ${chk.consistent ? "consistent" : "MISMATCH"}.`),
-    h("p", { class: "muted small" }, "Breadth counts requirements with recorded evidence (verified or not); it does not rate proficiency. "
+    h("p", { class: "muted small" }, "Breadth counts requirements with recorded evidence (verified or not); it does not rate proficiency (levels come from verified evidence only). "
       + "Greedy: eligible students in id order join their highest-fit project with room, under the same hard rules. "
       + "Legacy: task assignments stored in the old QOYN database, measured the same way."));
 }
@@ -108,7 +108,7 @@ function team(t: Team): HTMLElement {
       h("td", {}, `#${mb.student_id}`, mb.major ? h("div", { class: "muted small" }, mb.major) : null),
       h("td", {}, brk(mb.roles.join(", ") || "—"), h("div", { class: "muted small" }, `role ${mb.fit.role_alignment}`)),
       h("td", {}, h("div", {}, `${mb.fit.score}%`), h("div", { class: "muted small" },
-        `${mb.fit.verified_matches} verified · ${mb.fit.known_level_matches} known level · ${mb.fit.unknown_level_matches} unknown level`)),
+        `${mb.fit.verified_matches} verified · ${mb.fit.known_level_matches} verified level · ${mb.fit.unknown_level_matches} unknown level`)),
       h("td", {}, matchedList(mb.fit.matched)),
       h("td", { class: "small" }, ...mb.tasks.flatMap((c, i) => (i ? [", ", brk(c)] : [brk(c)])))))));
   const reqs = h("ul", { class: "skills-cov" }, ...t.requirements.map((q) => h("li", {},
@@ -126,8 +126,8 @@ function team(t: Team): HTMLElement {
     h("div", { class: "cov" }, h("strong", {}, `Evidence breadth ${pct(m.breadth_pct)}`), bar(m.breadth_pct, "big")),
     h("p", { class: "small" }, badge("calc"),
       ` ${m.requirements_covered}/${m.requirements_total} requirements and ${m.critical_covered}/${m.critical_total} critical requirements have recorded evidence. `
-      + `Of the covered weight, ${pct(m.verified_share_pct)} is verified and ${pct(m.known_level_share_pct)} has a recorded level`
-      + (m.known_level_avg !== null && m.known_level_avg !== undefined ? ` (average recorded level ${m.known_level_avg}).` : ".")),
+      + `Of the covered weight, ${pct(m.verified_share_pct)} is verified and ${pct(m.known_level_share_pct)} has a verified level`
+      + (m.known_level_avg !== null && m.known_level_avg !== undefined ? ` (average verified level ${m.known_level_avg}).` : ".")),
     m.critical_no_evidence.length ? h("p", { class: "caution" }, `No recorded evidence in this team for critical: ${list(m.critical_no_evidence)}`) : null,
     m.no_evidence_in_pool.length ? h("p", { class: "muted small" }, `Nobody in the eligible pool has recorded evidence for: ${list(m.no_evidence_in_pool)}. This is missing data, not proof the skill is absent.`) : null,
     t.warnings.length ? h("ul", { class: "small caution" }, ...t.warnings.map((w) => h("li", {}, w))) : null,

@@ -18,9 +18,21 @@ def test_explicit_beginner_differs_from_unknown_level():
     unknown = E.normalize_record(7, row("Python", None))
     assert beginner.proficiency is Proficiency.BEGINNER and beginner.level_raw == "Beginner"
     assert unknown.proficiency is Proficiency.UNKNOWN and unknown.level_raw is None
-    s_b, s_u = E.summarize([beginner]), E.summarize([unknown])
+    v_beginner = E.normalize_record(7, row("Python", "Beginner", verified=True))
+    v_unknown = E.normalize_record(7, row("Python", None, verified=True))
+    s_b, s_u = E.summarize([v_beginner]), E.summarize([v_unknown])
     assert (s_b.best_known, s_b.has_unknown_level) == (Proficiency.BEGINNER, False)
     assert (s_u.best_known, s_u.has_unknown_level) == (None, True)       # unknown is NOT turned into Beginner
+
+
+def test_proficiency_comes_from_verified_records_only():
+    """A level on an unverified record stays recorded data; it is not the skill's proficiency."""
+    s = E.summarize([E.normalize_record(7, row("Python", "Advanced"))])
+    assert s.state is EvidenceState.UNVERIFIED and s.best_known is None
+    assert s.records[0].level_raw == "Advanced" and s.records[0].proficiency is Proficiency.ADVANCED   # kept as recorded
+    mixed = E.summarize([E.normalize_record(7, row("Python", "Advanced")),
+                         E.normalize_record(7, row("Python", "Beginner", verified=True))])
+    assert mixed.state is EvidenceState.VERIFIED and mixed.best_known is Proficiency.BEGINNER       # never the unverified level
 
 
 def test_unrecognised_level_is_unknown_and_raw_value_kept():
@@ -55,7 +67,7 @@ def test_missing_record_is_no_record_state_not_absence():
     assert missing.state is EvidenceState.NO_RECORD and missing.records == ()
     assert set(EvidenceState) == {EvidenceState.VERIFIED, EvidenceState.UNVERIFIED, EvidenceState.NO_RECORD}  # no "absent"
     present = E.evidence_for(ev, "React")
-    assert present.state is EvidenceState.UNVERIFIED and present.best_known is Proficiency.BEGINNER
+    assert present.state is EvidenceState.UNVERIFIED and present.best_known is None   # unverified level: unknown
 
 
 def test_student_without_rows_has_no_evidence_even_with_a_role():
@@ -84,13 +96,14 @@ def test_multiple_records_for_one_skill_are_all_kept_and_summarised():
     assert list(ev) == ["name:machine learning"]
     s = ev["name:machine learning"]
     assert len(s.records) == 3                                            # nothing dropped
-    assert s.best_known is Proficiency.ADVANCED and s.has_unknown_level is True
+    assert s.best_known is None and s.has_unknown_level is True        # unverified records: proficiency unknown
     assert s.state is EvidenceState.UNVERIFIED
     assert {r.source for r in s.records} == {"keyword", "profile_wizard", "phase3_task_1"}
 
 
 def test_unknown_level_never_lowers_a_recorded_level():
-    s = E.summarize([E.normalize_record(7, row("SQL", None)), E.normalize_record(7, row("SQL", "Intermediate"))])
+    s = E.summarize([E.normalize_record(7, row("SQL", None, verified=True)),
+                     E.normalize_record(7, row("SQL", "Intermediate", verified=True))])
     assert s.best_known is Proficiency.INTERMEDIATE and s.has_unknown_level is True
 
 

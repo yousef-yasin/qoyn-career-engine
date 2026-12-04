@@ -79,9 +79,9 @@ organisations or students are never confirmed). Workflow design: [PROJECT_INTELL
 | GET | `/v1/company/projects/{id}/recommendations` | company | ranked candidates per task + recommended assignment |
 | GET | `/v1/company/projects/{id}/blueprint` | company | the original Blueprint (sections A–Y, diagrams, validation) |
 | GET | `/v1/company/projects/{id}/blueprint.md` | company | the Blueprint as Markdown (original renderer) |
-| GET | `/v1/company/projects/{id}/student-fit` | company | every student's fit to the project (original skill-fit formula), best first |
+| GET | `/v1/company/projects/{id}/student-fit` | company | every student's evidence fit to the project (weighted share of project skills with recorded evidence; role only breaks ties), best first |
 | POST | `/v1/company/projects/{id}/assignments/auto` | company | assign each open task to its recommended student (same checks as manual) |
-| POST | `/v1/company/tasks/{task_id}/assignment` | company | `{"student_id"}`; 422 `ROLE_MISMATCH` / `NO_CAPACITY`, 409 `TASK_NOT_OPEN` |
+| POST | `/v1/company/tasks/{task_id}/assignment` | company | `{"student_id"}`; 422 `NO_SKILL_EVIDENCE` (no recorded evidence for a required skill; a role never qualifies) / `NO_CAPACITY`, 409 `TASK_NOT_OPEN` |
 | GET | `/v1/company/projects/{id}/submissions` | company | submissions with AI evaluation |
 | POST | `/v1/company/submissions/{id}/review` | company | `{"decision": "accept"|"revise", "feedback"}`; accept verifies skills |
 | GET | `/v1/student/portfolio` | student | verified/claimed skills with evidence, readiness, history |
@@ -100,8 +100,9 @@ Portal errors use the same body as the engine routes: `{"error": "<CODE>", "deta
 
 The 200 body is `AllocationResponse` (`qoyn_shared.allocation`). It is a **proposal**
 (`decision.status = "PROPOSAL"`, `decision.final_decision_by = "company"`); nothing is assigned by this endpoint.
-Evidence policies are returned in `policies`: unverified records count but stay labelled, unknown proficiency is
-never given a level, a missing record is "no recorded evidence", and a role alone is never skill evidence.
+Evidence policies are returned in `policies` (shared with native task matching, `qoyn_projects.eligibility`):
+unverified records count but stay labelled and rank below verified ones, proficiency comes from verified records only
+(otherwise unknown, never assumed), a missing record is "no recorded evidence", and a role is only a tie-break.
 
 Access is filtered **on the server** (`scope` in the response says what was withheld). Admin: the full analysis.
 Company: only legacy projects linked to its organisation, their proposed teams, and students with recorded evidence

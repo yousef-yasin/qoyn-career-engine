@@ -193,9 +193,9 @@ function company(api: CompanyPortal): void {
             c.student_id === r.recommended_student_id ? "Assign (recommended)" : "Assign") : null)))
           : h("span", { class: "muted" }, r.reason ?? "")))),
       h("h3", {}, "Student fit to this project"),
-      h("table", { class: "fit" }, h("tr", {}, ...["Student", "Path", "Fit", "Skill overlap", "Role bonus", "Missing"].map((x) => h("th", {}, x))),
+      h("table", { class: "fit" }, h("tr", {}, ...["Student", "Path", "Evidence fit", "Verified", "Role (tie-break only)", "Missing"].map((x) => h("th", {}, x))),
         ...fits.map((f) => h("tr", {}, h("td", {}, f.name), h("td", {}, f.path_role_key || "—"), h("td", {}, `${f.fit.fit_percent}%`),
-          h("td", {}, `${f.fit.base_skill_fit}%`), h("td", {}, f.fit.role_alignment_bonus_applied ? (f.fit.base_skill_fit > 0 ? "+10" : "aligned, no skill overlap") : "—"),
+          h("td", {}, `${f.fit.verified_matches ?? 0}`), h("td", {}, f.fit.role_alignment ?? "—"),
           h("td", {}, arr(f.fit.missing_skills).join(", ") || "none")))),
       h("h3", {}, "Submissions"), ...subs.map((s) => submissionView(s, s.status === "evaluated" ? (d: "accept" | "revise", fb: string) =>
         act(async () => { await api.review(s.id, { decision: d, feedback: fb }); await openProject(id); }) : null)));

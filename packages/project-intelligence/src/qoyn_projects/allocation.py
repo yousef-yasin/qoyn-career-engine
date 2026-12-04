@@ -5,12 +5,15 @@ the output, so every number on the page can be traced back to them):
 
 * A skill record counts as evidence whether or not it is verified; its verification status stays visible.
 * An unknown proficiency level is never given an assumed level: coverage uses presence of evidence only,
-  and proficiency is reported separately (known levels only, unknown counted as unknown).
+  and proficiency is reported separately, from VERIFIED records only (anything else is reported as unknown).
 * A missing skill record means "no recorded evidence" -- never "the student lacks the skill".
 * A declared role or learning path is never skill evidence. It can only break ties.
 * Evidence must name the requirement exactly or more specifically ("Python (computer programming)" for
   "Python"); broader or loosely related names are shown as hints and never counted.
 * The result is a proposal: the company makes the final project acceptance decisions.
+
+Eligibility, fit and the tie-break are the shared implementation in ``eligibility`` (also used by native task
+assignment), so a student is eligible for the same requirements in every engine.
 
 Run:  python -m qoyn_projects.allocation [snapshot.json] [out.json]
 """
@@ -25,9 +28,9 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from .matching import StudentProfile, StudentSkill, role_family, skill_key
-from .skill_evidence import (PROFICIENCY_SCORE, EvidenceState, SkillEvidenceSummary, evidence_for,
-                             normalize_student_evidence, related_for)
+from . import eligibility as EL
+from .matching import StudentProfile, StudentSkill, role_family, skill_key, student_families
+from .skill_evidence import PROFICIENCY_SCORE, EvidenceState, evidence_for, normalize_student_evidence
 from .skill_similarity import canonical_skill_name
 
 TEAM_MIN, TEAM_MAX = 2, 4
@@ -38,14 +41,7 @@ COVERAGE_SCALE = 1000          # coverage points per fully covered project (inte
 DEFAULT_SNAPSHOT = Path(os.environ.get("QOYN_LEGACY_SNAPSHOT") or
                         Path(__file__).resolve().parents[4].parent / ".qoyn-data" / "legacy" / "allocation_snapshot.json")
 
-POLICIES = [
-    "A recorded skill counts as evidence whether verified or not; its verification status is always shown.",
-    "Unknown proficiency is never given an assumed level: coverage counts evidence presence only; proficiency is reported for known levels only.",
-    "No skill record means no recorded evidence, not that the student lacks the skill.",
-    "A declared role or learning path is not skill evidence; it is only used to break ties.",
-    "Evidence must name the requirement exactly or more specifically; broader or loosely related names are shown as hints and not counted.",
-    "The allocation is a proposal. The company makes the final project acceptance decision.",
-]
+POLICIES = EL.POLICIES + ["The allocation is a proposal. The company makes the final project acceptance decision."]
 
 PROJECT_CODES = {
     "ORPHAN_TASKS": "tasks reference a project that does not exist in the snapshot",
@@ -62,10 +58,6 @@ STUDENT_CODES = {
 
 
 # ----------------------------------------------------------------------------- mapping legacy -> model
-def student_families(sp: StudentProfile) -> set:
-    return {role_family(r) for r in (sp.path_role_key, sp.declared_role_key) if r and role_family(r)}
-
-
 def _norm_title(t) -> str:
     return " ".join(str(t or "").casefold().split())
 
@@ -158,38 +150,16 @@ def map_snapshot(snap: dict) -> dict:
 
 
 # ----------------------------------------------------------------------------- evidence per (student, project)
-def _summary_out(req: dict, s: SkillEvidenceSummary) -> dict:
-    return {"requirement": req["skill"], "weight": req["weight"], "critical": req["critical"], "state": s.state.value,
-            "proficiency": s.best_known.value if s.best_known else "unknown",
-            "records": [{"legacy_skill": r.label, "skill_id": r.skill_id, "source": r.source, "level": r.level_raw,
-                         "verification": r.verification.value} for r in s.records]}
-
-
 def fit(st: dict, pr: dict, data: Optional[dict] = None) -> dict:
-    """Evidence fit of a student for a project. score = weighted share (0..100) of the project's requirements the
-    student has recorded evidence for. Proficiency, verification and role are reported, never mixed into the score."""
+    """Evidence fit of a student for a project (shared ``eligibility.skill_fit``). score = weighted share (0..100) of
+    the project's requirements the student has recorded evidence for. Verification, proficiency (verified only) and
+    role are reported, never mixed into the score."""
     cache = data["_fit"] if data is not None else None
     key = (st["id"], pr["id"])
     if cache is not None and key in cache:
         return cache[key]
-    matched, related = [], []
-    for req in pr["requirements"]:
-        s = evidence_for(st["evidence"], req["skill"])
-        if s.state is not EvidenceState.NO_RECORD:
-            matched.append((req, s))
-        else:
-            related += [{"requirement": req["skill"], "legacy_skill": r.label, "match": t}
-                        for r, t in related_for(st["evidence"], req["skill"])]
-    W = pr["weight"] or 1
-    exact = 100.0 * sum(r["weight"] for r, _ in matched) / W
-    known = [PROFICIENCY_SCORE[s.best_known] for _, s in matched if s.best_known]
-    fams = st["families"]
-    out = {"score": round(exact, 1), "score_exact": round(exact, 4),
-           "matched": [_summary_out(r, s) for r, s in matched], "related": related,
-           "verified_matches": sum(1 for _, s in matched if s.state is EvidenceState.VERIFIED),
-           "known_level_matches": len(known), "unknown_level_matches": len(matched) - len(known),
-           "known_level_avg": round(sum(known) / len(known), 1) if known else None,
-           "role_alignment": "unknown" if not fams else ("match" if fams & set(pr["families"]) else "mismatch")}
+    out = EL.skill_fit(st["evidence"], pr["requirements"], st["families"], pr["families"])
+    out.pop("missing")
     if cache is not None:
         cache[key] = out
     return out
@@ -200,7 +170,7 @@ def has_evidence(st: dict, pr: dict, req: dict, data: dict) -> bool:
 
 
 def _student_status(st: dict, data: dict) -> Tuple[str, str]:
-    if any(fit(st, p, data)["score_exact"] > 0 for p in data["projects"]):
+    if any(EL.is_skill_eligible(fit(st, p, data)) for p in data["projects"]):
         return "ELIGIBLE", "has recorded evidence for at least one ready project"
     if st["rows"]:
         return "NO_MATCHING_EVIDENCE", STUDENT_CODES["NO_MATCHING_EVIDENCE"]
@@ -214,10 +184,9 @@ def eligible(data: dict) -> List[dict]:
 
 
 def tie_break(st: dict, pr: dict, data: dict) -> int:
-    """Lowest-priority preference (after coverage, placement and fairness): verified evidence, then known
-    proficiency, then role alignment. Small integers; never outweighs any earlier objective level."""
-    f = fit(st, pr, data)
-    return 100 * f["verified_matches"] + 10 * f["known_level_matches"] + (1 if f["role_alignment"] == "match" else 0)
+    """Lowest-priority preference (after coverage, placement and fairness): ``eligibility.tie_break`` -- verified
+    evidence, then verified proficiency, then role alignment. Never outweighs any earlier objective level."""
+    return EL.tie_break(fit(st, pr, data))
 
 
 # ----------------------------------------------------------------------------- lexicographic CP-SAT helper
@@ -258,7 +227,7 @@ LEVELS = [
     ("coverage_points", f"evidence coverage points: sum over staffed projects of {COVERAGE_SCALE} x covered requirement weight / total weight"),
     ("students_placed", "eligible students placed"),
     ("min_breadth", "weakest staffed team's evidence breadth (%)"),
-    ("tie_break", "tie-break: verified evidence (x100), known proficiency (x10), role alignment (x1)"),
+    ("tie_break", "tie-break: verified evidence (x100), verified proficiency (x10), role alignment (x1)"),
     ("stable_order", "final documented tie-break between otherwise identical proposals: lower legacy student id first (not a merit judgement)"),
 ]
 
@@ -491,7 +460,7 @@ _LEVEL_TEXT = {
     "coverage_points": "evidence coverage points would fall from {a} to {b}",
     "students_placed": "students placed would fall from {a} to {b}",
     "min_breadth": "the weakest team's evidence breadth would fall from {a}% to {b}%",
-    "tie_break": "the tie-break score (verified evidence, known proficiency, role alignment) would fall from {a} to {b}",
+    "tie_break": "the tie-break score (verified evidence, verified proficiency, role alignment) would fall from {a} to {b}",
     "stable_order": "every quality level is equal; the documented final tie-break (lower legacy id first) decided",
 }
 
@@ -618,7 +587,7 @@ def run(snapshot_path: Optional[Path] = None, snapshot: Optional[dict] = None) -
                             "c[p,s] <= sum of x[i,p] over students with evidence for s;  c[p,s] <= y[p]",
                             "breadth[p]*W_p <= 100*sum_s w_s*c[p,s];  min_breadth <= breadth[p] + 100*(1-y[p])"],
             "objective_levels": [{"name": n, "meaning": d} for n, d in LEVELS],
-            "fit": "fit[i,p] = 100 * (weight of p's requirements with recorded evidence of i) / (total requirement weight of p). Proficiency, verification and role are shown separately and are not part of fit.",
+            "fit": "fit[i,p] = 100 * (weight of p's requirements with recorded evidence of i) / (total requirement weight of p). Proficiency (verified records only), verification and role are shown separately and are not part of fit.",
             "stage2": "per team: every task exactly one owner, every member >= 1 task; maximise tasks whose owner has evidence, then evidence matches, then minimise peak load, then role alignment",
             "critical": "critical requirement = needed by 2 or more tasks, or project skill weight 2 or more"},
         "solver": {k: opt.get(k) for k in ("status", "levels", "level_status", "wall_s", "variables", "constraints",

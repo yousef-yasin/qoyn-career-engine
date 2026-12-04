@@ -126,7 +126,7 @@ def test_company_to_student_workflow_over_http(live):
     assert ok(c.post(f"/v1/company/projects/{pid}/plan/approve", headers=co))["status"] == "approved"
     assert c.patch(f"/v1/company/projects/{pid}/plan/tasks/T-API", headers=co, json={"workload_hours": 9}).status_code == 409
 
-    # 4. students: claimed skills via the engine, role-gated opportunities, interest
+    # 4. students: claimed skills via the engine, evidence-gated opportunities (a role never qualifies), interest
     profiles = {"fs": ("fullstack", "I build REST APIs in Python with SQL databases and use Git daily."),
                 "ml": ("ml_engineer", "I train machine learning models in Python."),
                 "sec": ("pentester", "I harden Docker containers and test web apps.")}
@@ -134,7 +134,10 @@ def test_company_to_student_workflow_over_http(live):
         pf = ok(c.put("/v1/student/profile", headers=H[who], json={"path_role_key": role, "weekly_hours": 10, "profile_text": text}))
         assert all(s["status"] == "claimed" for s in pf["skills"]) and pf["skills"]
     opp = {who: {o["task"]["task_code"]: o for o in ok(c.get("/v1/student/opportunities", headers=H[who]))} for who in profiles}
-    assert set(opp["fs"]) == {"T-DB", "T-API"} and set(opp["ml"]) == {"T-NOSHOW"} and set(opp["sec"]) == {"T-SEC"}
+    # eligibility = recorded evidence for a required skill: the ML student's claimed Python qualifies for the Python
+    # tasks too, whatever their role; the pentester has no SQL/Python evidence
+    assert set(opp["fs"]) == {"T-DB", "T-API"} and set(opp["ml"]) == {"T-DB", "T-API", "T-NOSHOW"} and set(opp["sec"]) == {"T-SEC"}
+    assert all(m["verified"] is False for o in opp["ml"].values() for m in o["matched_skills"])   # claimed = unverified
     ok(c.post(f"/v1/student/opportunities/{opp['fs']['T-DB']['task']['id']}/interest", headers=fs))
 
     # 5. matching + assignment rules
@@ -142,9 +145,13 @@ def test_company_to_student_workflow_over_http(live):
     db_task = recs["T-DB"]
     assert db_task["recommended_student_id"] == U["fs"]
     assert next(x for x in db_task["top_candidates"] if x["student_id"] == U["fs"])["interested"] is True
-    assert recs["T-SEC"]["recommended_student_id"] == U["sec"] and recs["T-NOSHOW"]["recommended_student_id"] == U["ml"]
+    assert recs["T-SEC"]["recommended_student_id"] == U["sec"]
+    # greedy in plan order, one task per student per run (unchanged): the ML student's Python evidence makes them the
+    # best remaining candidate for T-API, so T-NOSHOW has no one left in this run (before: T-API had no one, by role)
+    assert recs["T-API"]["recommended_student_id"] == U["ml"] and recs["T-NOSHOW"]["recommended_student_id"] is None
+    assert [x["student_id"] for x in recs["T-NOSHOW"]["top_candidates"]] == []
     r = c.post(f"/v1/company/tasks/{db_task['task_id']}/assignment", headers=co, json={"student_id": U["sec"]})
-    assert (r.status_code, r.json()["error"]) == (422, "ROLE_MISMATCH")
+    assert (r.status_code, r.json()["error"]) == (422, "NO_SKILL_EVIDENCE")              # no SQL/Python evidence
     ok(c.post(f"/v1/company/tasks/{db_task['task_id']}/assignment", headers=co, json={"student_id": U["fs"]}))
     r = c.post(f"/v1/company/tasks/{db_task['task_id']}/assignment", headers=co, json={"student_id": U["fs"]})
     assert (r.status_code, r.json()["error"]) == (409, "TASK_NOT_OPEN")

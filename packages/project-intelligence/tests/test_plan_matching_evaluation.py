@@ -79,28 +79,34 @@ TASK = M.TaskNeed(1, "T-API", "fullstack", [{"key": "s:py", "label": "Python", "
                   workload_hours=20, weeks_available=4)
 
 
-def test_role_gate_and_availability_are_hard_filters():
+def test_role_is_not_a_gate_and_availability_is_a_hard_filter():
+    """Eligibility = recorded evidence + capacity. A role mismatch does not exclude; too few hours does."""
     r = M.rank([_student(1, "pentester", [("s:py", True)]), _student(2, skills=[("s:py", True)], hours=4),
                 _student(3, skills=[("s:py", False)])], TASK)
-    assert [x["student_id"] for x in r] == [3] and r[0]["required_hours_per_week"] == 5.0
+    assert [x["student_id"] for x in r] == [1, 3] and r[0]["required_hours_per_week"] == 5.0   # verified beats role
 
 
-def test_skill_overlap_is_the_original_count_ratio_and_gaps_are_explained():
-    """Original matching_engine: matched task skills / task skills; claimed and verified count the same
-    (verification feeds performance/history instead); verified status is reported per matched skill."""
+def test_skill_coverage_is_weighted_evidence_and_gaps_are_explained():
+    """Coverage = weighted share of the task's skills with recorded evidence (Python 2 + SQL 1); claimed skills count
+    as unverified evidence; verification is reported per matched skill and only breaks ties."""
     r = M.rank([_student(1, skills=[("s:py", False), ("s:sql", False)]), _student(2, skills=[("s:py", True)])], TASK)
-    assert [x["student_id"] for x in r] == [1, 2]
-    assert r[0]["components"]["skills"] == pytest.approx(1.0) and r[1]["components"]["skills"] == pytest.approx(0.5)
+    assert [x["student_id"] for x in r] == [1, 2]                                  # coverage before verification
+    assert r[0]["components"]["skills"] == pytest.approx(1.0) and r[1]["components"]["skills"] == pytest.approx(0.6667)
     assert r[1]["missing_skills"] == ["SQL"] and r[1]["matched_skills"] == [{"label": "Python", "verified": True}]
 
 
-def test_unmapped_skill_names_match_by_the_original_fuzzy_rule():
+def test_loosely_related_skill_names_are_not_evidence():
+    """The shared evidence rule (same as allocation): exact or more specific names count; broader/related do not."""
     t = M.TaskNeed(9, "T-9", "fullstack", [{"key": "name:rest api", "label": "REST API", "name": "REST API", "weight": 1},
                                             {"key": "name:java", "label": "Java", "name": "Java", "weight": 1}], 8)
     s = M.StudentProfile(1, "x", "fullstack", "", [M.StudentSkill("name:api", "api", False),
                                                   M.StudentSkill("name:javascript", "JavaScript", False)], weekly_hours=10)
-    sk, matched, missing = M.skill_score(s, t)
-    assert sk == 0.5 and [m["label"] for m in matched] == ["REST API"] and missing == ["Java"]   # java != javascript
+    f = M.task_fit(s, t)
+    assert f["score"] == 0.0 and not M.is_eligible(s, t, f) and f["missing"] == ["REST API", "Java"]
+    assert [(h["requirement"], h["match"]) for h in f["related"]] == [("REST API", "broader")]   # shown as a hint only
+    s2 = M.StudentProfile(2, "y", "", "", [M.StudentSkill("name:java (computer programming)", "Java (computer programming)", False)],
+                          weekly_hours=10)
+    assert M.task_fit(s2, t)["score"] == 50.0                                      # more specific name counts
 
 
 def test_a_student_gets_at_most_one_task_per_run():
@@ -111,7 +117,8 @@ def test_a_student_gets_at_most_one_task_per_run():
 
 def test_assignment_recommendations_respect_remaining_capacity():
     t2 = M.TaskNeed(2, "T-2", "fullstack", TASK.skills, workload_hours=20, weeks_available=4)
-    rec = M.recommend_assignments([_student(1, skills=[("s:py", True)], hours=8), _student(2, hours=8)], [TASK, t2])
+    rec = M.recommend_assignments([_student(1, skills=[("s:py", True)], hours=8), _student(2, skills=[("s:py", False)], hours=8)],
+                                  [TASK, t2])
     assert rec[0]["recommended_student_id"] == 1 and rec[1]["recommended_student_id"] == 2
     rec = M.recommend_assignments([_student(1, skills=[("s:py", True)], hours=8)], [TASK, t2])
     assert rec[1]["recommended_student_id"] is None and "availability" in rec[1]["reason"]

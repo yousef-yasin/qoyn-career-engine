@@ -2613,9 +2613,10 @@
         "type": "object"
       },
       "ProjectFit": {
-        "description": "Original lib/skill_fit.php student<->project match: weighted fuzzy overlap with the project's\nskills x 0.85, +10 when the student's role aligns with a project task role (never from zero).",
+        "description": "Student<->project fit on recorded skill evidence (the rule shared with task matching and team allocation):\nweighted share (0-100) of the project's skills the student has recorded evidence for (same ESCO concept, or a\nname matching exactly or more specifically). A role is never part of the fit; it only breaks ties.",
         "properties": {
           "base_skill_fit": {
+            "description": "Same value as fit_percent (kept for compatibility).",
             "title": "Base Skill Fit",
             "type": "number"
           },
@@ -2641,16 +2642,35 @@
             "title": "Missing Skills",
             "type": "array"
           },
+          "role_alignment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "match | mismatch | unknown: tie-break information only.",
+            "title": "Role Alignment"
+          },
           "role_alignment_bonus_applied": {
+            "default": false,
+            "description": "Always false: a role adds nothing to the fit (kept for compatibility).",
             "title": "Role Alignment Bonus Applied",
             "type": "boolean"
+          },
+          "verified_matches": {
+            "default": 0,
+            "description": "Matched project skills with verified evidence (tie-break).",
+            "title": "Verified Matches",
+            "type": "integer"
           }
         },
         "required": [
           "fit_percent",
           "base_skill_fit",
-          "has_project_skills_data",
-          "role_alignment_bonus_applied"
+          "has_project_skills_data"
         ],
         "title": "ProjectFit",
         "type": "object"

@@ -1742,11 +1742,15 @@ export interface components {
         };
         /**
          * ProjectFit
-         * @description Original lib/skill_fit.php student<->project match: weighted fuzzy overlap with the project's
-         *     skills x 0.85, +10 when the student's role aligns with a project task role (never from zero).
+         * @description Student<->project fit on recorded skill evidence (the rule shared with task matching and team allocation):
+         *     weighted share (0-100) of the project's skills the student has recorded evidence for (same ESCO concept, or a
+         *     name matching exactly or more specifically). A role is never part of the fit; it only breaks ties.
          */
         ProjectFit: {
-            /** Base Skill Fit */
+            /**
+             * Base Skill Fit
+             * @description Same value as fit_percent (kept for compatibility).
+             */
             base_skill_fit: number;
             /** Fit Percent */
             fit_percent: number;
@@ -1756,8 +1760,23 @@ export interface components {
             matching_skills?: string[];
             /** Missing Skills */
             missing_skills?: string[];
-            /** Role Alignment Bonus Applied */
+            /**
+             * Role Alignment
+             * @description match | mismatch | unknown: tie-break information only.
+             */
+            role_alignment?: string | null;
+            /**
+             * Role Alignment Bonus Applied
+             * @description Always false: a role adds nothing to the fit (kept for compatibility).
+             * @default false
+             */
             role_alignment_bonus_applied: boolean;
+            /**
+             * Verified Matches
+             * @description Matched project skills with verified evidence (tie-break).
+             * @default 0
+             */
+            verified_matches: number;
         };
         /** ProjectOut */
         ProjectOut: {

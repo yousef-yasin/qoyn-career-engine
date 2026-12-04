@@ -87,18 +87,27 @@ approved → completed`
    deliverables; the rubric is rebuilt), then **approve**: tasks become open to students.
 6. **Match and assign**, **review submissions**, **track progress** (tasks by status, accepted workload).
 
-## Matching (`matching.py`, `skill_similarity.py`)
-A faithful port of the original `ai-service/services/matching_engine.py` (parity-tested by executing
-the original module): role-family hard gate; role score 0.65 (declared role = task role) + 0.25 (path
-role = task role); skill overlap = matched task skills / task skills; score = 0.40 role + 0.30 skills +
-0.20 performance + 0.05 coins + 0.05 history; greedy in task order, top 5, at most one task per student
-per run. Skills match on the same ESCO concept, else by the original fuzzy name rule of
-`lib/skill_fit.php` (parity-tested through the PHP CLI). Mapped inputs: performance = readiness
-(accepted-task average), history = acceptance rate, coins = 0 (the new platform has no coins).
-Added by the product spec: an availability gate (remaining weekly hours ≥ workload ÷ weeks to due).
-Project fit (`GET /v1/company/projects/{id}/student-fit`, `Opportunity.project_fit`): the original
-`qoyne_compute_student_project_match` — weighted fuzzy overlap with the project skills × 0.85, +10 when
-the student's role matches a project task role, never from zero, PHP rounding.
+## Matching (`matching.py`, `eligibility.py`, `skill_evidence.py`)
+Eligibility and skill fit are ONE implementation (`eligibility.py`, built on `skill_evidence.py`) shared by
+native task matching, legacy team allocation (`allocation.py`) and the future team-count recommendation:
+- **Eligible** = recorded evidence for at least one required skill: the same ESCO concept, or a name that
+  matches the requirement exactly or more specifically. Broader or loosely related names are hints only.
+- Claimed profile skills are **unverified** evidence (they count, always labelled); skills verified by an
+  accepted submission are **verified** evidence and rank above them.
+- **Proficiency** comes from verified evidence only; otherwise it is unknown (never Beginner).
+- A missing record means "no recorded evidence", never "lacks the skill".
+- A **role / learning path is only a tie-break**: never a gate, never evidence, never part of a score.
+- **Availability** is a hard gate (remaining weekly hours ≥ workload ÷ weeks to due).
+- Fit = weighted share of the required skills with recorded evidence. Ranking: fit, then the tie-break
+  (verified evidence ×100, verified proficiency ×10, role alignment ×1), then the lower student id.
+  Readiness and acceptance rate are reported in `components` but do not rank.
+- Kept from the original `matching_engine.py`: role families, greedy assignment in task order, top 5
+  candidates, at most one task per student per run. Its role gate and 0.40-role weighted score were
+  replaced (Phase 1, unified eligibility). Assignment and interest return 422 `NO_SKILL_EVIDENCE` (no
+  recorded evidence, or the task lists no skill) or 422 `NO_CAPACITY`.
+Project fit (`GET /v1/company/projects/{id}/student-fit`, `Opportunity.project_fit`): the same evidence fit
+over the project's skills. The original `skill_fit.php` ×0.85 and +10 role bonus are no longer applied
+(`role_alignment_bonus_applied` is always false; `role_alignment` and `verified_matches` are tie-break data).
 See [AI_SOURCE_INVENTORY.md](AI_SOURCE_INVENTORY.md) for the full source-to-target mapping.
 
 ## Student workflow and evaluation

@@ -7,6 +7,11 @@ Semantics
   otherwise it is UNVERIFIED. Legacy QOYN rows carry no verification field, so they are all UNVERIFIED.
 - Proficiency is never inferred. A missing or unrecognised level is ``Proficiency.UNKNOWN`` (the raw value is
   kept); it is NOT Beginner.
+- Proficiency comes from VERIFIED evidence only. A level written on an unverified record is kept as recorded data
+  (``level_raw``, ``proficiency`` of the record) but never becomes the skill's proficiency (``best_known``): an
+  unverified skill's proficiency is unknown.
+- An unverified record still IS evidence that the skill was recorded (eligibility counts it, always labelled
+  unverified); verified evidence ranks above it (see ``eligibility``).
 - No record for a skill is ``EvidenceState.NO_RECORD``: "nothing recorded", never "the student lacks it".
   An explicit "does not have this skill" statement does not exist in the legacy data, so it is not modelled.
 - Roles/learning paths are not skill evidence: this module only reads skill records.
@@ -83,8 +88,8 @@ class SkillEvidenceSummary:
     key: str
     label: str                                   # label of the first record (deterministic order)
     state: EvidenceState
-    best_known: Optional[Proficiency]            # highest RECORDED level; None if every record is UNKNOWN
-    has_unknown_level: bool
+    best_known: Optional[Proficiency]            # highest level on a VERIFIED record; None if there is none
+    has_unknown_level: bool                      # some record carries no (recognised) level
     records: Tuple[SkillEvidenceRecord, ...] = field(default_factory=tuple)
 
 
@@ -93,9 +98,12 @@ NO_RECORD = SkillEvidenceSummary(key="", label="", state=EvidenceState.NO_RECORD
 
 
 def normalize_record(student_id: int, row: Mapping) -> SkillEvidenceRecord:
+    """One source row -> record. Optional ``esco_uri``: the record's ESCO concept (native QOYN skills); the
+    record's identity is then that concept, otherwise the normalised label."""
     label = str(row.get("skill") or "")
     lvl = row.get("level")
-    return SkillEvidenceRecord(student_id=student_id, skill_id=row.get("skill_id"), label=label, key=skill_key(label),
+    return SkillEvidenceRecord(student_id=student_id, skill_id=row.get("skill_id"), label=label,
+                               key=skill_key(label, row.get("esco_uri") or None),
                                source=str(row.get("source") or ""), level_raw=None if lvl is None else str(lvl),
                                proficiency=parse_proficiency(lvl), verification=parse_verification(row))
 
@@ -104,7 +112,8 @@ def summarize(records: Sequence[SkillEvidenceRecord]) -> SkillEvidenceSummary:
     if not records:
         return NO_RECORD
     recs = tuple(sorted(records, key=SkillEvidenceRecord.sort_key))
-    known = [r.proficiency for r in recs if r.proficiency is not Proficiency.UNKNOWN]
+    known = [r.proficiency for r in recs                       # proficiency: verified records only
+             if r.verification is Verification.VERIFIED and r.proficiency is not Proficiency.UNKNOWN]
     return SkillEvidenceSummary(
         key=recs[0].key, label=recs[0].label,
         state=EvidenceState.VERIFIED if any(r.verification is Verification.VERIFIED for r in recs) else EvidenceState.UNVERIFIED,
@@ -156,17 +165,27 @@ def match_type(requirement: str, label: str) -> Optional[str]:
     return None
 
 
-def evidence_for(evidence: Mapping[str, SkillEvidenceSummary], requirement: str) -> SkillEvidenceSummary:
-    """Merged evidence for a requirement: records whose match type is exact or specific; NO_RECORD if none."""
-    recs = [r for s in evidence.values() for r in s.records if match_type(requirement, r.label) in COUNTED_MATCHES]
+def counts_for(requirement: str, record: SkillEvidenceRecord, esco_uri: Optional[str] = None) -> bool:
+    """A record is evidence for a requirement when it is the same ESCO concept, or its name matches the
+    requirement exactly or more specifically."""
+    return bool(esco_uri and record.key == esco_uri) or match_type(requirement, record.label) in COUNTED_MATCHES
+
+
+def evidence_for(evidence: Mapping[str, SkillEvidenceSummary], requirement: str,
+                 esco_uri: Optional[str] = None) -> SkillEvidenceSummary:
+    """Merged evidence for a requirement: records that count for it (``counts_for``); NO_RECORD if none."""
+    recs = [r for s in evidence.values() for r in s.records if counts_for(requirement, r, esco_uri)]
     return summarize(recs)
 
 
-def related_for(evidence: Mapping[str, SkillEvidenceSummary], requirement: str) -> List[Tuple[SkillEvidenceRecord, str]]:
+def related_for(evidence: Mapping[str, SkillEvidenceSummary], requirement: str,
+                esco_uri: Optional[str] = None) -> List[Tuple[SkillEvidenceRecord, str]]:
     """Records that only loosely match a requirement (broader/related): shown as hints, never counted."""
     out = []
     for s in evidence.values():
         for r in s.records:
+            if counts_for(requirement, r, esco_uri):
+                continue
             t = match_type(requirement, r.label)
             if t and t not in COUNTED_MATCHES:
                 out.append((r, t))

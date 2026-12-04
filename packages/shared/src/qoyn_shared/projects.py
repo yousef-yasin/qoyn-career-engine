@@ -178,14 +178,17 @@ class ProjectPlan(_Out):
 
 
 class ProjectFit(_Out):
-    """Original lib/skill_fit.php student<->project match: weighted fuzzy overlap with the project's
-    skills x 0.85, +10 when the student's role aligns with a project task role (never from zero)."""
+    """Student<->project fit on recorded skill evidence (the rule shared with task matching and team allocation):
+    weighted share (0-100) of the project's skills the student has recorded evidence for (same ESCO concept, or a
+    name matching exactly or more specifically). A role is never part of the fit; it only breaks ties."""
     fit_percent: float
-    base_skill_fit: float
+    base_skill_fit: float = Field(..., description="Same value as fit_percent (kept for compatibility).")
     has_project_skills_data: bool
-    role_alignment_bonus_applied: bool
+    role_alignment_bonus_applied: bool = Field(False, description="Always false: a role adds nothing to the fit (kept for compatibility).")
     matching_skills: List[str] = Field(default_factory=list)
     missing_skills: List[str] = Field(default_factory=list)
+    verified_matches: int = Field(0, description="Matched project skills with verified evidence (tie-break).")
+    role_alignment: Optional[str] = Field(None, description="match | mismatch | unknown: tie-break information only.")
 
 
 class StudentProjectFit(_Out):

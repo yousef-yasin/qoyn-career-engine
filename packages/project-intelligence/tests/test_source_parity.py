@@ -1,7 +1,11 @@
 """Source-behaviour parity: the Python ports against the ORIGINAL code, executed.
 - skill_fit.php primitives run through the PHP CLI (QOYN_PHP or C:/xampp/php/php.exe);
 - ai-service/services/matching_engine.py imported from the original source tree.
-Skipped when the original source / PHP is not on this machine (e.g. CI)."""
+Skipped when the original source / PHP is not on this machine (e.g. CI).
+
+Not compared any more (deliberate divergence, Phase 1 unified eligibility): the original matching_engine's role
+gate and 0.40-role weighted score. Native matching now uses the shared evidence rules (``eligibility``), with the
+role as a tie-break only. ``role_family`` itself is unchanged and still parity-tested."""
 import importlib.util
 import itertools
 import json
@@ -107,57 +111,12 @@ def _original_matching():
     return mod
 
 
-STUDENTS = [
-    {"id": 1, "full_name": "A", "selected_path_role_key": "fullstack", "selected_role_key": "fullstack",
-     "skills_text": "python, sql, git", "role_score": 80, "coins": 30000, "success_history": 0.5},
-    {"id": 2, "full_name": "B", "selected_path_role_key": "fullstack", "selected_role_key": "",
-     "skills_text": "javascript, python", "role_score": 40, "coins": 25000, "success_history": 0},
-    {"id": 3, "full_name": "C", "selected_path_role_key": "ml_engineer", "selected_role_key": "data_scientist",
-     "skills_text": "machine learning, python", "role_score": 90, "coins": 21000, "success_history": 1},
-    {"id": 4, "full_name": "D", "selected_path_role_key": "", "selected_role_key": "pentester",
-     "skills_text": "docker, owasp", "role_score": 10, "coins": 50000, "success_history": 0.2},
-    {"id": 5, "full_name": "E", "selected_path_role_key": "fullstack", "selected_role_key": "fullstack",
-     "skills_text": "sql", "role_score": 0, "coins": 0, "success_history": 0},
-]
-TASKS = [
-    {"id": 10, "task_code": "T1", "role_key": "fullstack", "skills": ["python", "sql"]},
-    {"id": 11, "task_code": "T2", "role_key": "fullstack", "skills": ["python"]},
-    {"id": 12, "task_code": "T3", "role_key": "ml_engineer", "skills": ["machine learning"]},
-    {"id": 13, "task_code": "T4", "role_key": "pentester", "skills": "docker, owasp"},
-    {"id": 14, "task_code": "T5", "role_key": "algorithm_engineer", "skills": ["algorithms"]},
-    {"id": 15, "task_code": "T6", "role_key": "fullstack", "skills": ["git"]},
-]
-
-
-def _ported_inputs():
-    studs = [M.StudentProfile(s["id"], s["full_name"], s["selected_path_role_key"], s["selected_role_key"],
-                              [M.StudentSkill("name:" + x.strip(), x.strip(), False) for x in s["skills_text"].split(",")],
-                              weekly_hours=40, readiness=s["role_score"] / 100, acceptance_rate=s["success_history"],
-                              coins=s["coins"]) for s in STUDENTS]
-    tasks = [M.TaskNeed(t["id"], t["task_code"], t["role_key"],
-                        [{"key": "name:" + x.strip(), "label": x.strip(), "weight": 1}
-                         for x in (t["skills"] if isinstance(t["skills"], list) else t["skills"].split(","))], 1.0)
-             for t in TASKS]
-    return studs, tasks
-
-
 def test_role_family_and_gate_parity():
     legacy = _original_matching()
     keys = ["fullstack", "FULL_STACK_DEV", "backend_developer", "ml_engineer", "ai_engineer", "data_scientist", "html_dev",
             "PENTESTER", "cyber-security", "ALG_ENGINEER", "algorithm_engineer", "designer", "", "web developer"]
     for k in keys:
         assert M.role_family(k) == legacy.role_family(k), k
-
-
-def test_assignment_and_scores_match_the_original_engine():
-    legacy = _original_matching()
-    exp = legacy.assign_students_to_tasks(STUDENTS, TASKS)["assignments"]
-    studs, tasks = _ported_inputs()
-    got = M.recommend_assignments(studs, tasks)
-    assert [g["recommended_student_id"] for g in got] == [e["assigned_student_id"] for e in exp]
-    for g, e in zip(got, exp):
-        assert [c["student_id"] for c in g["top_candidates"]] == [c["student_id"] for c in e["top_candidates"]]
-        assert [c["score"] for c in g["top_candidates"]] == [c["score"] for c in e["top_candidates"]]
 
 
 @needs_php

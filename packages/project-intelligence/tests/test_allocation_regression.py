@@ -85,12 +85,14 @@ def test_fixed_missing_record_is_reported_as_no_recorded_evidence(data):
 
 
 def test_fixed_two_beginners_do_not_add_up_to_advanced(data):
-    """Audit finding 7: levels are never summed. Breadth counts evidence presence; level is the best recorded one."""
+    """Audit finding 7: levels are never summed. Breadth counts evidence presence. Proficiency comes from verified
+    records only, and these fixture records are unverified, so no level is reported for either team (the verified
+    case is covered in test_eligibility.py)."""
     two_beginners = AL.team_metrics(1, [103, 106], data)
     one_advanced = AL.team_metrics(1, [109, 101], data)
     assert two_beginners["breadth_pct"] == one_advanced["breadth_pct"] == 40.0     # both have React evidence
     lvl = lambda m: next(r for r in m["requirements"] if r["skill"] == "React")["best_known_level"]  # noqa: E731
-    assert (lvl(two_beginners), lvl(one_advanced)) == (50, 100)
+    assert (lvl(two_beginners), lvl(one_advanced)) == (None, None)
 
 
 def test_fixed_unknown_level_is_not_beginner(data):
@@ -98,9 +100,10 @@ def test_fixed_unknown_level_is_not_beginner(data):
     S, P = students(data), projects(data)
     unknown, beginner = AL.fit(S[105], P[2], data), AL.fit(S[110], P[2], data)
     assert unknown["matched"][0]["proficiency"] == "unknown" and unknown["matched"][0]["records"][0]["level"] is None
-    assert beginner["matched"][0]["proficiency"] == "beginner"
+    # #110's Beginner is recorded (kept as the raw level) but unverified, so its proficiency is unknown as well
+    assert beginner["matched"][0]["proficiency"] == "unknown" and beginner["matched"][0]["records"][0]["level"] == "Beginner"
     assert (unknown["known_level_matches"], unknown["unknown_level_matches"], unknown["known_level_avg"]) == (0, 1, None)
-    assert (beginner["known_level_matches"], beginner["known_level_avg"]) == (1, 50.0)
+    assert (beginner["known_level_matches"], beginner["known_level_avg"]) == (0, None)
     assert unknown["score"] == beginner["score"]              # both ARE evidence; no level is invented for either
 
 
