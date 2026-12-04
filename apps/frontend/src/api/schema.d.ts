@@ -28,10 +28,95 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Optimised student-to-project team allocation (OR-Tools CP-SAT) over the legacy QOYN data */
+        /** Proposed student-to-project teams (OR-Tools CP-SAT) over recorded skill evidence; the company decides */
         get: operations["allocation_v1_allocation_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/allocation/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Team proposals of the caller's organisation (admin: all, incl. projects not linked to a company) */
+        get: operations["list_route_v1_allocation_proposals_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/allocation/proposals/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Re-run the optimizer (excluding accepted teams) and store the result as pending proposals */
+        post: operations["refresh_route_v1_allocation_proposals_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/allocation/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One team proposal */
+        get: operations["get_route_v1_allocation_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/allocation/proposals/{proposal_id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Company accepts the proposed team (final; requires the current version and unchanged snapshot) */
+        post: operations["accept_route_v1_allocation_proposals__proposal_id__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/allocation/proposals/{proposal_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Company rejects the proposed team, with an optional reason (final) */
+        post: operations["reject_route_v1_allocation_proposals__proposal_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -554,6 +639,11 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AcceptIn */
+        AcceptIn: {
+            /** Version */
+            version: number;
+        };
         /**
          * AgentMetrics
          * @description Measured per agent from the call trace of this run.
@@ -629,6 +719,205 @@ export interface components {
             title: string;
             /** Unknowns */
             unknowns?: string[];
+        };
+        /** AllocationChecks */
+        AllocationChecks: {
+            /** Consistent */
+            consistent: boolean;
+            /** Optimum Constraint Violations */
+            optimum_constraint_violations: string[];
+            /** Solver Vs Evaluator */
+            solver_vs_evaluator: {
+                [key: string]: (number | null)[];
+            };
+        };
+        /** AllocationComparison */
+        AllocationComparison: {
+            greedy_baseline: components["schemas"]["AllocationMetrics"];
+            legacy_assignments: components["schemas"]["AllocationMetrics"];
+            optimised: components["schemas"]["AllocationMetrics"];
+        };
+        /** AllocationData */
+        AllocationData: {
+            /** Eligible Students */
+            eligible_students: number;
+            /** Projects Not Ready */
+            projects_not_ready: components["schemas"]["NotReadyProject"][];
+            /** Projects Ready */
+            projects_ready: number;
+            /** Ready Project Warnings */
+            ready_project_warnings: components["schemas"]["ProjectWarnings"][];
+            /** Skill Records */
+            skill_records: number;
+            /** Student Status Counts */
+            student_status_counts: {
+                [key: string]: number;
+            };
+            /** Students In Snapshot */
+            students_in_snapshot: number;
+            /** Tasks */
+            tasks: number;
+            /** Unknown Level Records */
+            unknown_level_records: number;
+            /** Unverified Records */
+            unverified_records: number;
+            /** Verified Records */
+            verified_records: number;
+        };
+        /** AllocationDecision */
+        AllocationDecision: {
+            /**
+             * Final Decision By
+             * @constant
+             */
+            final_decision_by: "company";
+            /** Note */
+            note: string;
+            /**
+             * Status
+             * @constant
+             */
+            status: "PROPOSAL";
+        };
+        /** AllocationMetrics */
+        AllocationMetrics: {
+            /** Avg Breadth Pct */
+            avg_breadth_pct: number;
+            /** Constraint Violations */
+            constraint_violations: number;
+            /** Coverage Points */
+            coverage_points: number;
+            /** Critical Covered */
+            critical_covered: number;
+            /** Critical Points */
+            critical_points: number;
+            /** Critical Total */
+            critical_total: number;
+            /** Critical Total Ready */
+            critical_total_ready: number;
+            /** Eligible Students */
+            eligible_students: number;
+            /** Min Breadth Pct */
+            min_breadth_pct: number;
+            /** Portfolio Breadth Pct */
+            portfolio_breadth_pct: number;
+            /** Projects Ready */
+            projects_ready: number;
+            /** Projects Staffed */
+            projects_staffed: number;
+            /** Requirements Covered */
+            requirements_covered: number;
+            /** Requirements Total */
+            requirements_total: number;
+            /** Requirements Total Ready */
+            requirements_total_ready: number;
+            /** Students On Several Projects */
+            students_on_several_projects: number;
+            /** Students Placed */
+            students_placed: number;
+            /** Students Total */
+            students_total: number;
+            /** Violations */
+            violations: string[];
+        };
+        /** AllocationModel */
+        AllocationModel: {
+            /** Constraints */
+            constraints: string[];
+            /** Critical */
+            critical: string;
+            /** Fit */
+            fit: string;
+            /** Objective Levels */
+            objective_levels: components["schemas"]["ObjectiveLevel"][];
+            /** Solver */
+            solver: string;
+            /** Stage2 */
+            stage2: string;
+            /** Variables */
+            variables: string[];
+        };
+        /** AllocationProposal */
+        AllocationProposal: {
+            /** Can Decide */
+            can_decide: boolean;
+            /** Conflicts */
+            conflicts: number[];
+            /** Created At */
+            created_at: string;
+            decision?: components["schemas"]["ProposalDecision"] | null;
+            /** Id */
+            id: number;
+            /** Members */
+            members: components["schemas"]["ProposalMember"][];
+            metrics: components["schemas"]["TeamMetrics"];
+            /** Project Id */
+            project_id: number;
+            /** Project Title */
+            project_title: string;
+            /** Run Id */
+            run_id: number;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "accepted" | "rejected" | "superseded";
+            /** Superseded At */
+            superseded_at?: string | null;
+            /** Task Owners */
+            task_owners: components["schemas"]["ProposalTaskOwner"][];
+            /** Version */
+            version: number;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** AllocationResponse */
+        AllocationResponse: {
+            checks: components["schemas"]["AllocationChecks"];
+            comparison: components["schemas"]["AllocationComparison"];
+            data: components["schemas"]["AllocationData"];
+            decision: components["schemas"]["AllocationDecision"];
+            fit_matrix: components["schemas"]["FitMatrix"];
+            /** Generated At */
+            generated_at: string;
+            model: components["schemas"]["AllocationModel"];
+            /** Not Eligible */
+            not_eligible: components["schemas"]["NotEligibleStudent"][];
+            /** Policies */
+            policies: string[];
+            scope?: components["schemas"]["AllocationScope"] | null;
+            solver: components["schemas"]["SolverInfo"];
+            /** Source */
+            source: string;
+            /** Teams */
+            teams: components["schemas"]["ProposedTeam"][];
+            /** Unplaced */
+            unplaced: components["schemas"]["UnplacedStudent"][];
+            /** Unstaffed Projects */
+            unstaffed_projects: components["schemas"]["UnstaffedProject"][];
+        };
+        /**
+         * AllocationScope
+         * @description What the caller may see. Filtering is done by the server before the response is built.
+         */
+        AllocationScope: {
+            /** Locked Projects */
+            locked_projects: number;
+            /** Locked Students */
+            locked_students: number;
+            /** Organization Id */
+            organization_id?: number | null;
+            /** Project Ids */
+            project_ids: number[];
+            /** Redacted */
+            redacted: string[];
+            /**
+             * Viewer Role
+             * @enum {string}
+             */
+            viewer_role: "admin" | "company";
         };
         /** AnalysisRun */
         AnalysisRun: {
@@ -966,6 +1255,31 @@ export interface components {
             /** Strength */
             strength: number;
         };
+        /** EvidenceRecordOut */
+        EvidenceRecordOut: {
+            /** Legacy Skill */
+            legacy_skill: string;
+            /** Level */
+            level?: string | null;
+            /** Skill Id */
+            skill_id?: number | null;
+            /** Source */
+            source: string;
+            /**
+             * Verification
+             * @enum {string}
+             */
+            verification: "verified" | "unverified";
+        };
+        /** FitMatrix */
+        FitMatrix: {
+            /** Projects */
+            projects: components["schemas"]["ProjectRef"][];
+            /** Scores */
+            scores: number[][];
+            /** Students */
+            students: number[];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1018,12 +1332,55 @@ export interface components {
              */
             type: string;
         };
+        /** MatchedRequirement */
+        MatchedRequirement: {
+            /** Critical */
+            critical: boolean;
+            /**
+             * Proficiency
+             * @enum {string}
+             */
+            proficiency: "beginner" | "intermediate" | "advanced" | "unknown";
+            /** Records */
+            records: components["schemas"]["EvidenceRecordOut"][];
+            /** Requirement */
+            requirement: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "verified" | "unverified";
+            /** Weight */
+            weight: number;
+        };
         /** MatchedSkill */
         MatchedSkill: {
             /** Label */
             label: string;
             /** Verified */
             verified: boolean;
+        };
+        /** MemberFit */
+        MemberFit: {
+            /** Known Level Avg */
+            known_level_avg?: number | null;
+            /** Known Level Matches */
+            known_level_matches: number;
+            /** Matched */
+            matched: components["schemas"]["MatchedRequirement"][];
+            /** Related */
+            related: components["schemas"]["RelatedHint"][];
+            /**
+             * Role Alignment
+             * @enum {string}
+             */
+            role_alignment: "match" | "mismatch" | "unknown";
+            /** Score */
+            score: number;
+            /** Unknown Level Matches */
+            unknown_level_matches: number;
+            /** Verified Matches */
+            verified_matches: number;
         };
         /** Milestone */
         Milestone: {
@@ -1052,6 +1409,44 @@ export interface components {
             sequence: number;
             /** Title */
             title: string;
+        };
+        /** NotEligibleStudent */
+        NotEligibleStudent: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "NO_MATCHING_EVIDENCE" | "ROLE_ONLY_NO_EVIDENCE" | "NO_PROFILE_DATA";
+            /** Reason */
+            reason: string;
+            /** Related Hints */
+            related_hints: components["schemas"]["RelatedHint"][];
+            /** Roles */
+            roles: string[];
+            /** Skill Records */
+            skill_records: number;
+            /** Student Id */
+            student_id: number;
+        };
+        /** NotReadyProject */
+        NotReadyProject: {
+            /** Codes */
+            codes: ("ORPHAN_TASKS" | "PROJECT_DRAFT" | "NO_TASKS" | "NO_SKILL_REQUIREMENTS" | "TOO_FEW_TASKS")[];
+            /** Project Id */
+            project_id: number;
+            /** Reasons */
+            reasons: string[];
+            /** Status */
+            status?: string | null;
+            /** Title */
+            title: string;
+        };
+        /** ObjectiveLevel */
+        ObjectiveLevel: {
+            /** Meaning */
+            meaning: string;
+            /** Name */
+            name: string;
         };
         /** OccupationMatch */
         OccupationMatch: {
@@ -1444,6 +1839,121 @@ export interface components {
             /** Version */
             version: number;
         };
+        /** ProjectRef */
+        ProjectRef: {
+            /** Id */
+            id: number;
+            /** Title */
+            title: string;
+        };
+        /** ProjectWarnings */
+        ProjectWarnings: {
+            /** Project Id */
+            project_id: number;
+            /** Title */
+            title: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /** ProposalDecision */
+        ProposalDecision: {
+            /** Decided At */
+            decided_at: string;
+            /** Decided By */
+            decided_by: string;
+            /** Decided By User Id */
+            decided_by_user_id: number;
+            /**
+             * Decision
+             * @enum {string}
+             */
+            decision: "accepted" | "rejected";
+            /** Organization Id */
+            organization_id: number;
+            /** Rejection Reason */
+            rejection_reason?: string | null;
+        };
+        /** ProposalEvidence */
+        ProposalEvidence: {
+            /**
+             * Proficiency
+             * @enum {string}
+             */
+            proficiency: "beginner" | "intermediate" | "advanced" | "unknown";
+            /** Requirement */
+            requirement: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "verified" | "unverified";
+        };
+        /** ProposalList */
+        ProposalList: {
+            /** Proposals */
+            proposals: components["schemas"]["AllocationProposal"][];
+            /** Unlinked Project Ids */
+            unlinked_project_ids: number[];
+            /** Viewer Role */
+            viewer_role: string;
+        };
+        /** ProposalMember */
+        ProposalMember: {
+            /** Evidence */
+            evidence: components["schemas"]["ProposalEvidence"][];
+            /** Fit Score */
+            fit_score: number;
+            /** Student Id */
+            student_id: number;
+        };
+        /** ProposalRefresh */
+        ProposalRefresh: {
+            /** Created */
+            created: number;
+            /** Locked Projects */
+            locked_projects: number[];
+            /** Locked Students */
+            locked_students: number[];
+            /** Run Id */
+            run_id: number;
+            /** Snapshot Sha256 */
+            snapshot_sha256: string;
+            /** Solver Status */
+            solver_status: string;
+            /** Superseded */
+            superseded: number;
+            /** Unchanged */
+            unchanged: number;
+        };
+        /** ProposalTaskOwner */
+        ProposalTaskOwner: {
+            /** Has Evidence */
+            has_evidence: boolean;
+            /** Student Id */
+            student_id: number;
+            /** Task Code */
+            task_code: string;
+        };
+        /** ProposedTeam */
+        ProposedTeam: {
+            /** Members */
+            members: components["schemas"]["TeamMember"][];
+            metrics: components["schemas"]["TeamMetrics"];
+            /** Project Id */
+            project_id: number;
+            /** Requirements */
+            requirements: components["schemas"]["TeamRequirement"][];
+            /** Status */
+            status?: string | null;
+            /** Task Count */
+            task_count: number;
+            /** Tasks */
+            tasks: components["schemas"]["TeamTask"][];
+            /** Title */
+            title: string;
+            /** Warnings */
+            warnings: string[];
+        };
         /** Question */
         Question: {
             /** Blocking */
@@ -1537,6 +2047,25 @@ export interface components {
             /** Occupations */
             occupations: components["schemas"]["OccupationMatch"][];
         };
+        /** RejectIn */
+        RejectIn: {
+            /** Reason */
+            reason?: string | null;
+            /** Version */
+            version: number;
+        };
+        /** RelatedHint */
+        RelatedHint: {
+            /** Legacy Skill */
+            legacy_skill: string;
+            /**
+             * Match
+             * @enum {string}
+             */
+            match: "broader" | "related";
+            /** Requirement */
+            requirement: string;
+        };
         /** RequiredSkill */
         RequiredSkill: {
             /** Esco Label */
@@ -1592,6 +2121,21 @@ export interface components {
              * @enum {string}
              */
             status: "demonstrated" | "weak_evidence" | "not_demonstrated";
+        };
+        /** RequirementHolder */
+        RequirementHolder: {
+            /**
+             * Proficiency
+             * @enum {string}
+             */
+            proficiency: "beginner" | "intermediate" | "advanced" | "unknown";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "verified" | "unverified";
+            /** Student Id */
+            student_id: number;
         };
         /** ReviewIn */
         ReviewIn: {
@@ -1685,6 +2229,29 @@ export interface components {
              * @description profile | declared | submission:<id>
              */
             source: string;
+        };
+        /** SolverInfo */
+        SolverInfo: {
+            /** All Pairs */
+            all_pairs: number;
+            /** Constraints */
+            constraints: number;
+            /** Eligible Pairs */
+            eligible_pairs: number;
+            /** Level Status */
+            level_status: {
+                [key: string]: string;
+            };
+            /** Levels */
+            levels: {
+                [key: string]: number;
+            };
+            /** Status */
+            status: string;
+            /** Variables */
+            variables: number;
+            /** Wall S */
+            wall_s: number;
         };
         /**
          * StudentCareer
@@ -1912,6 +2479,119 @@ export interface components {
             /** Top Candidates */
             top_candidates?: components["schemas"]["Candidate"][];
         };
+        /** TeamMember */
+        TeamMember: {
+            fit: components["schemas"]["MemberFit"];
+            /** Major */
+            major?: string | null;
+            /** Roles */
+            roles: string[];
+            /** Student Id */
+            student_id: number;
+            /** Tasks */
+            tasks: string[];
+        };
+        /** TeamMetrics */
+        TeamMetrics: {
+            /** Breadth Pct */
+            breadth_pct: number;
+            /** Coverage Points */
+            coverage_points: number;
+            /** Critical Covered */
+            critical_covered: number;
+            /** Critical No Evidence */
+            critical_no_evidence: string[];
+            /** Critical Points */
+            critical_points: number;
+            /** Critical Total */
+            critical_total: number;
+            /** Known Level Avg */
+            known_level_avg?: number | null;
+            /** Known Level Share Pct */
+            known_level_share_pct?: number | null;
+            /** No Evidence */
+            no_evidence: string[];
+            /** No Evidence In Pool */
+            no_evidence_in_pool: string[];
+            /** Requirements Covered */
+            requirements_covered: number;
+            /** Requirements Total */
+            requirements_total: number;
+            /** Verified Share Pct */
+            verified_share_pct?: number | null;
+        };
+        /** TeamRequirement */
+        TeamRequirement: {
+            /** Best Known Level */
+            best_known_level?: number | null;
+            /** Critical */
+            critical: boolean;
+            /** Holders */
+            holders: components["schemas"]["RequirementHolder"][];
+            /** Pool Has Evidence */
+            pool_has_evidence: boolean;
+            /** Skill */
+            skill: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "verified" | "unverified" | "no_recorded_evidence";
+            /** Weight */
+            weight: number;
+        };
+        /** TeamTask */
+        TeamTask: {
+            /** Code */
+            code: string;
+            /** Owner */
+            owner: number;
+            /** Owner Evidence */
+            owner_evidence: string[];
+            /** Owner Has Evidence */
+            owner_has_evidence: boolean;
+            /** Owner Role Aligned */
+            owner_role_aligned: boolean;
+            /** Skills */
+            skills: string[];
+        };
+        /** UnplacedStudent */
+        UnplacedStudent: {
+            /** Best Fit */
+            best_fit: number;
+            /** Best Projects */
+            best_projects: number[];
+            /** Code */
+            code: string;
+            /** Eligible Projects */
+            eligible_projects: number;
+            /** Forced Status */
+            forced_status: string;
+            /** Forced Teams */
+            forced_teams: {
+                [key: string]: number[];
+            };
+            /** Reason */
+            reason: string;
+            /** Student Id */
+            student_id: number;
+        };
+        /** UnstaffedProject */
+        UnstaffedProject: {
+            /**
+             * Code
+             * @enum {string}
+             */
+            code: "TOO_FEW_STUDENTS_WITH_EVIDENCE" | "DUPLICATE_TITLE_STAFFED" | "STUDENTS_PROPOSED_ELSEWHERE";
+            /** Project Id */
+            project_id: number;
+            /** Reason */
+            reason: string;
+            /** Students With Evidence */
+            students_with_evidence: number;
+            /** Title */
+            title: string;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -1969,7 +2649,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": unknown;
+                    "application/json": components["schemas"]["AllocationResponse"];
                 };
             };
             /** @description Unauthorized */
@@ -1992,6 +2672,347 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_route_v1_allocation_proposals_get: {
+        parameters: {
+            query?: {
+                status?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalList"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    refresh_route_v1_allocation_proposals_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalRefresh"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_route_v1_allocation_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationProposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    accept_route_v1_allocation_proposals__proposal_id__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AcceptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationProposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    reject_route_v1_allocation_proposals__proposal_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AllocationProposal"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

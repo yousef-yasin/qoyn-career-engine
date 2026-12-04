@@ -1,6 +1,21 @@
 {
   "components": {
     "schemas": {
+      "AcceptIn": {
+        "additionalProperties": false,
+        "properties": {
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "AcceptIn",
+        "type": "object"
+      },
       "AgentMetrics": {
         "description": "Measured per agent from the call trace of this run.",
         "properties": {
@@ -148,6 +163,587 @@
           "status"
         ],
         "title": "AgentStatus",
+        "type": "object"
+      },
+      "AllocationChecks": {
+        "properties": {
+          "consistent": {
+            "title": "Consistent",
+            "type": "boolean"
+          },
+          "optimum_constraint_violations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Optimum Constraint Violations",
+            "type": "array"
+          },
+          "solver_vs_evaluator": {
+            "additionalProperties": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            "title": "Solver Vs Evaluator",
+            "type": "object"
+          }
+        },
+        "required": [
+          "optimum_constraint_violations",
+          "solver_vs_evaluator",
+          "consistent"
+        ],
+        "title": "AllocationChecks",
+        "type": "object"
+      },
+      "AllocationComparison": {
+        "properties": {
+          "greedy_baseline": {
+            "$ref": "#/components/schemas/AllocationMetrics"
+          },
+          "legacy_assignments": {
+            "$ref": "#/components/schemas/AllocationMetrics"
+          },
+          "optimised": {
+            "$ref": "#/components/schemas/AllocationMetrics"
+          }
+        },
+        "required": [
+          "optimised",
+          "greedy_baseline",
+          "legacy_assignments"
+        ],
+        "title": "AllocationComparison",
+        "type": "object"
+      },
+      "AllocationData": {
+        "properties": {
+          "eligible_students": {
+            "title": "Eligible Students",
+            "type": "integer"
+          },
+          "projects_not_ready": {
+            "items": {
+              "$ref": "#/components/schemas/NotReadyProject"
+            },
+            "title": "Projects Not Ready",
+            "type": "array"
+          },
+          "projects_ready": {
+            "title": "Projects Ready",
+            "type": "integer"
+          },
+          "ready_project_warnings": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectWarnings"
+            },
+            "title": "Ready Project Warnings",
+            "type": "array"
+          },
+          "skill_records": {
+            "title": "Skill Records",
+            "type": "integer"
+          },
+          "student_status_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Student Status Counts",
+            "type": "object"
+          },
+          "students_in_snapshot": {
+            "title": "Students In Snapshot",
+            "type": "integer"
+          },
+          "tasks": {
+            "title": "Tasks",
+            "type": "integer"
+          },
+          "unknown_level_records": {
+            "title": "Unknown Level Records",
+            "type": "integer"
+          },
+          "unverified_records": {
+            "title": "Unverified Records",
+            "type": "integer"
+          },
+          "verified_records": {
+            "title": "Verified Records",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "students_in_snapshot",
+          "eligible_students",
+          "student_status_counts",
+          "skill_records",
+          "verified_records",
+          "unverified_records",
+          "unknown_level_records",
+          "projects_ready",
+          "projects_not_ready",
+          "ready_project_warnings",
+          "tasks"
+        ],
+        "title": "AllocationData",
+        "type": "object"
+      },
+      "AllocationDecision": {
+        "properties": {
+          "final_decision_by": {
+            "const": "company",
+            "title": "Final Decision By",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "status": {
+            "const": "PROPOSAL",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "final_decision_by",
+          "note"
+        ],
+        "title": "AllocationDecision",
+        "type": "object"
+      },
+      "AllocationMetrics": {
+        "properties": {
+          "avg_breadth_pct": {
+            "title": "Avg Breadth Pct",
+            "type": "number"
+          },
+          "constraint_violations": {
+            "title": "Constraint Violations",
+            "type": "integer"
+          },
+          "coverage_points": {
+            "title": "Coverage Points",
+            "type": "integer"
+          },
+          "critical_covered": {
+            "title": "Critical Covered",
+            "type": "integer"
+          },
+          "critical_points": {
+            "title": "Critical Points",
+            "type": "integer"
+          },
+          "critical_total": {
+            "title": "Critical Total",
+            "type": "integer"
+          },
+          "critical_total_ready": {
+            "title": "Critical Total Ready",
+            "type": "integer"
+          },
+          "eligible_students": {
+            "title": "Eligible Students",
+            "type": "integer"
+          },
+          "min_breadth_pct": {
+            "title": "Min Breadth Pct",
+            "type": "number"
+          },
+          "portfolio_breadth_pct": {
+            "title": "Portfolio Breadth Pct",
+            "type": "number"
+          },
+          "projects_ready": {
+            "title": "Projects Ready",
+            "type": "integer"
+          },
+          "projects_staffed": {
+            "title": "Projects Staffed",
+            "type": "integer"
+          },
+          "requirements_covered": {
+            "title": "Requirements Covered",
+            "type": "integer"
+          },
+          "requirements_total": {
+            "title": "Requirements Total",
+            "type": "integer"
+          },
+          "requirements_total_ready": {
+            "title": "Requirements Total Ready",
+            "type": "integer"
+          },
+          "students_on_several_projects": {
+            "title": "Students On Several Projects",
+            "type": "integer"
+          },
+          "students_placed": {
+            "title": "Students Placed",
+            "type": "integer"
+          },
+          "students_total": {
+            "title": "Students Total",
+            "type": "integer"
+          },
+          "violations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Violations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "students_placed",
+          "eligible_students",
+          "students_total",
+          "projects_ready",
+          "projects_staffed",
+          "avg_breadth_pct",
+          "min_breadth_pct",
+          "portfolio_breadth_pct",
+          "coverage_points",
+          "critical_points",
+          "critical_covered",
+          "critical_total",
+          "requirements_covered",
+          "requirements_total",
+          "requirements_total_ready",
+          "critical_total_ready",
+          "students_on_several_projects",
+          "constraint_violations",
+          "violations"
+        ],
+        "title": "AllocationMetrics",
+        "type": "object"
+      },
+      "AllocationModel": {
+        "properties": {
+          "constraints": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "critical": {
+            "title": "Critical",
+            "type": "string"
+          },
+          "fit": {
+            "title": "Fit",
+            "type": "string"
+          },
+          "objective_levels": {
+            "items": {
+              "$ref": "#/components/schemas/ObjectiveLevel"
+            },
+            "title": "Objective Levels",
+            "type": "array"
+          },
+          "solver": {
+            "title": "Solver",
+            "type": "string"
+          },
+          "stage2": {
+            "title": "Stage2",
+            "type": "string"
+          },
+          "variables": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Variables",
+            "type": "array"
+          }
+        },
+        "required": [
+          "solver",
+          "variables",
+          "constraints",
+          "objective_levels",
+          "fit",
+          "stage2",
+          "critical"
+        ],
+        "title": "AllocationModel",
+        "type": "object"
+      },
+      "AllocationProposal": {
+        "properties": {
+          "can_decide": {
+            "title": "Can Decide",
+            "type": "boolean"
+          },
+          "conflicts": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProposalDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/TeamMetrics"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "project_title": {
+            "title": "Project Title",
+            "type": "string"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "snapshot_sha256": {
+            "title": "Snapshot Sha256",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "rejected",
+              "superseded"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "superseded_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Superseded At"
+          },
+          "task_owners": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalTaskOwner"
+            },
+            "title": "Task Owners",
+            "type": "array"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "project_id",
+          "project_title",
+          "version",
+          "status",
+          "run_id",
+          "snapshot_sha256",
+          "created_at",
+          "members",
+          "task_owners",
+          "metrics",
+          "warnings",
+          "conflicts",
+          "can_decide"
+        ],
+        "title": "AllocationProposal",
+        "type": "object"
+      },
+      "AllocationResponse": {
+        "properties": {
+          "checks": {
+            "$ref": "#/components/schemas/AllocationChecks"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/AllocationComparison"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AllocationData"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/AllocationDecision"
+          },
+          "fit_matrix": {
+            "$ref": "#/components/schemas/FitMatrix"
+          },
+          "generated_at": {
+            "title": "Generated At",
+            "type": "string"
+          },
+          "model": {
+            "$ref": "#/components/schemas/AllocationModel"
+          },
+          "not_eligible": {
+            "items": {
+              "$ref": "#/components/schemas/NotEligibleStudent"
+            },
+            "title": "Not Eligible",
+            "type": "array"
+          },
+          "policies": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Policies",
+            "type": "array"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AllocationScope"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "solver": {
+            "$ref": "#/components/schemas/SolverInfo"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/ProposedTeam"
+            },
+            "title": "Teams",
+            "type": "array"
+          },
+          "unplaced": {
+            "items": {
+              "$ref": "#/components/schemas/UnplacedStudent"
+            },
+            "title": "Unplaced",
+            "type": "array"
+          },
+          "unstaffed_projects": {
+            "items": {
+              "$ref": "#/components/schemas/UnstaffedProject"
+            },
+            "title": "Unstaffed Projects",
+            "type": "array"
+          }
+        },
+        "required": [
+          "generated_at",
+          "source",
+          "policies",
+          "decision",
+          "data",
+          "model",
+          "solver",
+          "teams",
+          "unplaced",
+          "not_eligible",
+          "unstaffed_projects",
+          "fit_matrix",
+          "comparison",
+          "checks"
+        ],
+        "title": "AllocationResponse",
+        "type": "object"
+      },
+      "AllocationScope": {
+        "description": "What the caller may see. Filtering is done by the server before the response is built.",
+        "properties": {
+          "locked_projects": {
+            "title": "Locked Projects",
+            "type": "integer"
+          },
+          "locked_students": {
+            "title": "Locked Students",
+            "type": "integer"
+          },
+          "organization_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Organization Id"
+          },
+          "project_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Project Ids",
+            "type": "array"
+          },
+          "redacted": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Redacted",
+            "type": "array"
+          },
+          "viewer_role": {
+            "enum": [
+              "admin",
+              "company"
+            ],
+            "title": "Viewer Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewer_role",
+          "project_ids",
+          "locked_projects",
+          "locked_students",
+          "redacted"
+        ],
+        "title": "AllocationScope",
         "type": "object"
       },
       "AnalysisRun": {
@@ -895,6 +1491,90 @@
         "title": "Evidence",
         "type": "object"
       },
+      "EvidenceRecordOut": {
+        "properties": {
+          "legacy_skill": {
+            "title": "Legacy Skill",
+            "type": "string"
+          },
+          "level": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Level"
+          },
+          "skill_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Skill Id"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "verification": {
+            "enum": [
+              "verified",
+              "unverified"
+            ],
+            "title": "Verification",
+            "type": "string"
+          }
+        },
+        "required": [
+          "legacy_skill",
+          "source",
+          "verification"
+        ],
+        "title": "EvidenceRecordOut",
+        "type": "object"
+      },
+      "FitMatrix": {
+        "properties": {
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectRef"
+            },
+            "title": "Projects",
+            "type": "array"
+          },
+          "scores": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Scores",
+            "type": "array"
+          },
+          "students": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Students",
+            "type": "array"
+          }
+        },
+        "required": [
+          "students",
+          "projects",
+          "scores"
+        ],
+        "title": "FitMatrix",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -984,6 +1664,57 @@
         "title": "LinkedRequirement",
         "type": "object"
       },
+      "MatchedRequirement": {
+        "properties": {
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "proficiency": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "unknown"
+            ],
+            "title": "Proficiency",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/EvidenceRecordOut"
+            },
+            "title": "Records",
+            "type": "array"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "verified",
+              "unverified"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "requirement",
+          "weight",
+          "critical",
+          "state",
+          "proficiency",
+          "records"
+        ],
+        "title": "MatchedRequirement",
+        "type": "object"
+      },
       "MatchedSkill": {
         "properties": {
           "label": {
@@ -1000,6 +1731,71 @@
           "verified"
         ],
         "title": "MatchedSkill",
+        "type": "object"
+      },
+      "MemberFit": {
+        "properties": {
+          "known_level_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Level Avg"
+          },
+          "known_level_matches": {
+            "title": "Known Level Matches",
+            "type": "integer"
+          },
+          "matched": {
+            "items": {
+              "$ref": "#/components/schemas/MatchedRequirement"
+            },
+            "title": "Matched",
+            "type": "array"
+          },
+          "related": {
+            "items": {
+              "$ref": "#/components/schemas/RelatedHint"
+            },
+            "title": "Related",
+            "type": "array"
+          },
+          "role_alignment": {
+            "enum": [
+              "match",
+              "mismatch",
+              "unknown"
+            ],
+            "title": "Role Alignment",
+            "type": "string"
+          },
+          "score": {
+            "title": "Score",
+            "type": "number"
+          },
+          "unknown_level_matches": {
+            "title": "Unknown Level Matches",
+            "type": "integer"
+          },
+          "verified_matches": {
+            "title": "Verified Matches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "score",
+          "matched",
+          "related",
+          "verified_matches",
+          "known_level_matches",
+          "unknown_level_matches",
+          "role_alignment"
+        ],
+        "title": "MemberFit",
         "type": "object"
       },
       "Milestone": {
@@ -1054,6 +1850,125 @@
           "title"
         ],
         "title": "Milestone",
+        "type": "object"
+      },
+      "NotEligibleStudent": {
+        "properties": {
+          "code": {
+            "enum": [
+              "NO_MATCHING_EVIDENCE",
+              "ROLE_ONLY_NO_EVIDENCE",
+              "NO_PROFILE_DATA"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "related_hints": {
+            "items": {
+              "$ref": "#/components/schemas/RelatedHint"
+            },
+            "title": "Related Hints",
+            "type": "array"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "skill_records": {
+            "title": "Skill Records",
+            "type": "integer"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "student_id",
+          "code",
+          "reason",
+          "roles",
+          "skill_records",
+          "related_hints"
+        ],
+        "title": "NotEligibleStudent",
+        "type": "object"
+      },
+      "NotReadyProject": {
+        "properties": {
+          "codes": {
+            "items": {
+              "enum": [
+                "ORPHAN_TASKS",
+                "PROJECT_DRAFT",
+                "NO_TASKS",
+                "NO_SKILL_REQUIREMENTS",
+                "TOO_FEW_TASKS"
+              ],
+              "type": "string"
+            },
+            "title": "Codes",
+            "type": "array"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "title",
+          "codes",
+          "reasons"
+        ],
+        "title": "NotReadyProject",
+        "type": "object"
+      },
+      "ObjectiveLevel": {
+        "properties": {
+          "meaning": {
+            "title": "Meaning",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "meaning"
+        ],
+        "title": "ObjectiveLevel",
         "type": "object"
       },
       "OccupationMatch": {
@@ -1929,6 +2844,333 @@
         "title": "ProjectPlan",
         "type": "object"
       },
+      "ProjectRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "ProjectRef",
+        "type": "object"
+      },
+      "ProjectWarnings": {
+        "properties": {
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_id",
+          "title",
+          "warnings"
+        ],
+        "title": "ProjectWarnings",
+        "type": "object"
+      },
+      "ProposalDecision": {
+        "properties": {
+          "decided_at": {
+            "title": "Decided At",
+            "type": "string"
+          },
+          "decided_by": {
+            "title": "Decided By",
+            "type": "string"
+          },
+          "decided_by_user_id": {
+            "title": "Decided By User Id",
+            "type": "integer"
+          },
+          "decision": {
+            "enum": [
+              "accepted",
+              "rejected"
+            ],
+            "title": "Decision",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "integer"
+          },
+          "rejection_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rejection Reason"
+          }
+        },
+        "required": [
+          "decision",
+          "decided_by_user_id",
+          "decided_by",
+          "organization_id",
+          "decided_at"
+        ],
+        "title": "ProposalDecision",
+        "type": "object"
+      },
+      "ProposalEvidence": {
+        "properties": {
+          "proficiency": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "unknown"
+            ],
+            "title": "Proficiency",
+            "type": "string"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "verified",
+              "unverified"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement",
+          "state",
+          "proficiency"
+        ],
+        "title": "ProposalEvidence",
+        "type": "object"
+      },
+      "ProposalList": {
+        "properties": {
+          "proposals": {
+            "items": {
+              "$ref": "#/components/schemas/AllocationProposal"
+            },
+            "title": "Proposals",
+            "type": "array"
+          },
+          "unlinked_project_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Unlinked Project Ids",
+            "type": "array"
+          },
+          "viewer_role": {
+            "title": "Viewer Role",
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewer_role",
+          "proposals",
+          "unlinked_project_ids"
+        ],
+        "title": "ProposalList",
+        "type": "object"
+      },
+      "ProposalMember": {
+        "properties": {
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalEvidence"
+            },
+            "title": "Evidence",
+            "type": "array"
+          },
+          "fit_score": {
+            "title": "Fit Score",
+            "type": "number"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "student_id",
+          "fit_score",
+          "evidence"
+        ],
+        "title": "ProposalMember",
+        "type": "object"
+      },
+      "ProposalRefresh": {
+        "properties": {
+          "created": {
+            "title": "Created",
+            "type": "integer"
+          },
+          "locked_projects": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Locked Projects",
+            "type": "array"
+          },
+          "locked_students": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Locked Students",
+            "type": "array"
+          },
+          "run_id": {
+            "title": "Run Id",
+            "type": "integer"
+          },
+          "snapshot_sha256": {
+            "title": "Snapshot Sha256",
+            "type": "string"
+          },
+          "solver_status": {
+            "title": "Solver Status",
+            "type": "string"
+          },
+          "superseded": {
+            "title": "Superseded",
+            "type": "integer"
+          },
+          "unchanged": {
+            "title": "Unchanged",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "run_id",
+          "snapshot_sha256",
+          "solver_status",
+          "created",
+          "superseded",
+          "unchanged",
+          "locked_projects",
+          "locked_students"
+        ],
+        "title": "ProposalRefresh",
+        "type": "object"
+      },
+      "ProposalTaskOwner": {
+        "properties": {
+          "has_evidence": {
+            "title": "Has Evidence",
+            "type": "boolean"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "integer"
+          },
+          "task_code": {
+            "title": "Task Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_code",
+          "student_id",
+          "has_evidence"
+        ],
+        "title": "ProposalTaskOwner",
+        "type": "object"
+      },
+      "ProposedTeam": {
+        "properties": {
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMember"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/TeamMetrics"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "requirements": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRequirement"
+            },
+            "title": "Requirements",
+            "type": "array"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          },
+          "task_count": {
+            "title": "Task Count",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "$ref": "#/components/schemas/TeamTask"
+            },
+            "title": "Tasks",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "project_id",
+          "title",
+          "task_count",
+          "warnings",
+          "metrics",
+          "requirements",
+          "tasks",
+          "members"
+        ],
+        "title": "ProposedTeam",
+        "type": "object"
+      },
       "Question": {
         "properties": {
           "blocking": {
@@ -2150,6 +3392,60 @@
         "title": "RecommendResponse",
         "type": "object"
       },
+      "RejectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "version": {
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "RejectIn",
+        "type": "object"
+      },
+      "RelatedHint": {
+        "properties": {
+          "legacy_skill": {
+            "title": "Legacy Skill",
+            "type": "string"
+          },
+          "match": {
+            "enum": [
+              "broader",
+              "related"
+            ],
+            "title": "Match",
+            "type": "string"
+          },
+          "requirement": {
+            "title": "Requirement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requirement",
+          "legacy_skill",
+          "match"
+        ],
+        "title": "RelatedHint",
+        "type": "object"
+      },
       "RequiredSkill": {
         "properties": {
           "esco_label": {
@@ -2281,6 +3577,39 @@
           "status"
         ],
         "title": "Requirement",
+        "type": "object"
+      },
+      "RequirementHolder": {
+        "properties": {
+          "proficiency": {
+            "enum": [
+              "beginner",
+              "intermediate",
+              "advanced",
+              "unknown"
+            ],
+            "title": "Proficiency",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "verified",
+              "unverified"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "student_id",
+          "state",
+          "proficiency"
+        ],
+        "title": "RequirementHolder",
         "type": "object"
       },
       "ReviewIn": {
@@ -2480,6 +3809,60 @@
           "source"
         ],
         "title": "SkillEvidenceItem",
+        "type": "object"
+      },
+      "SolverInfo": {
+        "properties": {
+          "all_pairs": {
+            "title": "All Pairs",
+            "type": "integer"
+          },
+          "constraints": {
+            "title": "Constraints",
+            "type": "integer"
+          },
+          "eligible_pairs": {
+            "title": "Eligible Pairs",
+            "type": "integer"
+          },
+          "level_status": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "Level Status",
+            "type": "object"
+          },
+          "levels": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Levels",
+            "type": "object"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "variables": {
+            "title": "Variables",
+            "type": "integer"
+          },
+          "wall_s": {
+            "title": "Wall S",
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "levels",
+          "level_status",
+          "wall_s",
+          "variables",
+          "constraints",
+          "eligible_pairs",
+          "all_pairs"
+        ],
+        "title": "SolverInfo",
         "type": "object"
       },
       "StudentCareer": {
@@ -3108,6 +4491,346 @@
         "title": "TaskRecommendation",
         "type": "object"
       },
+      "TeamMember": {
+        "properties": {
+          "fit": {
+            "$ref": "#/components/schemas/MemberFit"
+          },
+          "major": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Major"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Roles",
+            "type": "array"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "integer"
+          },
+          "tasks": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Tasks",
+            "type": "array"
+          }
+        },
+        "required": [
+          "student_id",
+          "roles",
+          "fit",
+          "tasks"
+        ],
+        "title": "TeamMember",
+        "type": "object"
+      },
+      "TeamMetrics": {
+        "properties": {
+          "breadth_pct": {
+            "title": "Breadth Pct",
+            "type": "number"
+          },
+          "coverage_points": {
+            "title": "Coverage Points",
+            "type": "integer"
+          },
+          "critical_covered": {
+            "title": "Critical Covered",
+            "type": "integer"
+          },
+          "critical_no_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Critical No Evidence",
+            "type": "array"
+          },
+          "critical_points": {
+            "title": "Critical Points",
+            "type": "integer"
+          },
+          "critical_total": {
+            "title": "Critical Total",
+            "type": "integer"
+          },
+          "known_level_avg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Level Avg"
+          },
+          "known_level_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Known Level Share Pct"
+          },
+          "no_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Evidence",
+            "type": "array"
+          },
+          "no_evidence_in_pool": {
+            "items": {
+              "type": "string"
+            },
+            "title": "No Evidence In Pool",
+            "type": "array"
+          },
+          "requirements_covered": {
+            "title": "Requirements Covered",
+            "type": "integer"
+          },
+          "requirements_total": {
+            "title": "Requirements Total",
+            "type": "integer"
+          },
+          "verified_share_pct": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Share Pct"
+          }
+        },
+        "required": [
+          "breadth_pct",
+          "coverage_points",
+          "critical_points",
+          "requirements_total",
+          "requirements_covered",
+          "critical_total",
+          "critical_covered",
+          "no_evidence",
+          "critical_no_evidence",
+          "no_evidence_in_pool"
+        ],
+        "title": "TeamMetrics",
+        "type": "object"
+      },
+      "TeamRequirement": {
+        "properties": {
+          "best_known_level": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Best Known Level"
+          },
+          "critical": {
+            "title": "Critical",
+            "type": "boolean"
+          },
+          "holders": {
+            "items": {
+              "$ref": "#/components/schemas/RequirementHolder"
+            },
+            "title": "Holders",
+            "type": "array"
+          },
+          "pool_has_evidence": {
+            "title": "Pool Has Evidence",
+            "type": "boolean"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "verified",
+              "unverified",
+              "no_recorded_evidence"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "weight": {
+            "title": "Weight",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "skill",
+          "weight",
+          "critical",
+          "holders",
+          "status",
+          "pool_has_evidence"
+        ],
+        "title": "TeamRequirement",
+        "type": "object"
+      },
+      "TeamTask": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "owner": {
+            "title": "Owner",
+            "type": "integer"
+          },
+          "owner_evidence": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Owner Evidence",
+            "type": "array"
+          },
+          "owner_has_evidence": {
+            "title": "Owner Has Evidence",
+            "type": "boolean"
+          },
+          "owner_role_aligned": {
+            "title": "Owner Role Aligned",
+            "type": "boolean"
+          },
+          "skills": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Skills",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "skills",
+          "owner",
+          "owner_evidence",
+          "owner_has_evidence",
+          "owner_role_aligned"
+        ],
+        "title": "TeamTask",
+        "type": "object"
+      },
+      "UnplacedStudent": {
+        "properties": {
+          "best_fit": {
+            "title": "Best Fit",
+            "type": "number"
+          },
+          "best_projects": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Best Projects",
+            "type": "array"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "eligible_projects": {
+            "title": "Eligible Projects",
+            "type": "integer"
+          },
+          "forced_status": {
+            "title": "Forced Status",
+            "type": "string"
+          },
+          "forced_teams": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Forced Teams",
+            "type": "object"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "student_id": {
+            "title": "Student Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "student_id",
+          "best_fit",
+          "best_projects",
+          "eligible_projects",
+          "forced_status",
+          "forced_teams",
+          "code",
+          "reason"
+        ],
+        "title": "UnplacedStudent",
+        "type": "object"
+      },
+      "UnstaffedProject": {
+        "properties": {
+          "code": {
+            "enum": [
+              "TOO_FEW_STUDENTS_WITH_EVIDENCE",
+              "DUPLICATE_TITLE_STAFFED",
+              "STUDENTS_PROPOSED_ELSEWHERE"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "students_with_evidence": {
+            "title": "Students With Evidence",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "project_id",
+          "title",
+          "code",
+          "reason",
+          "students_with_evidence"
+        ],
+        "title": "UnstaffedProject",
+        "type": "object"
+      },
       "ValidationError": {
         "properties": {
           "ctx": {
@@ -3191,7 +4914,9 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationResponse"
+                }
               }
             },
             "description": "Successful Response"
@@ -3232,7 +4957,458 @@
             "HTTPBearer": []
           }
         ],
-        "summary": "Optimised student-to-project team allocation (OR-Tools CP-SAT) over the legacy QOYN data",
+        "summary": "Proposed student-to-project teams (OR-Tools CP-SAT) over recorded skill evidence; the company decides",
+        "tags": [
+          "allocation"
+        ]
+      }
+    },
+    "/v1/allocation/proposals": {
+      "get": {
+        "operationId": "list_route_v1_allocation_proposals_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Team proposals of the caller's organisation (admin: all, incl. projects not linked to a company)",
+        "tags": [
+          "allocation"
+        ]
+      }
+    },
+    "/v1/allocation/proposals/refresh": {
+      "post": {
+        "operationId": "refresh_route_v1_allocation_proposals_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalRefresh"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Re-run the optimizer (excluding accepted teams) and store the result as pending proposals",
+        "tags": [
+          "allocation"
+        ]
+      }
+    },
+    "/v1/allocation/proposals/{proposal_id}": {
+      "get": {
+        "operationId": "get_route_v1_allocation_proposals__proposal_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "One team proposal",
+        "tags": [
+          "allocation"
+        ]
+      }
+    },
+    "/v1/allocation/proposals/{proposal_id}/accept": {
+      "post": {
+        "operationId": "accept_route_v1_allocation_proposals__proposal_id__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Company accepts the proposed team (final; requires the current version and unchanged snapshot)",
+        "tags": [
+          "allocation"
+        ]
+      }
+    },
+    "/v1/allocation/proposals/{proposal_id}/reject": {
+      "post": {
+        "operationId": "reject_route_v1_allocation_proposals__proposal_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "title": "Proposal Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllocationProposal"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Company rejects the proposed team, with an optional reason (final)",
         "tags": [
           "allocation"
         ]

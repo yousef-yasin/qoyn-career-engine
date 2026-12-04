@@ -96,10 +96,40 @@ Portal errors use the same body as the engine routes: `{"error": "<CODE>", "deta
 ## Team allocation (`/v1/allocation`)
 | Method | Path | Role | Purpose |
 |---|---|---|---|
-| GET | `/v1/allocation` | company, admin | CP-SAT student-to-project team allocation over the anonymised legacy snapshot: teams, fit matrix, solver status, baseline comparison, unplaced students with counterfactual re-solves. 404 `LEGACY_SNAPSHOT_MISSING` when the snapshot file is absent. |
+| GET | `/v1/allocation` | company, admin | Proposed student-to-project teams (CP-SAT, lexicographic) over recorded skill evidence in the anonymised legacy snapshot: teams with per-requirement evidence state (verified / unverified / no recorded evidence), task owners, fit matrix, solver levels, baseline comparison, project readiness codes, non-eligible students and unplaced students with counterfactual re-solves. 404 `LEGACY_SNAPSHOT_MISSING` when the snapshot file is absent. |
 
-The 200 body is not yet a typed model in `qoyn_shared` (the OpenAPI schema is `{}`); its shape is the
-`Result` type in `apps/frontend/src/allocation.ts`.
+The 200 body is `AllocationResponse` (`qoyn_shared.allocation`). It is a **proposal**
+(`decision.status = "PROPOSAL"`, `decision.final_decision_by = "company"`); nothing is assigned by this endpoint.
+Evidence policies are returned in `policies`: unverified records count but stay labelled, unknown proficiency is
+never given a level, a missing record is "no recorded evidence", and a role alone is never skill evidence.
+
+Access is filtered **on the server** (`scope` in the response says what was withheld). Admin: the full analysis.
+Company: only legacy projects linked to its organisation, their proposed teams, and students with recorded evidence
+for those projects; unplaced/non-eligible student lists, violation details and other organisations' projects are
+withheld, and warnings never name other projects. Only portfolio-wide aggregate counts remain. Students: 403.
+Accepted teams (projects and their students) are excluded from the analysis and from every later proposal.
+
+### Company review of proposals (`/v1/allocation/proposals`)
+| Method | Path | Role | Purpose |
+|---|---|---|---|
+| POST | `/v1/allocation/proposals/refresh` | company, admin | Re-run the optimizer on the snapshot **minus accepted teams** and store the result as versioned pending proposals (`ProposalRefresh`). |
+| GET | `/v1/allocation/proposals?status=` | company, admin | `ProposalList`: a company sees only proposals for legacy projects linked to its organisation; an admin sees all, plus `unlinked_project_ids`. |
+| GET | `/v1/allocation/proposals/{id}` | company, admin | One `AllocationProposal` (404 `PROPOSAL_NOT_FOUND` outside the caller's organisation). |
+| POST | `/v1/allocation/proposals/{id}/accept` | company (owning organisation) | Body `AcceptIn {version}`. Final. |
+| POST | `/v1/allocation/proposals/{id}/reject` | company (owning organisation) | Body `RejectIn {version, reason?}` (reason <= 2000 chars). Final. |
+
+Ownership: legacy projects carry no owner in the snapshot, so an admin records it:
+`python -m qoyn_backend.admin link-legacy-project --project <legacy id> --org <organisation id>`.
+
+Status transitions: `pending -> accepted | rejected` (company decision, stored with user, organisation, UTC time and
+optional reason, plus an `audit_log` row); `pending -> superseded` (a refresh proposes a different team for the
+project, the project is no longer proposed, or the snapshot changed). `accepted`, `rejected` and `superseded` are
+final. At most one pending and one accepted proposal per project (database constraints). A rejected team is not
+re-proposed for the same snapshot; an accepted team and its students are excluded from later runs.
+
+Errors: 403 `FORBIDDEN_ROLE` (students; admins never decide), 404 `PROPOSAL_NOT_FOUND`,
+409 `PROPOSAL_ALREADY_DECIDED`, 409 `PROPOSAL_STALE` (version differs, superseded, or the snapshot changed or is
+missing at acceptance), 409 `STUDENT_ALREADY_ACCEPTED` (a member is in an accepted team of another project).
 
 ## Errors
 | Status | Body | When |

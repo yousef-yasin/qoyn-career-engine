@@ -53,13 +53,15 @@ cd apps/frontend && npm install && cd ../..
 The engine loads on the first API request (ESCO + embedding model; about a minute), or at startup
 with `QOYN_ENGINE_PRELOAD=1`.
 
-**Team allocation** (`GET /v1/allocation`, company or admin token) assigns students from the legacy
-QOYN database to project teams with OR-Tools CP-SAT (`packages/project-intelligence/src/qoyn_projects/allocation.py`;
+**Team allocation** (`GET /v1/allocation`, company or admin token) proposes project teams from the
+recorded skill evidence of legacy QOYN students (the company makes the final decision) with OR-Tools CP-SAT (`packages/project-intelligence/src/qoyn_projects/allocation.py`;
 OR-Tools is installed with `packages/project-intelligence`). It is deterministic and uses no LLM. It reads an
 anonymised snapshot of the legacy database that is **not in the repository** (student data):
 `../.qoyn-data/legacy/allocation_snapshot.json` next to the repository, or the path in `QOYN_LEGACY_SNAPSHOT`.
 Without it the endpoint returns 404 `LEGACY_SNAPSHOT_MISSING`. Offline run:
-`python -m qoyn_projects.allocation [snapshot.json] [out.json]`.
+`python -m qoyn_projects.allocation [snapshot.json] [out.json]`. Companies review the proposals on the same page (Accept /
+Reject, stored in the QOYN database with a version); link a legacy project to a company first with
+`python -m qoyn_backend.admin link-legacy-project --project <id> --org <id>` (see docs/API_CONTRACTS.md).
 
 ## Test
 ```bash

@@ -11,3 +11,4 @@ __all__ = ["API_VERSION", "AnalyzeRequest", "AnalyzeResponse", "AnswerLevel", "C
 
 
 from . import projects  # noqa: E402,F401  (Company/Student Portal contracts)
+from . import allocation  # noqa: E402,F401  (GET /v1/allocation contract)

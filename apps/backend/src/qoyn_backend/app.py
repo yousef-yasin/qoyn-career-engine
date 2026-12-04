@@ -18,6 +18,7 @@ from qoyn_shared import (API_VERSION, AnalyzeRequest, AnalyzeResponse, ErrorResp
                          ProfileRequest, ProfileSkillsResponse, RecommendRequest, RecommendResponse)
 
 from . import __version__
+from .allocation_api import router as allocation_router
 from .auth import Principal, require_role
 from .db import Database
 from .portal_api import PortalState, co, st, workflow_error_handler
@@ -77,22 +78,7 @@ def create_app(service: Optional[EngineService] = None, portal: Optional[PortalS
     def analyze(req: AnalyzeRequest):
         return svc.analyze(req.occupation_uri, req.text, req.declared_skills, req.lang)
 
-    _alloc_cache: dict = {}
-
-    @app.get(f"/{API_VERSION}/allocation", tags=["allocation"],
-             responses={401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}, 404: {"model": ErrorResponse}},
-             summary="Optimised student-to-project team allocation (OR-Tools CP-SAT) over the legacy QOYN data")
-    def allocation(_p: Principal = Depends(require_role("company", "admin"))):   # student data: never public
-        from qoyn_projects import allocation as AL   # lazy: OR-Tools is only loaded when this route is used
-        path = AL.DEFAULT_SNAPSHOT
-        if not path.exists():
-            return JSONResponse(status_code=404, content={"error": "LEGACY_SNAPSHOT_MISSING", "detail": path.name})
-        key = (str(path), path.stat().st_mtime)
-        if key not in _alloc_cache:                  # deterministic: same snapshot -> same result
-            _alloc_cache.clear()
-            _alloc_cache[key] = AL.run(path)
-        return _alloc_cache[key]
-
+    app.include_router(allocation_router)          # /v1/allocation + company review of proposals
     app.include_router(co)
     app.include_router(st)
     return app

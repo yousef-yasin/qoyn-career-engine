@@ -28,10 +28,10 @@ def test_unrecognised_level_is_unknown_and_raw_value_kept():
     assert rec.proficiency is Proficiency.UNKNOWN and rec.level_raw == "Expert-ish"
 
 
-def test_scoring_of_unknown_level_is_an_explicit_named_assumption():
+def test_unknown_level_has_no_numeric_score():
     unknown = E.summarize([E.normalize_record(7, row("Python", None))])
-    assert E.scoring_level(unknown) == E.UNKNOWN_LEVEL_SCORING_ASSUMPTION
-    assert unknown.best_known is None                                     # the record itself stays unknown
+    assert unknown.best_known is None and Proficiency.UNKNOWN not in E.PROFICIENCY_SCORE
+    assert not hasattr(E, "UNKNOWN_LEVEL_SCORING_ASSUMPTION") and not hasattr(E, "scoring_level")
 
 
 # ------------------------------------------------------------------ verification
@@ -62,9 +62,9 @@ def test_student_without_rows_has_no_evidence_even_with_a_role():
     """Roles are not evidence: the model only reads skill rows (allocation maps a role-only student to {})."""
     from qoyn_projects import allocation as AL
     data = AL.map_snapshot(json.loads(FIXTURE.read_text("utf-8")))
-    role_only = next(s for s in data["students"] if s["profile"].student_id == 101)
+    role_only = next(s for s in data["students"] if s["id"] == 101)
     assert role_only["profile"].declared_role_key == "fullstack"
-    assert role_only["evidence"] == {} and role_only["levels"] == {}
+    assert role_only["evidence"] == {} and role_only["status"] == "ROLE_ONLY_NO_EVIDENCE"
 
 
 # ------------------------------------------------------------------ identity and source preservation
@@ -87,12 +87,11 @@ def test_multiple_records_for_one_skill_are_all_kept_and_summarised():
     assert s.best_known is Proficiency.ADVANCED and s.has_unknown_level is True
     assert s.state is EvidenceState.UNVERIFIED
     assert {r.source for r in s.records} == {"keyword", "profile_wizard", "phase3_task_1"}
-    assert E.scoring_level(s) == 100
 
 
 def test_unknown_level_never_lowers_a_recorded_level():
     s = E.summarize([E.normalize_record(7, row("SQL", None)), E.normalize_record(7, row("SQL", "Intermediate"))])
-    assert E.scoring_level(s) == 75
+    assert s.best_known is Proficiency.INTERMEDIATE and s.has_unknown_level is True
 
 
 # ------------------------------------------------------------------ determinism
@@ -106,15 +105,12 @@ def test_normalization_is_deterministic_and_order_independent():
     assert [r.source for r in a["name:react"].records] == ["keyword", "profile_wizard"]
 
 
-# ------------------------------------------------------------------ backward compatibility with the optimiser
-def test_optimiser_levels_are_unchanged_by_the_evidence_model():
-    """levels must equal the previous rule: max over rows of LEVEL.get(level.lower(), 50)."""
+# ------------------------------------------------------------------ allocation uses evidence, never an assumed level
+def test_allocation_never_assigns_a_level_to_unknown_proficiency():
     from qoyn_projects import allocation as AL
-    snap = json.loads(FIXTURE.read_text("utf-8"))
-    data = AL.map_snapshot(snap)
-    for st in data["students"]:
-        old = {}
-        for r in st["rows"]:
-            k = AL.skill_key(r["skill"])
-            old[k] = max(old.get(k, 0), AL.LEVEL.get((r.get("level") or "").lower(), 50))
-        assert st["levels"] == old
+    data = AL.map_snapshot(json.loads(FIXTURE.read_text("utf-8")))
+    s105 = next(s for s in data["students"] if s["id"] == 105)          # Python, keyword source, no level
+    p2 = next(p for p in data["projects"] if p["id"] == 2)
+    m = AL.fit(s105, p2, data)["matched"][0]
+    assert m["proficiency"] == "unknown" and m["records"][0]["level"] is None
+    assert not hasattr(AL, "UNKNOWN_LEVEL_SCORING_ASSUMPTION")

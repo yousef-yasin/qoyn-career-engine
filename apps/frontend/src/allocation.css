@@ -46,3 +46,13 @@ details.why li { margin: 4px 0; }
 .tradeoff { color: #9a4a00; }
 ul.unplaced li { margin: 6px 0; }
 ul.unplaced li > div { margin-left: 4px; }
+.ev { display: inline-block; font-size: 0.7rem; font-weight: 600; border-radius: 4px; padding: 0 5px; white-space: nowrap; vertical-align: 1px; }
+.ev-verified { background: #dff3e5; color: #1f6b3a; }
+.ev-unverified { background: #fff4d6; color: #7a5a00; border: 1px dashed #d9b54a; }
+.ev-none { background: #f1f2f5; color: #5b6475; }
+ul.skills-cov li { grid-template-columns: minmax(140px, 240px) auto 1fr; }
+.decision { border-color: #f0c78f; background: #fffaf2; }
+.review-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; margin-top: 6px; }
+.review-actions textarea { flex: 1 1 220px; min-width: 0; font: inherit; }
+.review-actions button.accept { background: #1f6b3a; color: #fff; }
+.review-actions button.reject { background: #fff; color: #9a4a00; border: 1px solid #e7c7ad; }

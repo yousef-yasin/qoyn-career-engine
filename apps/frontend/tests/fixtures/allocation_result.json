@@ -1,0 +1,877 @@
+{
+ "generated_at": "2000-01-01T00:00:00",
+ "source": "allocation_synthetic.json",
+ "policies": [
+  "A recorded skill counts as evidence whether verified or not; its verification status is always shown.",
+  "Unknown proficiency is never given an assumed level: coverage counts evidence presence only; proficiency is reported for known levels only.",
+  "No skill record means no recorded evidence, not that the student lacks the skill.",
+  "A declared role or learning path is not skill evidence; it is only used to break ties.",
+  "Evidence must name the requirement exactly or more specifically; broader or loosely related names are shown as hints and not counted.",
+  "The allocation is a proposal. The company makes the final project acceptance decision."
+ ],
+ "decision": {
+  "status": "PROPOSAL",
+  "final_decision_by": "company",
+  "note": "Proposed teams only. Nothing is assigned until the company accepts a team for its project."
+ },
+ "data": {
+  "students_in_snapshot": 10,
+  "eligible_students": 8,
+  "student_status_counts": {
+   "ELIGIBLE": 8,
+   "NO_MATCHING_EVIDENCE": 0,
+   "ROLE_ONLY_NO_EVIDENCE": 1,
+   "NO_PROFILE_DATA": 1
+  },
+  "skill_records": 9,
+  "verified_records": 0,
+  "unverified_records": 9,
+  "unknown_level_records": 1,
+  "projects_ready": 3,
+  "projects_not_ready": [
+   {
+    "project_id": 4,
+    "title": "Synthetic Draft Project",
+    "status": "DRAFT",
+    "codes": [
+     "PROJECT_DRAFT",
+     "TOO_FEW_TASKS"
+    ],
+    "reasons": [
+     "project status is DRAFT",
+     "fewer than 2 tasks: a team of 2 cannot each own a task"
+    ]
+   },
+   {
+    "project_id": 5,
+    "title": "Synthetic Project Without Skills",
+    "status": "PUBLISHED",
+    "codes": [
+     "NO_SKILL_REQUIREMENTS"
+    ],
+    "reasons": [
+     "no task lists a required skill"
+    ]
+   },
+   {
+    "project_id": 99,
+    "title": "",
+    "status": null,
+    "codes": [
+     "ORPHAN_TASKS"
+    ],
+    "reasons": [
+     "tasks reference a project that does not exist in the snapshot"
+    ]
+   }
+  ],
+  "ready_project_warnings": [
+   {
+    "project_id": 1,
+    "title": "Synthetic Web App",
+    "warnings": [
+     "1 task assignments already exist in the legacy data"
+    ]
+   },
+   {
+    "project_id": 3,
+    "title": "Synthetic Ops Platform",
+    "warnings": [
+     "1 task assignments already exist in the legacy data"
+    ]
+   }
+  ],
+  "tasks": 10
+ },
+ "model": {
+  "solver": "OR-Tools CP-SAT, lexicographic (one level at a time, each level locked before the next), single worker, seed 7",
+  "variables": [
+   "x[i,p] in {0,1}: eligible student i joins ready project p (only pairs with evidence fit > 0)",
+   "y[p] in {0,1}: project p is staffed",
+   "c[p,s] in {0,1}: requirement s of p is covered by a member's recorded evidence (only where some eligible student has evidence)",
+   "breadth[p] in 0..100: covered requirement weight / total weight of p (%)",
+   "min_breadth: weakest staffed team"
+  ],
+  "constraints": [
+   "sum_p x[i,p] <= 1 (one team per student)",
+   "2*y[p] <= sum_i x[i,p] <= min(4, #tasks_p)*y[p] (team size)",
+   "x[i,p] => y[p]",
+   "at most one staffed project per duplicate title",
+   "c[p,s] <= sum of x[i,p] over students with evidence for s;  c[p,s] <= y[p]",
+   "breadth[p]*W_p <= 100*sum_s w_s*c[p,s];  min_breadth <= breadth[p] + 100*(1-y[p])"
+  ],
+  "objective_levels": [
+   {
+    "name": "critical_points",
+    "meaning": "covered critical requirement weight (critical = needed by 2+ tasks or project weight 2+)"
+   },
+   {
+    "name": "coverage_points",
+    "meaning": "evidence coverage points: sum over staffed projects of 1000 x covered requirement weight / total weight"
+   },
+   {
+    "name": "students_placed",
+    "meaning": "eligible students placed"
+   },
+   {
+    "name": "min_breadth",
+    "meaning": "weakest staffed team's evidence breadth (%)"
+   },
+   {
+    "name": "tie_break",
+    "meaning": "tie-break: verified evidence (x100), known proficiency (x10), role alignment (x1)"
+   },
+   {
+    "name": "stable_order",
+    "meaning": "final documented tie-break between otherwise identical proposals: lower legacy student id first (not a merit judgement)"
+   }
+  ],
+  "fit": "fit[i,p] = 100 * (weight of p's requirements with recorded evidence of i) / (total requirement weight of p). Proficiency, verification and role are shown separately and are not part of fit.",
+  "stage2": "per team: every task exactly one owner, every member >= 1 task; maximise tasks whose owner has evidence, then evidence matches, then minimise peak load, then role alignment",
+  "critical": "critical requirement = needed by 2 or more tasks, or project skill weight 2 or more"
+ },
+ "solver": {
+  "status": "OPTIMAL",
+  "levels": {
+   "critical_points": 4,
+   "coverage_points": 1100,
+   "students_placed": 6,
+   "min_breadth": 50,
+   "tie_break": 66,
+   "stable_order": 23
+  },
+  "level_status": {
+   "critical_points": "OPTIMAL",
+   "coverage_points": "OPTIMAL",
+   "students_placed": "OPTIMAL",
+   "min_breadth": "OPTIMAL",
+   "tie_break": "OPTIMAL",
+   "stable_order": "OPTIMAL"
+  },
+  "wall_s": 0.0,
+  "variables": 18,
+  "constraints": 40,
+  "eligible_pairs": 8,
+  "all_pairs": 24
+ },
+ "teams": [
+  {
+   "project_id": 1,
+   "title": "Synthetic Web App",
+   "status": "PUBLISHED",
+   "task_count": 3,
+   "warnings": [
+    "1 task assignments already exist in the legacy data"
+   ],
+   "metrics": {
+    "breadth_pct": 60.0,
+    "coverage_points": 600,
+    "critical_points": 2,
+    "requirements_total": 4,
+    "requirements_covered": 2,
+    "critical_total": 1,
+    "critical_covered": 1,
+    "verified_share_pct": 0.0,
+    "known_level_share_pct": 100.0,
+    "known_level_avg": 87.5,
+    "no_evidence": [
+     "CSS",
+     "SQL"
+    ],
+    "critical_no_evidence": [],
+    "no_evidence_in_pool": [
+     "CSS",
+     "SQL"
+    ]
+   },
+   "requirements": [
+    {
+     "skill": "React",
+     "weight": 2,
+     "critical": true,
+     "holders": [
+      {
+       "student_id": 102,
+       "state": "unverified",
+       "proficiency": "advanced"
+      },
+      {
+       "student_id": 106,
+       "state": "unverified",
+       "proficiency": "beginner"
+      },
+      {
+       "student_id": 109,
+       "state": "unverified",
+       "proficiency": "advanced"
+      }
+     ],
+     "status": "unverified",
+     "best_known_level": 100,
+     "pool_has_evidence": true
+    },
+    {
+     "skill": "Node.js",
+     "weight": 1,
+     "critical": false,
+     "holders": [
+      {
+       "student_id": 102,
+       "state": "unverified",
+       "proficiency": "intermediate"
+      }
+     ],
+     "status": "unverified",
+     "best_known_level": 75,
+     "pool_has_evidence": true
+    },
+    {
+     "skill": "CSS",
+     "weight": 1,
+     "critical": false,
+     "holders": [],
+     "status": "no_recorded_evidence",
+     "best_known_level": null,
+     "pool_has_evidence": false
+    },
+    {
+     "skill": "SQL",
+     "weight": 1,
+     "critical": false,
+     "holders": [],
+     "status": "no_recorded_evidence",
+     "best_known_level": null,
+     "pool_has_evidence": false
+    }
+   ],
+   "tasks": [
+    {
+     "code": "WEB_UI",
+     "skills": [
+      "React",
+      "Node.js"
+     ],
+     "owner": 102,
+     "owner_evidence": [
+      "React",
+      "Node.js"
+     ],
+     "owner_has_evidence": true,
+     "owner_role_aligned": true
+    },
+    {
+     "code": "WEB_STYLE",
+     "skills": [
+      "React",
+      "CSS"
+     ],
+     "owner": 109,
+     "owner_evidence": [
+      "React"
+     ],
+     "owner_has_evidence": true,
+     "owner_role_aligned": true
+    },
+    {
+     "code": "WEB_DB",
+     "skills": [
+      "SQL"
+     ],
+     "owner": 106,
+     "owner_evidence": [],
+     "owner_has_evidence": false,
+     "owner_role_aligned": true
+    }
+   ],
+   "members": [
+    {
+     "student_id": 102,
+     "roles": [
+      "fullstack"
+     ],
+     "major": "synthetic",
+     "fit": {
+      "score": 60.0,
+      "matched": [
+       {
+        "requirement": "React",
+        "weight": 2,
+        "critical": true,
+        "state": "unverified",
+        "proficiency": "advanced",
+        "records": [
+         {
+          "legacy_skill": "React",
+          "skill_id": 9001,
+          "source": "profile_wizard",
+          "level": "Advanced",
+          "verification": "unverified"
+         }
+        ]
+       },
+       {
+        "requirement": "Node.js",
+        "weight": 1,
+        "critical": false,
+        "state": "unverified",
+        "proficiency": "intermediate",
+        "records": [
+         {
+          "legacy_skill": "Node.js",
+          "skill_id": 9002,
+          "source": "profile_wizard",
+          "level": "Intermediate",
+          "verification": "unverified"
+         }
+        ]
+       }
+      ],
+      "related": [],
+      "verified_matches": 0,
+      "known_level_matches": 2,
+      "unknown_level_matches": 0,
+      "known_level_avg": 87.5,
+      "role_alignment": "match"
+     },
+     "tasks": [
+      "WEB_UI"
+     ]
+    },
+    {
+     "student_id": 106,
+     "roles": [
+      "fullstack"
+     ],
+     "major": "synthetic",
+     "fit": {
+      "score": 40.0,
+      "matched": [
+       {
+        "requirement": "React",
+        "weight": 2,
+        "critical": true,
+        "state": "unverified",
+        "proficiency": "beginner",
+        "records": [
+         {
+          "legacy_skill": "React",
+          "skill_id": 9001,
+          "source": "profile_wizard",
+          "level": "Beginner",
+          "verification": "unverified"
+         }
+        ]
+       }
+      ],
+      "related": [],
+      "verified_matches": 0,
+      "known_level_matches": 1,
+      "unknown_level_matches": 0,
+      "known_level_avg": 50.0,
+      "role_alignment": "match"
+     },
+     "tasks": [
+      "WEB_DB"
+     ]
+    },
+    {
+     "student_id": 109,
+     "roles": [
+      "fullstack"
+     ],
+     "major": "synthetic",
+     "fit": {
+      "score": 40.0,
+      "matched": [
+       {
+        "requirement": "React",
+        "weight": 2,
+        "critical": true,
+        "state": "unverified",
+        "proficiency": "advanced",
+        "records": [
+         {
+          "legacy_skill": "React",
+          "skill_id": 9001,
+          "source": "profile_wizard",
+          "level": "Advanced",
+          "verification": "unverified"
+         }
+        ]
+       }
+      ],
+      "related": [],
+      "verified_matches": 0,
+      "known_level_matches": 1,
+      "unknown_level_matches": 0,
+      "known_level_avg": 100.0,
+      "role_alignment": "match"
+     },
+     "tasks": [
+      "WEB_STYLE"
+     ]
+    }
+   ]
+  },
+  {
+   "project_id": 2,
+   "title": "Synthetic ML Service",
+   "status": "PUBLISHED",
+   "task_count": 3,
+   "warnings": [],
+   "metrics": {
+    "breadth_pct": 50.0,
+    "coverage_points": 500,
+    "critical_points": 2,
+    "requirements_total": 3,
+    "requirements_covered": 1,
+    "critical_total": 1,
+    "critical_covered": 1,
+    "verified_share_pct": 0.0,
+    "known_level_share_pct": 100.0,
+    "known_level_avg": 100.0,
+    "no_evidence": [
+     "Pandas",
+     "Flask"
+    ],
+    "critical_no_evidence": [],
+    "no_evidence_in_pool": [
+     "Pandas",
+     "Flask"
+    ]
+   },
+   "requirements": [
+    {
+     "skill": "Python",
+     "weight": 2,
+     "critical": true,
+     "holders": [
+      {
+       "student_id": 105,
+       "state": "unverified",
+       "proficiency": "unknown"
+      },
+      {
+       "student_id": 108,
+       "state": "unverified",
+       "proficiency": "advanced"
+      },
+      {
+       "student_id": 110,
+       "state": "unverified",
+       "proficiency": "beginner"
+      }
+     ],
+     "status": "unverified",
+     "best_known_level": 100,
+     "pool_has_evidence": true
+    },
+    {
+     "skill": "Pandas",
+     "weight": 1,
+     "critical": false,
+     "holders": [],
+     "status": "no_recorded_evidence",
+     "best_known_level": null,
+     "pool_has_evidence": false
+    },
+    {
+     "skill": "Flask",
+     "weight": 1,
+     "critical": false,
+     "holders": [],
+     "status": "no_recorded_evidence",
+     "best_known_level": null,
+     "pool_has_evidence": false
+    }
+   ],
+   "tasks": [
+    {
+     "code": "ML_PREP",
+     "skills": [
+      "Python",
+      "Pandas"
+     ],
+     "owner": 108,
+     "owner_evidence": [
+      "Python"
+     ],
+     "owner_has_evidence": true,
+     "owner_role_aligned": true
+    },
+    {
+     "code": "ML_TRAIN",
+     "skills": [
+      "Python"
+     ],
+     "owner": 110,
+     "owner_evidence": [
+      "Python"
+     ],
+     "owner_has_evidence": true,
+     "owner_role_aligned": true
+    },
+    {
+     "code": "ML_API",
+     "skills": [
+      "Flask"
+     ],
+     "owner": 105,
+     "owner_evidence": [],
+     "owner_has_evidence": false,
+     "owner_role_aligned": true
+    }
+   ],
+   "members": [
+    {
+     "student_id": 105,
+     "roles": [
+      "ml_ai"
+     ],
+     "major": "synthetic",
+     "fit": {
+      "score": 50.0,
+      "matched": [
+       {
+        "requirement": "Python",
+        "weight": 2,
+        "critical": true,
+        "state": "unverified",
+        "proficiency": "unknown",
+        "records": [
+         {
+          "legacy_skill": "Python",
+          "skill_id": 9003,
+          "source": "keyword",
+          "level": null,
+          "verification": "unverified"
+         }
+        ]
+       }
+      ],
+      "related": [],
+      "verified_matches": 0,
+      "known_level_matches": 0,
+      "unknown_level_matches": 1,
+      "known_level_avg": null,
+      "role_alignment": "match"
+     },
+     "tasks": [
+      "ML_API"
+     ]
+    },
+    {
+     "student_id": 108,
+     "roles": [
+      "ml_ai"
+     ],
+     "major": "synthetic",
+     "fit": {
+      "score": 50.0,
+      "matched": [
+       {
+        "requirement": "Python",
+        "weight": 2,
+        "critical": true,
+        "state": "unverified",
+        "proficiency": "advanced",
+        "records": [
+         {
+          "legacy_skill": "Python",
+          "skill_id": 9003,
+          "source": "profile_wizard",
+          "level": "Advanced",
+          "verification": "unverified"
+         }
+        ]
+       }
+      ],
+      "related": [],
+      "verified_matches": 0,
+      "known_level_matches": 1,
+      "unknown_level_matches": 0,
+      "known_level_avg": 100.0,
+      "role_alignment": "match"
+     },
+     "tasks": [
+      "ML_PREP"
+     ]
+    },
+    {
+     "student_id": 110,
+     "roles": [
+      "ml_ai"
+     ],
+     "major": "synthetic",
+     "fit": {
+      "score": 50.0,
+      "matched": [
+       {
+        "requirement": "Python",
+        "weight": 2,
+        "critical": true,
+        "state": "unverified",
+        "proficiency": "beginner",
+        "records": [
+         {
+          "legacy_skill": "Python",
+          "skill_id": 9003,
+          "source": "profile_wizard",
+          "level": "Beginner",
+          "verification": "unverified"
+         }
+        ]
+       }
+      ],
+      "related": [],
+      "verified_matches": 0,
+      "known_level_matches": 1,
+      "unknown_level_matches": 0,
+      "known_level_avg": 50.0,
+      "role_alignment": "match"
+     },
+     "tasks": [
+      "ML_TRAIN"
+     ]
+    }
+   ]
+  }
+ ],
+ "unplaced": [
+  {
+   "student_id": 103,
+   "best_fit": 40.0,
+   "best_projects": [
+    1
+   ],
+   "eligible_projects": 1,
+   "forced_status": "OPTIMAL",
+   "forced_teams": {
+    "1": [
+     102,
+     103,
+     106
+    ],
+    "2": [
+     105,
+     108,
+     110
+    ]
+   },
+   "code": "LOWER_TIE_BREAK",
+   "reason": "Re-solved with #103 forced in (same rules and objective order): the tie-break score (verified evidence, known proficiency, role alignment) would fall from 66 to 65; #109 would leave their team."
+  },
+  {
+   "student_id": 104,
+   "best_fit": 40.0,
+   "best_projects": [
+    1
+   ],
+   "eligible_projects": 1,
+   "forced_status": "OPTIMAL",
+   "forced_teams": {
+    "1": [
+     102,
+     104,
+     106
+    ],
+    "2": [
+     105,
+     108,
+     110
+    ]
+   },
+   "code": "LOWER_TIE_BREAK",
+   "reason": "Re-solved with #104 forced in (same rules and objective order): the tie-break score (verified evidence, known proficiency, role alignment) would fall from 66 to 65; #109 would leave their team."
+  }
+ ],
+ "not_eligible": [
+  {
+   "student_id": 101,
+   "code": "ROLE_ONLY_NO_EVIDENCE",
+   "reason": "a role or learning path is selected, but no skill is recorded (a role is not skill evidence)",
+   "roles": [
+    "fullstack"
+   ],
+   "skill_records": 0,
+   "related_hints": []
+  },
+  {
+   "student_id": 107,
+   "code": "NO_PROFILE_DATA",
+   "reason": "no skill records and no selected role or learning path",
+   "roles": [],
+   "skill_records": 0,
+   "related_hints": []
+  }
+ ],
+ "unstaffed_projects": [
+  {
+   "project_id": 3,
+   "title": "Synthetic Ops Platform",
+   "code": "TOO_FEW_STUDENTS_WITH_EVIDENCE",
+   "reason": "0 eligible student(s) have recorded evidence for its requirements; a team needs at least 2",
+   "students_with_evidence": 0
+  }
+ ],
+ "fit_matrix": {
+  "students": [
+   102,
+   103,
+   104,
+   105,
+   106,
+   108,
+   109,
+   110
+  ],
+  "projects": [
+   {
+    "id": 1,
+    "title": "Synthetic Web App"
+   },
+   {
+    "id": 2,
+    "title": "Synthetic ML Service"
+   },
+   {
+    "id": 3,
+    "title": "Synthetic Ops Platform"
+   }
+  ],
+  "scores": [
+   [
+    60.0,
+    0.0,
+    0.0
+   ],
+   [
+    40.0,
+    0.0,
+    0.0
+   ],
+   [
+    40.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    50.0,
+    0.0
+   ],
+   [
+    40.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    50.0,
+    0.0
+   ],
+   [
+    40.0,
+    0.0,
+    0.0
+   ],
+   [
+    0.0,
+    50.0,
+    0.0
+   ]
+  ]
+ },
+ "comparison": {
+  "optimised": {
+   "students_placed": 6,
+   "eligible_students": 8,
+   "students_total": 10,
+   "projects_ready": 3,
+   "projects_staffed": 2,
+   "avg_breadth_pct": 55.0,
+   "min_breadth_pct": 50.0,
+   "portfolio_breadth_pct": 36.7,
+   "coverage_points": 1100,
+   "critical_points": 4,
+   "critical_covered": 2,
+   "critical_total": 2,
+   "requirements_covered": 3,
+   "requirements_total": 7,
+   "requirements_total_ready": 11,
+   "critical_total_ready": 2,
+   "students_on_several_projects": 0,
+   "constraint_violations": 0,
+   "violations": []
+  },
+  "greedy_baseline": {
+   "students_placed": 6,
+   "eligible_students": 8,
+   "students_total": 10,
+   "projects_ready": 3,
+   "projects_staffed": 2,
+   "avg_breadth_pct": 55.0,
+   "min_breadth_pct": 50.0,
+   "portfolio_breadth_pct": 36.7,
+   "coverage_points": 1100,
+   "critical_points": 4,
+   "critical_covered": 2,
+   "critical_total": 2,
+   "requirements_covered": 3,
+   "requirements_total": 7,
+   "requirements_total_ready": 11,
+   "critical_total_ready": 2,
+   "students_on_several_projects": 0,
+   "constraint_violations": 0,
+   "violations": []
+  },
+  "legacy_assignments": {
+   "students_placed": 1,
+   "eligible_students": 8,
+   "students_total": 10,
+   "projects_ready": 3,
+   "projects_staffed": 2,
+   "avg_breadth_pct": 20.0,
+   "min_breadth_pct": 0.0,
+   "portfolio_breadth_pct": 13.3,
+   "coverage_points": 400,
+   "critical_points": 2,
+   "critical_covered": 1,
+   "critical_total": 1,
+   "requirements_covered": 1,
+   "requirements_total": 8,
+   "requirements_total_ready": 11,
+   "critical_total_ready": 2,
+   "students_on_several_projects": 1,
+   "constraint_violations": 4,
+   "violations": [
+    "project 1: team size 1 outside 2..3",
+    "project 3: student #103 has no recorded evidence for this project",
+    "project 3: team size 1 outside 2..4",
+    "student #103: on 2 projects [1, 3]"
+   ]
+  }
+ },
+ "checks": {
+  "optimum_constraint_violations": [],
+  "solver_vs_evaluator": {
+   "critical_points": [
+    4,
+    4
+   ],
+   "coverage_points": [
+    1100,
+    1100
+   ],
+   "students_placed": [
+    6,
+    6
+   ],
+   "min_breadth": [
+    50,
+    50
+   ]
+  },
+  "consistent": true
+ }
+}
