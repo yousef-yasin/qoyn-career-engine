@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Testing / Testability domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "TestingTestability",
+    "sources": ["QRS v1.0 Chapter 3 §3.8", "QRS v1.0 Chapter 4 §4.8", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "30",
+      "displayName": "Test Coverage",
+      "description": "The degree to which a submission's automated tests exercise its implemented functionality.",
+      "chapter3Reference": "QRS Chapter 3 §3.8",
+      "chapter4Reference": "QRS Chapter 4 §4.8",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "31",
+      "displayName": "Test Execution Pass Rate",
+      "description": "The proportion of a submission's automated tests that execute successfully against its own implementation.",
+      "chapter3Reference": "QRS Chapter 3 §3.8",
+      "chapter4Reference": "QRS Chapter 4 §4.8",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "32",
+      "displayName": "Test Design Adequacy",
+      "description": "The degree to which a submission's tests are judged to meaningfully exercise relevant behavior and edge cases, beyond mere presence or raw pass rate.",
+      "chapter3Reference": "QRS Chapter 3 §3.8",
+      "chapter4Reference": "QRS Chapter 4 §4.8",
+      "sourceClassification": ["QOYNDesignDecision"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "33",
+      "displayName": "Reproducible Benchmark Verification",
+      "description": "Verification of a submission's performance against a fixed, standardized benchmark or held-out evaluation set.",
+      "chapter3Reference": "QRS Chapter 3 §3.8",
+      "chapter4Reference": "QRS Chapter 4 §4.8",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

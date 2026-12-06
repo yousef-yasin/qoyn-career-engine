@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Reproducibility domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Reproducibility",
+    "sources": ["QRS v1.0 Chapter 3 §3.13", "QRS v1.0 Chapter 4 §4.13", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "48",
+      "displayName": "Code & Data Availability",
+      "description": "Whether a submission's source code, dependencies, and (where applicable) data are made available in a documented, accessible form.",
+      "chapter3Reference": "QRS Chapter 3 §3.13",
+      "chapter4Reference": "QRS Chapter 4 §4.13",
+      "sourceClassification": ["ACMIEEE", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "49",
+      "displayName": "Executable Reproduction",
+      "description": "Whether a submission includes the specific training and evaluation procedures needed to independently execute it.",
+      "chapter3Reference": "QRS Chapter 3 §3.13",
+      "chapter4Reference": "QRS Chapter 4 §4.13",
+      "sourceClassification": ["ACMIEEE", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "50",
+      "displayName": "Result Reproduction Verification",
+      "description": "Whether independent execution of a submission's provided artifacts supports its claimed results.",
+      "chapter3Reference": "QRS Chapter 3 §3.13",
+      "chapter4Reference": "QRS Chapter 4 §4.13",
+      "sourceClassification": ["ACMIEEE"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "51",
+      "displayName": "Pretrained Artifact Availability",
+      "description": "Whether pretrained model weights or equivalent trained artifacts are provided alongside a submission.",
+      "chapter3Reference": "QRS Chapter 3 §3.13",
+      "chapter4Reference": "QRS Chapter 4 §4.13",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "RequiresDesignDecision",
+      "provisionalReference": "QRS Chapter 3 §3.21 Q4 (scope beyond AI/ML only; the AI/ML method itself is settled per QRS Chapter 4 §4.13)",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

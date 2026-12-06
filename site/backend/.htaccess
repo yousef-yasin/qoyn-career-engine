@@ -1,0 +1,60 @@
+# Security hardening (QOYN Security Audit - Finding C3).
+# This directory serves the live PHP API (api/*.php etc.) - PHP execution
+# must stay fully enabled here, unlike uploads/. Only block direct access
+# to sensitive non-PHP files: dotfiles (.env, .gitignore, .git/*) and any
+# stray database dump files. Everything else (all *.php endpoints) is
+# completely unaffected.
+
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+<FilesMatch "\.(sql|env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# FilesMatch above only inspects the final filename (e.g. "config"), which
+# does not catch a request for a path inside the .git/ directory itself
+# (e.g. /.git/config). Block any request whose path contains a .git segment.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_URI} (^|/)\.git(/|$) [NC]
+    RewriteRule .* - [F,L]
+</IfModule>
+
+# Production Launch Audit note: HTTP TRACE was attempted here via
+# mod_rewrite (RewriteCond %{REQUEST_METHOD} ^(TRACE|TRACK)$) and confirmed
+# LIVE, empirically, NOT to work -- Apache answers TRACE at its core
+# protocol level (the built-in echo response) before this per-directory
+# rewrite phase ever runs, when TraceEnable is left at its default ("on").
+# The only directive that actually disables it, `TraceEnable off`, is valid
+# only in server config / virtual host context, never in .htaccess -- so
+# this cannot be fixed from within this repository. It must be added to the
+# Apache server config or vhost file (outside utbn-web/utbn-backend), e.g.:
+#   TraceEnable off
+# inside the <VirtualHost> block (or httpd.conf) serving this domain.
+
+# Security hardening (QOYN Security Audit - Finding M5): this server's PHP
+# runs with display_errors On by default, so any uncaught PHP
+# warning/notice/fatal on any endpoint here prints the full server
+# filesystem path + line number straight into the HTTP response body
+# (confirmed live). Errors still go to the PHP error log either way -
+# only the client-facing leak is turned off. No endpoint's normal JSON
+# output is affected.
+<IfModule php_module>
+    php_flag display_errors off
+    php_flag display_startup_errors off
+    php_flag log_errors on
+</IfModule>

@@ -1,0 +1,114 @@
+{
+  "_meta": {
+    "purpose": "Field-type validation rule definitions for every field defined in Rubric_Configuration_Schema.md. Rule definitions only - no executable validation logic. Owned by the structural validator component (see structural-validator.stub).",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "type",
+    "ownerComponent": "validation/structural/structural-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §1-§9"]
+  },
+  "rules": [
+    {
+      "ruleId": "TY-01",
+      "appliesTo": "schemaVersion, configurationVersion",
+      "statement": "Must be strings conforming to semantic-version format (major.minor.patch).",
+      "source": "Rubric_Configuration_Schema.md §2"
+    },
+    {
+      "ruleId": "TY-02",
+      "appliesTo": "configurationId",
+      "statement": "Must be a string acting as a stable identifier that does not change across revisions of the same configuration.",
+      "source": "Rubric_Configuration_Schema.md §1"
+    },
+    {
+      "ruleId": "TY-03",
+      "appliesTo": "documentType",
+      "statement": "Must be the fixed string value \"RubricConfiguration\" and no other value.",
+      "source": "Rubric_Configuration_Schema.md §1"
+    },
+    {
+      "ruleId": "TY-04",
+      "appliesTo": "domains (Root Object field)",
+      "statement": "Must be a JSON array of Domain Object values, never an object/map keyed by domainId.",
+      "source": "Rubric_Configuration_Schema.md §1"
+    },
+    {
+      "ruleId": "TY-05",
+      "appliesTo": "isUniversalCriterion, gateCriterion, criticalFailureEligible, structuralInapplicabilityPossible, evidentiaryInsufficiencyFlaggable, isQOYNDesignDecision",
+      "statement": "Must be boolean (true/false), never a string or numeric surrogate.",
+      "source": "Rubric_Configuration_Schema.md §4, §5, §6, §7"
+    },
+    {
+      "ruleId": "TY-06",
+      "appliesTo": "groundingSources (Domain Object), sourceClassification (Criterion Object)",
+      "statement": "Must be a JSON array of strings, each drawn from the closed source-classification enumeration (see EN-04).",
+      "source": "Rubric_Configuration_Schema.md §4, §5"
+    },
+    {
+      "ruleId": "TY-07",
+      "appliesTo": "criteria (Domain Object field)",
+      "statement": "Must be a JSON array of Criterion Object values. May be an empty array only where the parent Domain Object's applicabilityStatus is not \"Included\".",
+      "source": "Rubric_Configuration_Schema.md §4"
+    },
+    {
+      "ruleId": "TY-08",
+      "appliesTo": "evidenceTypes (Evidence Definition field)",
+      "statement": "Must be a non-empty JSON array of strings, each drawn from the closed Evidence Type enumeration (see EN-08).",
+      "source": "Rubric_Configuration_Schema.md §6"
+    },
+    {
+      "ruleId": "TY-09",
+      "appliesTo": "evidencePriorityOrder",
+      "statement": "Must be a JSON array whose values are drawn from the same value set as the criterion's own evidenceTypes array, expressed in relative-priority order.",
+      "source": "Rubric_Configuration_Schema.md §6"
+    },
+    {
+      "ruleId": "TY-10",
+      "appliesTo": "minimumEvidenceRequired",
+      "statement": "Must be a descriptive string (a sufficiency statement); must never be a numeric value.",
+      "source": "Rubric_Configuration_Schema.md §6"
+    },
+    {
+      "ruleId": "TY-11",
+      "appliesTo": "subParts (Evaluator Definition field)",
+      "statement": "Must be a JSON array of Sub-Part Object values when present. The field must not be present at all when the parent evaluatorType is not \"Hybrid\".",
+      "source": "Rubric_Configuration_Schema.md §7"
+    },
+    {
+      "ruleId": "TY-12",
+      "appliesTo": "Weight Placeholder Object.value",
+      "statement": "Must be of type number or null; a string-encoded number (e.g. \"0.5\") is not conformant.",
+      "source": "Rubric_Configuration_Schema.md §9"
+    },
+    {
+      "ruleId": "TY-13",
+      "appliesTo": "Weight Placeholder Object.unit",
+      "statement": "Must be of type string or null.",
+      "source": "Rubric_Configuration_Schema.md §9"
+    },
+    {
+      "ruleId": "TY-14",
+      "appliesTo": "crossReferences (Criterion Object field, optional)",
+      "statement": "Must be a JSON array of strings, each a criterionId value.",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "TY-15",
+      "appliesTo": "extensions",
+      "statement": "Must be a JSON object (open, namespaced container), never an array or scalar.",
+      "source": "Rubric_Configuration_Schema.md §1, §14"
+    },
+    {
+      "ruleId": "TY-16",
+      "appliesTo": "applicableProjectTypes",
+      "statement": "Must be a JSON array of strings, each a projectTypeId value.",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "TY-17",
+      "appliesTo": "chapter1Reference, chapter2Reference, chapter3Reference, chapter4Reference",
+      "statement": "Must be strings identifying a specific section reference (e.g. \"QRS Chapter 3 §3.1\"), never a bare chapter number without a section.",
+      "source": "Rubric_Configuration_Schema.md §3, §4, §5"
+    }
+  ]
+}

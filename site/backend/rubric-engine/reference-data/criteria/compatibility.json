@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Compatibility domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Compatibility",
+    "sources": ["QRS v1.0 Chapter 3 §3.7", "QRS v1.0 Chapter 4 §4.7", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "27",
+      "displayName": "Co-existence",
+      "description": "The degree to which a submission can perform its required functions efficiently while sharing a common environment and resources with other products, without detrimental impact.",
+      "chapter3Reference": "QRS Chapter 3 §3.7",
+      "chapter4Reference": "QRS Chapter 4 §4.7",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "28",
+      "displayName": "Interoperability",
+      "description": "The degree to which a submission can exchange information with other systems or components and use the exchanged information.",
+      "chapter3Reference": "QRS Chapter 3 §3.7",
+      "chapter4Reference": "QRS Chapter 4 §4.7",
+      "sourceClassification": ["ISO", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "29",
+      "displayName": "Cross-Environment Compatibility",
+      "description": "The degree to which a submission behaves correctly across the range of browsers, operating systems, or devices relevant to its Project Type.",
+      "chapter3Reference": "QRS Chapter 3 §3.7",
+      "chapter4Reference": "QRS Chapter 4 §4.7",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

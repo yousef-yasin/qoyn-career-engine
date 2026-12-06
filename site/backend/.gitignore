@@ -1,0 +1,57 @@
+.env
+# Local pre-change backups of .env (e.g. before a DB-credential swap)
+# contain the exact same secrets as .env itself -- never trackable.
+.env.bak*
+# Explicit safety net (QOYN Security Audit - Finding C4 follow-up): the
+# broad uploads/ rule below already covers this, but student ZIP
+# submissions can contain their own .env files at any depth once
+# extracted -- an explicit, depth-independent pattern here means a future
+# narrowing of the uploads/ rule (or an explicit re-add of a specific
+# uploads/ subpath) can never silently let one of those get tracked again.
+uploads/**/.env
+uploads/
+cache/
+vendor/
+*.zip
+*.mp4
+*.joblib
+# Security hardening (QOYN Security Audit - Finding C3 follow-up): full
+# database dumps under db/ contain every user's bcrypt password_hash plus
+# all other table data -- the same class of exposure as .env, just PII/
+# credentials-at-rest instead of service API keys. schema.sql (structure
+# only) and seed.sql (one placeholder dev row, no real hash) are NOT
+# matched here and stay intentionally tracked.
+db/utbn_db*.sql
+db/*.sql.bak
+# Environment / secrets
+.env
+.env.*
+!.env.example
+
+# Python
+ai-service/.venv/
+**/__pycache__/
+*.pyc
+
+# AI generated/cache data
+ai-service/chroma_db/
+
+# Local/debug artifacts
+_ai_shots/
+api/__debug.txt
+api/debug_env.php
+*_tmp_test_session.php
+mysql_error.log
+
+# Database dumps
+*.sql
+*.sql.bak
+*.BAK
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+# Stage 1 (QOE): shadow comparison log -- contains student ids, local only
+ai-service/logs/

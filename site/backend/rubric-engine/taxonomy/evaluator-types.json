@@ -1,0 +1,34 @@
+{
+  "_meta": {
+    "purpose": "Authoritative closed enumeration of the four Evaluator categories (ObjectiveEngine, AIEvaluator, HumanReviewer, Hybrid) used across all Criterion Objects.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 2",
+    "sources": ["QRS v1.0 Chapter 4 §4.0.1", "Rubric_Configuration_Schema.md §7"]
+  },
+  "evaluatorTypes": [
+    {
+      "evaluatorType": "ObjectiveEngine",
+      "displayName": "Objective Engine",
+      "description": "Resolves a criterion through deterministic, repeatable measurement; the same submission yields the same result regardless of who or what performs the measurement.",
+      "qpesCorrespondence": "QPES §12.1 (Objective)"
+    },
+    {
+      "evaluatorType": "AIEvaluator",
+      "displayName": "AI Evaluator",
+      "description": "Resolves a criterion through interpretive judgment that is reliably scoped and evidence-grounded, operating strictly within the rubric-defined criterion description and citing the specific Evidence reviewed, per Principle 8.1. Every AI Evaluator judgment carries a declared Confidence value.",
+      "qpesCorrespondence": "QPES §12.2 (AI-Assisted); QPES §5; QPES §14 mitigation 3"
+    },
+    {
+      "evaluatorType": "HumanReviewer",
+      "displayName": "Human Reviewer",
+      "description": "Resolves a criterion requiring judgment for which no reviewed source demonstrates reliable automation.",
+      "qpesCorrespondence": "QPES §12.3 (Human Judgment); QPES Principle 8.4(a)"
+    },
+    {
+      "evaluatorType": "Hybrid",
+      "displayName": "Hybrid",
+      "description": "Not a fourth classification independent of QPES §12; the operational pattern by which a single criterion's evaluation workflow sequences or combines Objective Engine, AI Evaluator, and Human Reviewer sub-parts. A criterion labeled Hybrid has its sub-parts separately classified under the three categories above, not a new classification tier.",
+      "qpesCorrespondence": "QRS Chapter 4 §4.0.1 (operationalizes QPES §12.1-§12.3; QPES §12.4's note that individual criteria within a domain may classify differently)"
+    }
+  ]
+}

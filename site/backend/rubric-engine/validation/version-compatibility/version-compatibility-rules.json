@@ -1,0 +1,96 @@
+{
+  "_meta": {
+    "purpose": "Version-compatibility validation rule definitions, governing schemaVersion/configurationVersion semantics and backward-compatibility across schema and configuration revisions. Rule definitions only - no executable validation logic. New component: no existing Sprint 1 Phase 1 stub previously covered this concern area within validation/ (version-registry.stub, under rubric-engine/versioning/, covers version bookkeeping rather than validation and is out of scope for this directory per the current task).",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "version-compatibility",
+    "ownerComponent": "validation/version-compatibility/ (new component introduced in Phase 6; related bookkeeping component: rubric-engine/versioning/version-registry.stub)",
+    "sources": ["Rubric_Configuration_Schema.md §2, §13, §14", "QPES v1.0 §8.5, §14 mitigation 5"]
+  },
+  "rules": [
+    {
+      "ruleId": "VC-01",
+      "appliesTo": "schemaVersion vs. configurationVersion",
+      "statement": "schemaVersion and configurationVersion must never be conflated. A schemaVersion change is required only when an object, field, or enumeration defined in Rubric_Configuration_Schema.md itself is added, removed, or redefined; a configurationVersion change is required for any change to a file's content, however small, without regard to whether the schema itself changed.",
+      "source": "Rubric_Configuration_Schema.md §2"
+    },
+    {
+      "ruleId": "VC-02",
+      "appliesTo": "configurationVersion (Immutability rule)",
+      "statement": "Once a configurationVersion has been used to produce any evaluation outcome, its content must never be mutated in place. Any correction or update must be published as a new configurationVersion, so a past evaluation outcome remains reconstructable against the exact configuration content in force at the time it was produced.",
+      "source": "Rubric_Configuration_Schema.md §2; QPES v1.0 §8.5, §14 mitigation 5"
+    },
+    {
+      "ruleId": "VC-03",
+      "appliesTo": "schemaVersion (minor/patch increment)",
+      "statement": "A new optional field, a new enumeration value that does not alter the meaning of existing values, or a new entry under extensions may be introduced only within a minor or patch schemaVersion increment. A file conformant with an earlier minor/patch version of the same major version must remain readable (for its required fields) under a later minor/patch version.",
+      "source": "Rubric_Configuration_Schema.md §13 rule 1"
+    },
+    {
+      "ruleId": "VC-04",
+      "appliesTo": "schemaVersion (major increment)",
+      "statement": "Removing a field, renaming a field, narrowing an enumeration, or changing a field's required/optional status from optional to required for existing configurations is a breaking change and requires a new major schemaVersion.",
+      "source": "Rubric_Configuration_Schema.md §13 rule 2"
+    },
+    {
+      "ruleId": "VC-05",
+      "appliesTo": "Weight Placeholder Object.placeholderStatus transition",
+      "statement": "A Weight Placeholder Object transitioning from placeholderStatus \"Unresolved\" (value/unit null) to \"Assigned\" (value/unit populated) does not alter the Weight Placeholder Object's shape and is never a breaking change at any schemaVersion.",
+      "source": "Rubric_Configuration_Schema.md §13 rule 3"
+    },
+    {
+      "ruleId": "VC-06",
+      "appliesTo": "Past configurationVersion evaluation outcomes",
+      "statement": "A past configurationVersion's evaluation outcomes must never be retroactively reinterpreted by a later schemaVersion or configurationVersion. A schema or configuration change governs future evaluations only.",
+      "source": "Rubric_Configuration_Schema.md §13 rule 4; QPES v1.0 §8.5, §14 mitigation 5; QRS v1.0 Chapter 5 §5.9 rule 4"
+    },
+    {
+      "ruleId": "VC-07",
+      "appliesTo": "domainId, criterionId enumerations",
+      "statement": "The 19 domainId values and the QRS Chapter 3 criterionId values are append-only within a major schemaVersion. An existing identifier's meaning may never be redefined; a new identifier may be appended only in accordance with the Extension Rules (VC-09, VC-10).",
+      "source": "Rubric_Configuration_Schema.md §13 rule 5"
+    },
+    {
+      "ruleId": "VC-08",
+      "appliesTo": "projectTypeId enumeration (adding a new Project Type)",
+      "statement": "A new projectTypeId enumeration value may be added only after a corresponding new QRS Chapter 1 entry (Description, Typical Technologies, Expected Deliverables, Applicable International Standards, Relevant Findings) has been produced and recorded under the same literature-review discipline used for the original nine. The new value is additive and does not itself require a major schemaVersion increment, provided no existing projectTypeId value's meaning changes.",
+      "source": "Rubric_Configuration_Schema.md §14 rule 1; QRS v1.0 Chapter 5 §5.4.1"
+    },
+    {
+      "ruleId": "VC-09",
+      "appliesTo": "domainId enumeration (adding a new Domain)",
+      "statement": "A new domainId enumeration value may be added only after the new domain is grounded in a recognized standard or literature source and recorded as a new QRS Chapter 2 subsection, with its constituent criteria classified per QPES §12. Because every configuration file must contain all domain entries, adding a domain is a breaking change requiring a major schemaVersion increment.",
+      "source": "Rubric_Configuration_Schema.md §14 rule 2; QPES v1.0 §15"
+    },
+    {
+      "ruleId": "VC-10",
+      "appliesTo": "criterionId enumeration (adding a new Criterion)",
+      "statement": "A new criterionId value may be added only after it is recorded in QRS Chapter 3 with a Name, Description, source classification, and applicable Project Types, and given an evaluation methodology in QRS Chapter 4. This is additive to the enumeration but requires each affected Project Type's configuration file to be updated with a new configurationVersion to include or explicitly exclude the new criterion; it is not itself a breaking schema change.",
+      "source": "Rubric_Configuration_Schema.md §14 rule 3"
+    },
+    {
+      "ruleId": "VC-11",
+      "appliesTo": "evaluatorType, evaluationMethod, evidenceTypes, confidenceBand enumerations",
+      "statement": "Adding a new Evaluator category, Evaluation Method, Evidence Type, or Confidence band is a breaking change requiring a major schemaVersion increment, since it alters a closed enumeration referenced by other validation rules rather than merely adding an optional field.",
+      "source": "Rubric_Configuration_Schema.md §14 rule 4"
+    },
+    {
+      "ruleId": "VC-12",
+      "appliesTo": "Any structural need not covered by an existing field",
+      "statement": "No undocumented ad hoc field may be added anywhere in a configuration file. Any structural need not covered by an existing field must be placed under the nearest applicable object's extensions field and proposed as a documented schema change.",
+      "source": "Rubric_Configuration_Schema.md §14 rule 5"
+    },
+    {
+      "ruleId": "VC-13",
+      "appliesTo": "Extension sequencing",
+      "statement": "No extension listed in VC-08 through VC-12 may be implemented in a configuration file before the corresponding QPES/QRS/Weighting_Design_Principles.md-level documentation change it depends on has itself been produced and, where applicable, approved.",
+      "source": "Rubric_Configuration_Schema.md §14 rule 6"
+    },
+    {
+      "ruleId": "VC-14",
+      "appliesTo": "qrsVersion (Root Object field)",
+      "statement": "qrsVersion must correctly identify the frozen QRS chapter range a configuration is derived from, consistent with the chapters actually recorded as approved (QRS_Chapter3_Approval.md, QRS_Chapter4_Approval.md, QRS_Chapter5_Approval.md); it must not claim conformance to a chapter range broader than what has actually been approved.",
+      "source": "Rubric_Configuration_Schema.md §1"
+    }
+  ]
+}

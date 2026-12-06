@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "purpose": "Detailed registration of every PHP component under rubric-engine/runtime/ (Sprint 1 Phase 7, extended in Phase 8 with one additional contract). Introduced in Sprint 1 Phase 8 (Rubric Assembly Layer). This file connects and describes existing runtime components only - it performs no loading, validation, evaluation, or weight assignment, and it does not require() or autoload any of the files it registers.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["runtime/"]
+  },
+  "namespaceRoot": "Qoyn\\RubricEngine\\Runtime\\",
+  "components": [
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Enum\\DomainId", "file": "runtime/Enum/DomainId.php", "kind": "enum", "role": "19-case closed enumeration of Evaluation Domain identifiers", "phase": 7 },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Enum\\ProjectTypeId", "file": "runtime/Enum/ProjectTypeId.php", "kind": "enum", "role": "9-case closed enumeration of Project Type identifiers", "phase": 7 },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Enum\\SourceClassification", "file": "runtime/Enum/SourceClassification.php", "kind": "enum", "role": "5-case closed enumeration of source-classification values", "phase": 7 },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Enum\\CriterionStatus", "file": "runtime/Enum/CriterionStatus.php", "kind": "enum", "role": "2-case closed enumeration of a criterion's status field", "phase": 7 },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Enum\\ApplicabilityStatus", "file": "runtime/Enum/ApplicabilityStatus.php", "kind": "enum", "role": "3-case closed enumeration of a domain's per-Project-Type applicability status", "phase": 7 },
+
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Model\\DomainModel", "file": "runtime/Model/DomainModel.php", "kind": "class", "role": "In-memory representation of one Evaluation Domain's base definition", "phase": 7, "implements": [] },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Model\\CriterionModel", "file": "runtime/Model/CriterionModel.php", "kind": "class", "role": "In-memory representation of one candidate evaluation criterion", "phase": 7, "implements": [] },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Model\\ProjectTypeModel", "file": "runtime/Model/ProjectTypeModel.php", "kind": "class", "role": "In-memory representation of one Project Type Profile", "phase": 7, "implements": [] },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Model\\RubricModel", "file": "runtime/Model/RubricModel.php", "kind": "class", "role": "Root aggregate of the Runtime Object Model; the sole current implementation of RubricRepositoryInterface", "phase": 7, "implements": ["Qoyn\\RubricEngine\\Runtime\\Contract\\RubricRepositoryInterface"] },
+
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Contract\\RubricLoaderInterface", "file": "runtime/Contract/RubricLoaderInterface.php", "kind": "interface", "role": "Contract for loading reference data into the Runtime Object Model", "phase": 7, "concreteImplementationExists": false },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Contract\\RubricValidatorInterface", "file": "runtime/Contract/RubricValidatorInterface.php", "kind": "interface", "role": "Contract for validating a loaded RubricModel against validation/'s rule catalog", "phase": 7, "concreteImplementationExists": false },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Contract\\RubricRepositoryInterface", "file": "runtime/Contract/RubricRepositoryInterface.php", "kind": "interface", "role": "Contract for read-only, in-memory access to an already-loaded Rubric object graph", "phase": 7, "concreteImplementationExists": true, "implementedBy": ["Qoyn\\RubricEngine\\Runtime\\Model\\RubricModel"] },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Contract\\RuntimeBootstrapInterface", "file": "runtime/Contract/RuntimeBootstrapInterface.php", "kind": "interface", "role": "Contract for wiring a RubricLoaderInterface and an optional RubricValidatorInterface into a RubricRepositoryInterface; declares the shape of bootstrapping only", "phase": 8, "concreteImplementationExists": false },
+
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Exception\\RubricElementNotFoundException", "file": "runtime/Exception/RubricElementNotFoundException.php", "kind": "class", "role": "Signals a failed strict lookup against an already-loaded rubric object graph", "phase": 7, "implements": [] },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Exception\\RubricLoadException", "file": "runtime/Exception/RubricLoadException.php", "kind": "class", "role": "Signals a Loader implementation's failure to read or parse source data", "phase": 7, "implements": [] },
+
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Validation\\ValidationResult", "file": "runtime/Validation/ValidationResult.php", "kind": "class", "role": "Result shape returned by RubricValidatorInterface::validate()", "phase": 7, "implements": [] },
+    { "fqcn": "Qoyn\\RubricEngine\\Runtime\\Validation\\ValidationViolation", "file": "runtime/Validation/ValidationViolation.php", "kind": "class", "role": "A single reported rule violation within a ValidationResult", "phase": 7, "implements": [] }
+  ],
+  "totalComponentCount": 17
+}

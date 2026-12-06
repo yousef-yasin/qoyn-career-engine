@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Reusability domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Reusability",
+    "sources": ["QRS v1.0 Chapter 3 §3.9", "QRS v1.0 Chapter 4 §4.9", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "34",
+      "displayName": "Component Coupling",
+      "description": "The degree to which a submission's components exhibit low coupling, a structural characteristic associated with reuse potential.",
+      "chapter3Reference": "QRS Chapter 3 §3.9",
+      "chapter4Reference": "QRS Chapter 4 §4.9",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false,
+      "crossReferences": ["5"]
+    },
+    {
+      "criterionId": "35",
+      "displayName": "Interface Generality",
+      "description": "The degree to which a submission's components expose interfaces general enough to be reused outside their original context.",
+      "chapter3Reference": "QRS Chapter 3 §3.9",
+      "chapter4Reference": "QRS Chapter 4 §4.9",
+      "sourceClassification": ["QOYNDesignDecision"],
+      "status": "RequiresDesignDecision",
+      "provisionalReference": "QRS Chapter 3 §3.21 Q5",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

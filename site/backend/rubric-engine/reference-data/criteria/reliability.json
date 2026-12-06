@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Reliability domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Reliability",
+    "sources": ["QRS v1.0 Chapter 3 §3.4", "QRS v1.0 Chapter 4 §4.4", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "12",
+      "displayName": "Fault Tolerance",
+      "description": "The degree to which a submission operates as intended despite the presence of hardware or software faults.",
+      "chapter3Reference": "QRS Chapter 3 §3.4",
+      "chapter4Reference": "QRS Chapter 4 §4.4",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "13",
+      "displayName": "Recoverability",
+      "description": "The degree to which a submission can recover data and re-establish its intended state after an interruption or failure.",
+      "chapter3Reference": "QRS Chapter 3 §3.4",
+      "chapter4Reference": "QRS Chapter 4 §4.4",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "14",
+      "displayName": "Structural Reliability Weakness Detection",
+      "description": "Identification of source-structure weaknesses (mapped to a recognized weakness taxonomy) known to cause incorrect or unstable behavior.",
+      "chapter3Reference": "QRS Chapter 3 §3.4",
+      "chapter4Reference": "QRS Chapter 4 §4.4",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false,
+      "crossReferences": ["19", "26"]
+    },
+    {
+      "criterionId": "15",
+      "displayName": "Stability Under Execution",
+      "description": "Absence of crashes, hangs, or unresponsive states during normal and edge-case operation.",
+      "chapter3Reference": "QRS Chapter 3 §3.4",
+      "chapter4Reference": "QRS Chapter 4 §4.4",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "purpose": "Uniqueness validation rule definitions - constraints spanning multiple objects or multiple files that no single object's own required-field/type/enumeration check can express. Rule definitions only - no executable validation logic. Owned by the cross-reference validator component (see cross-reference-validator.stub).",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "uniqueness",
+    "ownerComponent": "validation/cross-reference/cross-reference-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §1, §2, §4, §7, §10"]
+  },
+  "rules": [
+    {
+      "ruleId": "UQ-01",
+      "appliesTo": "Root Object",
+      "statement": "A configuration file must contain exactly one Root Object and exactly one projectType.",
+      "source": "Rubric_Configuration_Schema.md §1, §10 rule 1"
+    },
+    {
+      "ruleId": "UQ-02",
+      "appliesTo": "domains (Root Object field)",
+      "statement": "The domains array must contain exactly 19 Domain Object entries, one per domainId value, with no domainId duplicated and no domainId omitted.",
+      "source": "Rubric_Configuration_Schema.md §4, §10 rule 2"
+    },
+    {
+      "ruleId": "UQ-03",
+      "appliesTo": "criteria (Domain Object field)",
+      "statement": "Within a single Domain Object's criteria array, no criterionId may appear more than once.",
+      "source": "Rubric_Configuration_Schema.md §4, §5"
+    },
+    {
+      "ruleId": "UQ-04",
+      "appliesTo": "projectType.projectTypeId across configuration files",
+      "statement": "No configuration file's projectType.projectTypeId may duplicate another configuration file's projectType.projectTypeId, unless the two files are different configurationVersions of the same configurationId.",
+      "source": "Rubric_Configuration_Schema.md §10 rule 13; §5.4 rule 2 (every Project Type has its own documented profile)"
+    },
+    {
+      "ruleId": "UQ-05",
+      "appliesTo": "subParts (Evaluator Definition field)",
+      "statement": "Within a single criterion's subParts array, no subPartId may appear more than once.",
+      "source": "Rubric_Configuration_Schema.md §7"
+    },
+    {
+      "ruleId": "UQ-06",
+      "appliesTo": "configurationId, configurationVersion",
+      "statement": "configurationId must be unique across all configuration files within QOYN. For a given configurationId, no two published configurationVersion values may be identical.",
+      "source": "Rubric_Configuration_Schema.md §1, §2"
+    },
+    {
+      "ruleId": "UQ-07",
+      "appliesTo": "reference-data/project-types/*.json (as a set)",
+      "statement": "Across the full set of Project-Type reference-data files, each of the 9 projectTypeId values must appear in exactly one file.",
+      "groundedIn": "reference-data/project-types/ currently also contains 9 earlier, unpopulated placeholder files under a different filename convention (e.g. web-applications.json alongside web-application.json); this rule governs the populated Root-Object-shaped configuration files this validation component actually checks, not filename hygiene, which is an out-of-scope operational concern",
+      "source": "Rubric_Configuration_Schema.md §10 rule 13"
+    }
+  ]
+}

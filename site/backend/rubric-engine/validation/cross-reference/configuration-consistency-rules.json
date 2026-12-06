@@ -1,0 +1,84 @@
+{
+  "_meta": {
+    "purpose": "Configuration-consistency validation rule definitions - business rules that check multiple sibling fields or multiple sibling objects against each other for mutual coherence, beyond what any single field's own required-field/type/enumeration check can express. Rule definitions only - no executable validation logic. Owned by the cross-reference validator component (see cross-reference-validator.stub). The single numeric-leakage consistency rule (Weight Placeholder value/unit null while Unresolved) is defined once, in validation/placeholder-integrity/placeholder-integrity-rules.json (rule PI-001), and is only cross-referenced from here to avoid duplication.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "configuration-consistency",
+    "ownerComponent": "validation/cross-reference/cross-reference-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §4, §5, §7, §9, §10", "QRS v1.0 Chapter 5 §5.1, §5.2, §5.3, §5.5, §5.5.1, §5.7", "Weighting_Design_Principles.md §2, §4, §6, §7"]
+  },
+  "rules": [
+    {
+      "ruleId": "CC-01",
+      "appliesTo": "Domain Object.applicabilityStatus",
+      "statement": "No Domain Object with isUniversalCriterion:true may have applicabilityStatus of \"ExcludedInapplicable\" or \"ExcludedNegligible\". The seven Universal Criteria domains (FunctionalCorrectness, Documentation, ProfessionalCommunication, TeamworkProcess, ProfessionalEthicalResponsibility, Security, InnovationDesignQuality) must be \"Included\" in every configuration file.",
+      "groundedIn": "reference-data/project-types/*.json (Sprint 1 Phase 5) verified: all 9 profiles mark all 7 Universal Criteria domains as Included; only Reproducibility, DataQuality, and Safety are ever excluded, and none of those three is a Universal Criteria domain",
+      "source": "Rubric_Configuration_Schema.md §10 rule 3; QRS v1.0 Chapter 5 §5.2 rule 2; Weighting_Design_Principles.md §2"
+    },
+    {
+      "ruleId": "CC-02",
+      "appliesTo": "Domain Object.applicabilityJustification",
+      "statement": "Every Domain Object whose applicabilityStatus is not \"Included\" must carry a non-empty applicabilityJustification citing the specific QRS Chapter 1/2/3 finding (or Weighting_Design_Principles.md principle) that supports the exclusion; an undocumented exclusion is non-conformant.",
+      "groundedIn": "reference-data/project-types/*.json's applicabilityJustification entries for Reproducibility/DataQuality/Safety each cite a specific QRS Chapter 2 section and QRS Chapter 3 §3.20 criterion range",
+      "source": "Rubric_Configuration_Schema.md §10 rule 4; QRS v1.0 Chapter 5 §5.2 rule 3, rule 6"
+    },
+    {
+      "ruleId": "CC-03",
+      "appliesTo": "Criterion Object (gateCriterion == true)",
+      "statement": "A Criterion Object with gateCriterion:true must have evaluator.evaluatorType equal to \"ObjectiveEngine\", and must not contain a populated (non-null) Weight Placeholder anywhere within it, at any level (criterion, sub-part, or bonus).",
+      "groundedIn": "reference-data/criteria/functional-correctness.json records gateCriterion:true for exactly one criterion (criterionId 4, Build & Execution Success) - currently the only Gate Criterion in the entire rubric, consistent with QRS Chapter 5 §5.5 rule 3",
+      "source": "Rubric_Configuration_Schema.md §10 rule 6; §9 (Gate Criterion rule); QRS v1.0 Chapter 5 §5.5 rules 2-3"
+    },
+    {
+      "ruleId": "CC-04",
+      "appliesTo": "Criterion Object (criterionWeightPlaceholder vs. bonusContributionPlaceholder)",
+      "statement": "Every Criterion Object must have exactly one of criterionWeightPlaceholder or bonusContributionPlaceholder populated - never both, never neither - except where gateCriterion is true, in which case neither field is present at all.",
+      "source": "Rubric_Configuration_Schema.md §10 rule 7; §5 (mutual exclusivity rule); QRS v1.0 Chapter 5 §5.3 rule 2"
+    },
+    {
+      "ruleId": "CC-05",
+      "appliesTo": "Criterion Object.evaluator + Criterion Object.confidence (taken together)",
+      "statement": "A Criterion Object's declared confidenceBand must be consistent with its declared evaluatorType: High only with ObjectiveEngine; Moderate only with AIEvaluator; NotApplicable only with HumanReviewer; Blended only with Hybrid, where every sub-part then carries its own non-Blended band consistent with that sub-part's own evaluatorType.",
+      "distinctionNote": "This is the cross-object consistency check between two sibling fields on the same Criterion Object. See EN-11 in enumeration-rules.json for the corresponding single-field enum-validity check on confidenceBand in isolation; both rules trace to the same underlying pairing rule, which is why Rubric_Configuration_Schema.md §10 rule 9 is cited by both the structural and cross-reference validator components.",
+      "source": "Rubric_Configuration_Schema.md §10 rule 9; §8 (Confidence Definition validation rule); QRS v1.0 Chapter 4 §4.0.4"
+    },
+    {
+      "ruleId": "CC-06",
+      "appliesTo": "Criterion Object (criticalFailureEligible == true)",
+      "statement": "Every Criterion Object with criticalFailureEligible:true must have an evaluator/confidence configuration whose escalationRule text documents a Human Reviewer confirmation path for a positive finding on that criterion.",
+      "groundedIn": "reference-data/criteria/professional-ethical-responsibility.json records criticalFailureEligible:true for exactly one criterion (criterionId 63, Academic Integrity / Originality of Work) - currently the only Critical-Failure-eligible criterion in the entire rubric",
+      "source": "Rubric_Configuration_Schema.md §10 rule 11; QRS v1.0 Chapter 5 §5.5.1 rule 2; Weighting_Design_Principles.md §7"
+    },
+    {
+      "ruleId": "CC-07",
+      "appliesTo": "Evaluator Definition (evaluatorType == Hybrid)",
+      "statement": "A Hybrid Evaluator Definition must have a non-empty subParts array, and no entry within that array may itself have evaluatorType:Hybrid (nested Hybrids are not permitted).",
+      "source": "Rubric_Configuration_Schema.md §10 rule 12; §7"
+    },
+    {
+      "ruleId": "CC-08",
+      "appliesTo": "Domain Object.applicabilityStatus vs. Domain Object.criteria",
+      "statement": "A Domain Object marked \"Included\" must contain at least one Criterion Object in its criteria array. A Domain Object marked \"ExcludedInapplicable\" or \"ExcludedNegligible\" should have an empty criteria array, since the Schema permits criteria to be empty only where applicabilityStatus is not \"Included\".",
+      "groundedIn": "reference-data/project-types/*.json's excludedDomains (Reproducibility, DataQuality, Safety, as applicable per Project Type) each correspond to zero applicable criterionIds per QRS Chapter 3 §3.20 for that Project Type, verified in Sprint 1 Phase 5",
+      "source": "Rubric_Configuration_Schema.md §4"
+    },
+    {
+      "ruleId": "CC-09",
+      "appliesTo": "Criterion Object.requiredOrBonus across different Project-Type configuration files for the same criterionId",
+      "statement": "A criterion's requiredOrBonus designation may legitimately differ across different Project-Type configuration files for the same criterionId, provided each individual file's designation is documented and internally consistent with that file's own weight-placeholder population (per CC-04). An undocumented or silently-defaulted per-Project-Type designation is non-conformant.",
+      "source": "QRS v1.0 Chapter 5 §5.7 rule 1"
+    },
+    {
+      "ruleId": "CC-10",
+      "appliesTo": "Criterion Object (status == RequiresDesignDecision, included with a placeholder Weight)",
+      "statement": "Where a Provisional criterion (status:\"RequiresDesignDecision\") is included in a Project-Type profile with a placeholder Weight rather than excluded and recorded as Not Evaluable, it must be visibly flagged as provisional/non-authoritative in the configuration record, and its contribution must remain re-computable without alteration once the underlying Open Design Question is resolved.",
+      "source": "QRS v1.0 Chapter 5 §5.3 rule 3; §5.10 step 5"
+    },
+    {
+      "ruleId": "CC-11",
+      "appliesTo": "bonusProfile (Root Object field) vs. Domain-level Required Weight Hierarchy",
+      "statement": "No criterionId may appear in both a Project-Type profile's bonusProfile and as a Required criterion with a populated criterionWeightPlaceholder in the same profile; Bonus and Required standing for a given criterionId within one profile are mutually exclusive (restated at the whole-profile level; see CC-04 for the single-object-level version of this same constraint).",
+      "source": "QRS v1.0 Chapter 5 §5.1 (\"outside the hierarchy\" categories); §5.7 rule 1"
+    }
+  ]
+}

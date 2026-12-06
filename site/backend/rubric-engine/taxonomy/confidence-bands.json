@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "purpose": "Authoritative closed enumeration of the four Confidence bands and the evaluator-type pairing rule.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 2",
+    "sources": ["QRS v1.0 Chapter 4 §4.0.4", "QRS v1.0 Chapter 5 §5.8", "Rubric_Configuration_Schema.md §8"]
+  },
+  "confidenceBands": [
+    {
+      "confidenceBand": "High",
+      "displayName": "High",
+      "description": "Deterministic and repeatable; not subject to QPES's declared-Confidence mechanism, which QPES §5 defines specifically for AI-Assisted judgments.",
+      "validEvaluatorType": "ObjectiveEngine"
+    },
+    {
+      "confidenceBand": "Moderate",
+      "displayName": "Moderate",
+      "description": "Reflects the calibration boundary QPES documents: rubric-grounded, reasoning-prompted AI judgment shows strong agreement with human judgment in the studies reviewed, but this is not established as universal across all criteria, submissions, or model versions.",
+      "validEvaluatorType": "AIEvaluator"
+    },
+    {
+      "confidenceBand": "NotApplicable",
+      "displayName": "Not Applicable",
+      "description": "QPES's declared-Confidence mechanism applies to AI-Assisted judgments only; Human Reviewer judgments are treated as authoritative rather than confidence-scored.",
+      "validEvaluatorType": "HumanReviewer"
+    },
+    {
+      "confidenceBand": "Blended",
+      "displayName": "Blended",
+      "description": "Used where a Hybrid criterion's sub-parts carry different bands (e.g., presence: High; adequacy: Not Applicable). Each sub-part carries its own non-Blended band.",
+      "validEvaluatorType": "Hybrid"
+    }
+  ],
+  "evaluatorConfidencePairingRule": "High is valid only where the corresponding evaluatorType is ObjectiveEngine; Moderate only where AIEvaluator; NotApplicable only where HumanReviewer; Blended only where Hybrid (with each sub-part carrying its own non-Blended band). Source: Rubric_Configuration_Schema.md §8; QRS Chapter 4 §4.0.4."
+}

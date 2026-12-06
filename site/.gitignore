@@ -1,0 +1,14 @@
+# Imported site (utbn-web / utbn-backend) -- kept local, never published
+# User-uploaded content and real data
+web/uploads/
+backend/uploads/
+# Security scan output and stray files
+web/strix_runs/
+web/tatus
+# Business decks stay local
+*.pptx
+# Database dumps (schema.sql / migrations are force-added after review)
+*.sql
+# Local run junctions
+/utbn-web
+/utbn-backend

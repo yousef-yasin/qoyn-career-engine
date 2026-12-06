@@ -1,0 +1,14 @@
+# Security hardening (docs/security/security-audit.md, Finding 5): the raw
+# generated spec (openapi.data.json) must never be fetched directly -- only
+# openapi.php (which enforces the admin session gate) may read it. This
+# does not affect index.php/openapi.php themselves (PHP requests aren't
+# matched by this rule) or the static swagger-ui assets/ subdirectory.
+<FilesMatch "\.json$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

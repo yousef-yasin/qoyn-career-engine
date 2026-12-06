@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QOYN — Jordan 2076 Stage 2 Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A2E5D; --navy2:#0d3a73; --ink:#171f2e; --muted:#5c6472;
+    --line:#e7e1d2; --yellow:#FFC24A; --yellowDeep:#8f5c04; --cream:#FBF6EC; --paper:#FFFFFF;
+    --good:#215c42; --bad:#7a2a1f;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:#333;}
+  body{font-family:"Poppins",Arial,sans-serif; color:var(--ink); font-weight:400;}
+  @page{ size:794px 1123px; margin:0; }
+  @media print{
+    html,body{background:#fff;}
+    .page{page-break-after:always; break-after:page;}
+    *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  }
+  .page{width:794px; height:1123px; position:relative; overflow:hidden; background:var(--cream);}
+  b{font-weight:700;}
+  q{quotes:none;} q::before,q::after{content:none;}
+
+  /* ================= shared chrome ================= */
+  .hdr{position:absolute; top:0; left:0; right:0; height:52px; padding:0 48px; display:flex; align-items:center;
+    justify-content:space-between; background:var(--navy);}
+  .hdr .logow{height:16px;}
+  .hdr .sec{font-family:"Montserrat",sans-serif; font-weight:700; font-size:9px; letter-spacing:1.8px; text-transform:uppercase; color:#cfe0f5;}
+  .ftr{position:absolute; bottom:0; left:0; right:0; height:30px; padding:0 48px; display:flex; align-items:center;
+    justify-content:space-between; font-family:"Montserrat",sans-serif; font-weight:700; font-size:9px; color:var(--muted); letter-spacing:.5px;}
+  .ftr .fp{color:var(--navy); font-weight:800;}
+  .num-huge{position:absolute; font-family:"Montserrat",sans-serif; font-weight:900; color:rgba(10,46,93,.07); line-height:.8; z-index:0;}
+  .content{position:absolute; z-index:2;}
+  .h1{font-family:"Montserrat",sans-serif; font-weight:900; color:var(--navy); line-height:1.02; letter-spacing:-.5px;}
+  .h1 .hl{color:var(--yellowDeep);}
+  .thesis{font-family:"Poppins",sans-serif; font-weight:600; font-size:16px; line-height:1.5; color:var(--ink);}
+  .kicker{font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--yellowDeep);}
+  .figframe{background:#fff; box-shadow:0 18px 40px rgba(10,32,64,.16); border:1px solid rgba(10,46,93,.08);}
+  .figbar{height:26px; background:#eef0f3; display:flex; align-items:center; gap:6px; padding:0 12px; border-bottom:1px solid #e2e5ea;}
+  .figbar .dot{width:8px;height:8px;border-radius:50%;}
+  .figimg{display:block; width:100%; object-fit:cover; object-position:top;}
+  .figcap{font-size:11px; color:var(--muted); line-height:1.55; font-weight:500; margin-top:10px;}
+  .figcap b{color:var(--navy); font-weight:700;}
+  .tag-live{display:inline-flex; align-items:center; gap:5px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:9px; letter-spacing:1px; color:var(--good); text-transform:uppercase;}
+  .tag-live::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--good);}
+  .tag-next{display:inline-flex; align-items:center; gap:5px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:9px; letter-spacing:1px; color:var(--yellowDeep); text-transform:uppercase;}
+  .tag-next::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--yellow); border:1.5px solid var(--yellowDeep); box-sizing:border-box;}
+  .refline{display:grid; grid-template-columns:26px 1fr; gap:8px; font-size:10.5px; color:var(--muted); line-height:1.5;}
+  .refline b{color:var(--ink);}
+  .refline .rn{color:var(--yellowDeep); font-weight:800; font-family:"Montserrat",sans-serif;}
+  .zonehdr{display:inline-block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:10px; letter-spacing:1.5px; color:#fff; background:var(--navy); padding:5px 12px; text-transform:uppercase;}
+
+  /* ================= PAGE 1 — COVER ================= */
+  .p1 .top{position:absolute; top:34px; left:48px; right:48px; display:flex; justify-content:space-between; align-items:center; z-index:2;}
+  .p1 .eyebrow1{font-family:"Montserrat",sans-serif; font-weight:700; font-size:9.5px; letter-spacing:2px; color:var(--navy); text-transform:uppercase; line-height:1.5;}
+  .p1 .tracktag{font-family:"Montserrat",sans-serif; font-weight:800; font-size:9.5px; letter-spacing:1px; color:var(--navy); background:var(--yellow); padding:7px 14px;}
+  .p1 .logobig{position:absolute; left:48px; top:76px; height:80px; z-index:2;}
+  .p1 .tagline{position:absolute; left:50px; top:178px; font-family:"Montserrat",sans-serif; font-weight:900; font-size:38px; color:var(--navy); line-height:1.05; z-index:2;}
+  .p1 .tagline .y{color:var(--yellowDeep);}
+  .p1 .sub{position:absolute; left:50px; top:288px; width:430px; font-size:13.5px; line-height:1.65; color:var(--muted); font-weight:500; z-index:2;}
+  .p1 .journeytags{position:absolute; left:50px; top:390px; display:flex; gap:0; z-index:2;}
+  .p1 .jtag{font-family:"Montserrat",sans-serif; font-weight:800; font-size:9px; letter-spacing:1px; color:var(--navy); text-transform:uppercase; padding:7px 12px 7px 0; position:relative;}
+  .p1 .jtag:not(:last-child)::after{content:"→"; position:absolute; right:-2px; color:#c8b98f; font-weight:400;}
+  .p1 .heroshot{position:absolute; left:48px; right:48px; top:420px;}
+  .p1 .herolabel{position:absolute; top:-13px; left:20px; background:var(--navy); color:#fff; font-family:"Montserrat",sans-serif; font-weight:800; font-size:9.5px; letter-spacing:1.5px; padding:6px 14px; z-index:3;}
+  .p1 .bottom{position:absolute; left:48px; right:48px; bottom:36px; display:flex; justify-content:space-between; align-items:flex-end; z-index:2;}
+  .p1 .track2{font-size:10.5px; color:var(--muted); line-height:1.7; font-weight:500;}
+  .p1 .track2 b{color:var(--navy); font-family:"Montserrat",sans-serif; font-weight:800;}
+  .p1 .teamlab{font-family:"Montserrat",sans-serif; font-weight:800; font-size:9.5px; letter-spacing:2px; color:var(--yellowDeep); text-transform:uppercase; margin-bottom:6px;}
+  .p1 .teamnames{font-family:"Montserrat",sans-serif; font-weight:800; font-size:19px; color:var(--navy); line-height:1.35; text-align:right;}
+
+  /* ================= PAGE 2 — EXEC SUMMARY ================= */
+  .p2 .head2{position:absolute; top:80px; left:48px; right:48px;}
+  .p2 .lede2wrap{position:absolute; top:230px; left:48px; right:48px;}
+  .p2 .lede2{font-size:13.5px; color:var(--ink); line-height:1.7; font-weight:500; max-width:680px;}
+  .p2 .blocks2{margin-top:20px; display:grid; grid-template-columns:1fr 1fr; gap:16px 28px;}
+  .p2 .b2{padding-left:14px; border-left:4px solid var(--yellow);}
+  .p2 .b2 h4{font-family:"Montserrat",sans-serif; font-weight:800; font-size:11.5px; color:var(--navy); text-transform:uppercase; letter-spacing:.5px; margin-bottom:3px;}
+  .p2 .b2 p{font-size:11px; color:var(--muted); line-height:1.45;}
+  .p2 .shotwrap2{position:absolute; top:428px; left:48px; right:48px;}
+  .p2 .shotcap{margin-top:12px;}
+  .p2 .journeybar{position:absolute; left:48px; right:48px; bottom:0;}
+  .p2 .jbrow{display:flex; align-items:stretch;}
+  .p2 .jbcell{flex:1; text-align:center; padding:14px 4px; font-family:"Montserrat",sans-serif; font-weight:700; font-size:10px;}
+  .p2 .jbrow.trad .jbcell{background:#efe9d9; color:var(--muted);}
+  .p2 .jbrow.qoyn .jbcell{background:var(--navy); color:#eaf1fc;}
+  .p2 .jbrow.qoyn .jbcell.extra{background:var(--yellow); color:var(--navy);}
+
+  /* ================= PAGE 3 — PROBLEM ================= */
+  .p3 .stats3{position:absolute; top:250px; left:48px; right:48px; display:flex; gap:14px;}
+  .p3 .stat3{flex:1; background:var(--navy); color:#fff; padding:22px 18px;}
+  .p3 .stat3 .n{font-family:"Montserrat",sans-serif; font-weight:900; font-size:52px; line-height:1; color:var(--yellow);}
+  .p3 .stat3 .n span{font-size:22px;}
+  .p3 .stat3 .d{font-size:11px; margin-top:12px; line-height:1.5; font-weight:500; color:#dce6f6;}
+  .p3 .stat3 .s{font-size:9px; margin-top:12px; color:#8fa8cc; font-weight:600;}
+  .p3 .gapflow{position:absolute; top:470px; left:48px; right:48px; display:flex; align-items:center;}
+  .p3 .gcell{flex:1; background:var(--cream); border:2px solid var(--navy); text-align:center; padding:16px 8px;}
+  .p3 .gcell b{display:block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:12.5px; color:var(--navy);}
+  .p3 .gcell span{display:block; font-size:9.5px; color:var(--muted); margin-top:5px;}
+  .p3 .gx{width:50px; text-align:center; font-family:"Montserrat",sans-serif; font-weight:800; font-size:9px; color:#fff; background:var(--yellowDeep); padding:6px 0; letter-spacing:.5px;}
+  .p3 .mid3{position:absolute; top:555px; left:48px; right:48px;}
+  .p3 .navybar3{background:var(--navy); padding:16px 20px; display:flex; gap:12px; align-items:center;}
+  .p3 .navybar3 b{font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; color:var(--yellow); text-transform:uppercase; flex-shrink:0;}
+  .p3 .navybar3 p{font-size:11.5px; color:#eaf1fc;}
+  .p3 .cons3{position:absolute; top:670px; left:48px; right:48px; background:#fff; border-left:6px solid var(--yellowDeep); padding:30px 34px;}
+  .p3 .cons3 .clab{font-family:"Montserrat",sans-serif; font-weight:800; font-size:10.5px; letter-spacing:2px; color:var(--yellowDeep); text-transform:uppercase; margin-bottom:10px;}
+  .p3 .cons3 p{font-family:"Montserrat",sans-serif; font-weight:700; font-size:18px; color:var(--navy); line-height:1.5;}
+  .p3 .refs3{position:absolute; bottom:38px; left:48px; right:48px; display:flex; flex-direction:column; gap:6px;}
+
+  /* ================= PAGE 4 — TARGET USERS ================= */
+  .p4 .personas4{position:absolute; top:230px; left:48px; right:48px;}
+  .p4 .p4row{display:flex; align-items:stretch; margin-bottom:14px;}
+  .p4 .p4tag{width:150px; flex-shrink:0; background:var(--navy); color:var(--yellow); font-family:"Montserrat",sans-serif; font-weight:800; font-size:10.5px; letter-spacing:.5px; text-transform:uppercase; padding:18px; display:flex; align-items:center; line-height:1.45;}
+  .p4 .p4body{flex:1; background:#fff; border:1px solid var(--line); padding:20px 26px;}
+  .p4 .p4body q{font-family:"Montserrat",sans-serif; font-weight:800; font-size:17px; color:var(--navy); line-height:1.4; display:block;}
+  .p4 .p4body p{font-size:11.5px; color:var(--muted); margin-top:9px; line-height:1.5;}
+  .p4 .p4body p b{color:var(--navy);}
+  .p4 .respshot4{position:absolute; top:685px; left:48px; right:48px;}
+  .p4 .stakemap4{position:absolute; left:48px; right:48px; top:975px;}
+  .p4 .smrow{display:flex; align-items:center;}
+  .p4 .snode4{flex:1; text-align:center; background:var(--navy); color:#fff; padding:16px 14px;}
+  .p4 .snode4:nth-child(3){background:var(--yellow); color:var(--navy);}
+  .p4 .snode4:nth-child(5){background:var(--navy2); color:#fff;}
+  .p4 .snode4 b{display:block; font-family:"Montserrat",sans-serif; font-size:15px; margin-bottom:6px;}
+  .p4 .snode4 span{font-size:10px; font-weight:500; line-height:1.45; display:block;}
+  .p4 .sarrow4{width:30px; text-align:center; color:var(--navy); font-size:18px;}
+
+  /* ================= PAGE 5 — OBJECTIVES ================= */
+  .p5 .objwrap5{position:absolute; top:210px; left:48px; right:48px;}
+  .p5 .obj5{display:flex; gap:20px; padding:24px 0; border-bottom:1px solid var(--line);}
+  .p5 .obj5num{width:40px; height:40px; flex-shrink:0; background:var(--navy); color:var(--yellow); font-family:"Montserrat",sans-serif; font-weight:900; font-size:17px; display:flex; align-items:center; justify-content:center;}
+  .p5 .obj5body{flex:1;}
+  .p5 .obj5body .stmt{font-family:"Montserrat",sans-serif; font-weight:800; font-size:15px; color:var(--navy); line-height:1.4; margin-bottom:12px;}
+  .p5 .obj5meta{display:grid; grid-template-columns:1fr 1fr 1.3fr; gap:18px;}
+  .p5 .obj5meta .lab{font-family:"Montserrat",sans-serif; font-weight:800; color:var(--yellowDeep); letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; margin-bottom:4px;}
+  .p5 .obj5meta .val{color:var(--muted); font-size:10.5px; line-height:1.45;}
+
+  /* ================= PAGE 6 — ECOSYSTEM ================= */
+  .p6 .heroframe6{position:absolute; left:48px; right:48px; top:175px;}
+  .p6 .stagegrid6{position:absolute; left:48px; right:48px; top:0;}
+  .p6 .stage6{display:grid; grid-template-columns:28px 1fr; gap:8px; padding:8px 0;}
+  .p6 .snum6{font-family:"Montserrat",sans-serif; font-weight:900; font-size:14px; color:var(--navy);}
+  .p6 .stxt6 b{font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; color:var(--navy); margin-right:6px;}
+  .p6 .stxt6 div{font-size:9px; color:var(--muted); margin-top:2px;}
+
+  /* ================= PAGE 7 — PHASE 2 & PHASE 3 ================= */
+  .p7 .phaseblock{position:absolute; left:48px; right:48px;}
+  .p7 .plabel{display:inline-flex; align-items:center; gap:8px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; letter-spacing:1px; color:#fff; padding:7px 14px;}
+  .p7 .plabel.p2c{background:var(--navy);}
+  .p7 .plabel.p3c{background:var(--yellowDeep);}
+  .p7 .pdesc{font-size:11px; color:var(--muted); line-height:1.5; margin-top:8px; max-width:500px;}
+  .p7 .pcols{display:flex; gap:22px; margin-top:12px;}
+  .p7 .pshot{width:300px; flex-shrink:0;}
+  .p7 .pshot .figframe img{display:block; width:100%;}
+  .p7 .pfeat{flex:1;}
+  .p7 .pfeat .pf{padding:5px 0 5px 12px; border-left:3px solid var(--yellow); margin-bottom:6px;}
+  .p7 .pfeat .pf b{font-family:"Montserrat",sans-serif; font-weight:800; font-size:10.5px; color:var(--navy); display:block;}
+  .p7 .pfeat .pf span{font-size:9.5px; color:var(--muted); line-height:1.4;}
+  .p7 .arrowdown7{position:absolute; left:0; right:0; text-align:center; color:var(--yellowDeep); font-size:20px; font-weight:800;}
+  .p7 .cwflow{position:absolute; left:48px; right:48px; display:flex; align-items:stretch;}
+  .p7 .cwnode{flex:1; text-align:center; background:#fff; border:1.5px solid var(--navy); padding:9px 4px; font-family:"Montserrat",sans-serif; font-weight:700; font-size:8px; color:var(--navy); text-transform:uppercase; letter-spacing:.2px;}
+  .p7 .cwarr{width:14px; text-align:center; color:var(--muted); font-size:11px;}
+  .p7 .ghnote{position:absolute; left:48px; right:48px; background:var(--navy); padding:14px 20px;}
+  .p7 .ghnote p{font-size:10.5px; color:#eaf1fc; line-height:1.55;}
+  .p7 .ghnote b{color:var(--yellow);}
+
+  /* ================= PAGE 8 — AI INTELLIGENCE LAYER ================= */
+  .p8 .databar8{position:absolute; left:48px; right:48px; top:175px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;}
+  .p8 .dchip8{background:#fff; border:1.25px solid var(--navy); font-family:"Montserrat",sans-serif; font-weight:700; font-size:8.5px; color:var(--navy); padding:6px 11px;}
+  .p8 .arrow8{position:absolute; left:0; right:0; text-align:center; color:var(--yellowDeep); font-size:16px;}
+  .p8 .enginegroups{position:absolute; left:48px; right:48px; top:245px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px;}
+  .p8 .egroup{background:#fff; border:1px solid var(--line);}
+  .p8 .egroup .eghdr{background:var(--navy); color:#fff; font-family:"Montserrat",sans-serif; font-weight:800; font-size:9.5px; letter-spacing:.6px; text-transform:uppercase; padding:9px 12px;}
+  .p8 .egroup .erow{padding:18px 14px; border-bottom:1px solid var(--line);}
+  .p8 .egroup .erow:last-child{border-bottom:0;}
+  .p8 .egroup .erow b{display:block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:11.5px; color:var(--navy);}
+  .p8 .egroup .erow span{font-size:9.5px; color:var(--muted); line-height:1.45; display:block; margin-top:4px;}
+  .p8 .outbar8{position:absolute; left:48px; right:48px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;}
+  .p8 .ochip8{background:var(--navy); font-family:"Montserrat",sans-serif; font-weight:700; font-size:8.5px; color:#fff; padding:7px 12px;}
+  .p8 .props8{position:absolute; left:48px; right:48px; display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  .p8 .prop8{border:2px solid var(--navy); text-align:center; padding:12px 8px;}
+  .p8 .prop8 b{display:block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:10px; color:var(--navy); text-transform:uppercase;}
+  .p8 .prop8 span{display:block; font-size:8px; color:var(--muted); margin-top:4px; line-height:1.3;}
+  .p8 .note8{position:absolute; left:48px; right:48px; top:840px; background:var(--navy); padding:20px 26px;}
+  .p8 .note8 p{font-size:11.5px; color:#eaf1fc; line-height:1.6;}
+  .p8 .note8 b{color:var(--yellow);}
+
+  /* ================= PAGE 9 — LEARNING → PROJECTS → EVIDENCE → CAREER ================= */
+  .p9 .chain9{position:absolute; left:48px; right:48px; top:172px; display:flex; align-items:stretch;}
+  .p9 .cnode9{flex:1; text-align:center; background:var(--navy); color:#fff; padding:9px 3px; font-family:"Montserrat",sans-serif; font-weight:700; font-size:7.6px; text-transform:uppercase; letter-spacing:.2px;}
+  .p9 .cnode9:last-child{background:var(--yellow); color:var(--navy);}
+  .p9 .cnode9:not(:last-child){border-right:2px solid var(--cream);}
+  .p9 .evrow9{position:absolute; left:48px; right:48px; top:222px; display:flex; gap:16px;}
+  .p9 .evcol9{flex:1;}
+  .p9 .evcol9 .evlab{display:inline-flex; align-items:center; gap:5px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:8.5px; letter-spacing:.6px; color:var(--good); text-transform:uppercase; margin-bottom:6px;}
+  .p9 .evcol9 .evlab::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--good);}
+  .p9 .evcol9 .figframe img{display:block; width:100%;}
+  .p9 .evcol9 .evcap{font-size:8.8px; color:var(--muted); line-height:1.4; margin-top:6px;}
+  .p9 .airesults9{position:absolute; left:48px; right:48px; top:390px;}
+  .p9 .airesults9 .evlab{display:inline-flex; align-items:center; gap:5px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:8.5px; letter-spacing:.6px; color:var(--good); text-transform:uppercase; margin-bottom:6px;}
+  .p9 .airesults9 .evlab::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--good);}
+  .p9 .airesults9 .figframe{height:225px; overflow:hidden;}
+  .p9 .airesults9 img{display:block; width:100%; object-fit:cover; object-position:top;}
+  .p9 .airesults9 .evcap{font-size:9px; color:var(--muted); line-height:1.4; margin-top:6px;}
+  .p9 .portfoliostrip9{position:absolute; left:48px; right:48px; top:680px;}
+  .p9 .portfoliostrip9 .evlab{display:inline-flex; align-items:center; gap:5px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:8.5px; letter-spacing:.6px; color:var(--good); text-transform:uppercase; margin-bottom:6px;}
+  .p9 .portfoliostrip9 .evlab::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--good);}
+  .p9 .portfoliostrip9 .figframe{padding:8px 12px;}
+  .p9 .portfoliostrip9 img{display:block; width:100%;}
+  .p9 .ghbox9{position:absolute; left:48px; right:48px; top:790px; background:var(--navy); padding:14px 20px;}
+  .p9 .ghbox9 p{font-size:9.5px; color:#eaf1fc; line-height:1.5; margin-bottom:6px;}
+  .p9 .ghbox9 p:last-child{margin-bottom:0;}
+  .p9 .ghbox9 b{color:var(--yellow);}
+  .p9 .honesty9{position:absolute; left:48px; right:48px; top:895px; font-size:8.8px; color:var(--muted); line-height:1.5; border-left:4px solid var(--yellow); padding-left:10px;}
+
+  /* ================= PAGE 10 — TRACK ALIGNMENT ================= */
+  .p10 .align10{position:absolute; left:48px; right:48px; top:190px;}
+  .p10 .arow10{display:flex; gap:18px; padding:22px 0; border-bottom:1px dotted var(--line); align-items:flex-start;}
+  .p10 .arow10 .n10{font-family:"Montserrat",sans-serif; font-weight:900; font-size:19px; color:var(--yellowDeep); width:26px; flex-shrink:0;}
+  .p10 .arow10 b{display:block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:14px; color:var(--navy);}
+  .p10 .arow10 p{font-size:11.5px; color:var(--muted); margin-top:4px; line-height:1.5;}
+  .p10 table.cmp10{table-layout:fixed; border-collapse:collapse; position:absolute; left:48px; right:48px; top:730px;}
+  .p10 table.cmp10 th{font-family:"Montserrat",sans-serif; font-weight:700; font-size:8.5px; text-transform:uppercase; color:var(--muted); padding:8px 5px; border-bottom:2px solid var(--navy); text-align:center;}
+  .p10 table.cmp10 th:first-child{text-align:left; color:var(--navy);}
+  .p10 table.cmp10 th.q{color:#fff; background:var(--navy);}
+  .p10 table.cmp10 td{font-size:9.5px; padding:8px 5px; border-bottom:1px solid var(--line); text-align:center; color:var(--muted);}
+  .p10 table.cmp10 td:first-child{text-align:left; color:var(--ink); font-weight:700;}
+  .p10 table.cmp10 td.q{background:#eef1fe; font-weight:800; color:var(--navy);}
+
+  /* ================= PAGE 11 — EXPECTED OUTCOMES & IMPACT ================= */
+  .p11 .impactgrid{position:absolute; left:48px; right:48px; top:200px; display:grid; grid-template-columns:1fr 1fr; gap:22px;}
+  .p11 .igroup{background:#fff; border:1px solid var(--line);}
+  .p11 .igroup .ighdr{font-family:"Montserrat",sans-serif; font-weight:800; font-size:12px; letter-spacing:.8px; color:#fff; padding:16px 20px; text-transform:uppercase;}
+  .p11 .igroup .irow{padding:20px 20px; border-bottom:1px dotted var(--line);}
+  .p11 .igroup .irow:last-child{border-bottom:0;}
+  .p11 .igroup .irow b{display:block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:13px; color:var(--navy);}
+  .p11 .igroup .irow span{font-size:10.5px; color:var(--muted); line-height:1.5; display:block; margin-top:5px;}
+  .p11 .roadmap11{position:absolute; left:48px; right:48px; top:730px;}
+  .p11 .feaslabel{position:absolute; left:48px; right:48px; top:928px; font-size:10.5px; color:var(--muted); line-height:1.5;}
+  .p11 .feaslabel b{color:var(--navy);}
+  .p11 .rmrow11{display:flex; align-items:stretch; gap:0;}
+  .p11 .rmstep11{flex:1; text-align:center; font-family:"Montserrat",sans-serif; border:1.5px solid var(--navy); border-left:none; padding:13px 6px;}
+  .p11 .rmstep11:first-child{border-left:1.5px solid var(--navy);}
+  .p11 .rmstep11 b{display:block; font-size:9.5px; font-weight:800; color:var(--navy); text-transform:uppercase; letter-spacing:.2px;}
+  .p11 .rmstep11 span{display:block; font-size:7.6px; font-weight:500; color:var(--muted); margin-top:5px; line-height:1.35;}
+  .p11 .rmstep11.now{background:var(--navy);}
+  .p11 .rmstep11.now b{color:#fff;}
+  .p11 .rmstep11.now span{color:#bcd0ea;}
+
+  /* ================= PAGE 12 — CLOSING ================= */
+  .p12 .logo12{position:absolute; left:0; right:0; top:110px; text-align:center;}
+  .p12 .logo12 img{height:52px;}
+  .p12 .statement12{position:absolute; left:80px; right:80px; top:200px; text-align:center; font-family:"Montserrat",sans-serif; font-weight:900; font-size:26px; line-height:1.3; color:var(--navy);}
+  .p12 .statement12 .y{color:var(--yellowDeep);}
+  .p12 .eqn12{position:absolute; left:48px; right:48px; top:380px; display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px;}
+  .p12 .eterm12{border:2px solid var(--navy); padding:10px 16px; font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; color:var(--navy);}
+  .p12 .eplus12{color:var(--yellowDeep); font-size:18px; font-weight:800;}
+  .p12 .eeqrow{position:absolute; left:48px; right:48px; top:445px; display:flex; align-items:center; justify-content:center; gap:14px;}
+  .p12 .eeq12{color:var(--yellowDeep); font-size:20px; font-weight:800;}
+  .p12 .eresult12{background:var(--navy); color:#fff; padding:12px 28px; font-family:"Montserrat",sans-serif; font-weight:900; font-size:16px; letter-spacing:2px;}
+  .p12 .closing12{position:absolute; left:0; right:0; top:530px; text-align:center;}
+  .p12 .closing12 .l1{font-family:"Montserrat",sans-serif; font-weight:700; font-size:17px; color:var(--muted); letter-spacing:.5px;}
+  .p12 .closing12 .l2{font-family:"Montserrat",sans-serif; font-weight:900; font-size:17px; color:var(--yellowDeep); letter-spacing:.5px;}
+  .p12 .team12{position:absolute; left:0; right:0; top:610px; text-align:center;}
+  .p12 .team12 .lab{font-family:"Montserrat",sans-serif; font-weight:800; font-size:10px; letter-spacing:2.5px; color:var(--muted); text-transform:uppercase;}
+  .p12 .team12 .names{font-family:"Montserrat",sans-serif; font-weight:800; font-size:20px; color:var(--navy); margin-top:10px;}
+  .p12 .track12{position:absolute; left:0; right:0; top:670px; text-align:center; font-size:11px; color:var(--muted);}
+  .p12 .track12 b{color:var(--navy); font-family:"Montserrat",sans-serif; font-weight:700;}
+  .p12 .minishot{position:absolute; left:50%; transform:translateX(-50%); bottom:60px; width:340px;}
+</style>
+</head>
+<body>
+
+<!-- ============================= PAGE 01 — COVER ============================= -->
+<section class="page p1">
+  <div class="top">
+    <div class="eyebrow1">Jordan 2076 Hackathon<br>Stage 2 — Idea &amp; Proposal</div>
+    <div class="tracktag">AMMAN 2076</div>
+  </div>
+  <img class="logobig" src="__LOGO__">
+  <div class="tagline">FROM LEARNING<br>TO <span class="y">POTENTIAL.</span></div>
+  <div class="sub">An AI-powered learning-to-career ecosystem that transforms learning into measurable, evidence-based career readiness.</div>
+  <div class="journeytags">
+    <div class="jtag">Learning</div><div class="jtag">Skills</div><div class="jtag">Projects</div><div class="jtag">Evidence</div><div class="jtag">Career</div>
+  </div>
+  <div class="heroshot">
+    <div class="herolabel">Real QOYN Output — Phase 3 AI Architect</div>
+    <div class="figframe">
+      <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+      <img class="figimg" style="height:485px;" src="__SHOT_CAPSTONE__">
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="track2"><b>Track</b><br>Innovation in Education &amp; Learning Systems</div>
+    <div style="text-align:right;">
+      <div class="teamlab">Team</div>
+      <div class="teamnames">Yousef Yasin<br>Ruaa Hussin</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= PAGE 02 — EXECUTIVE SUMMARY ============================= -->
+<section class="page p2">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Executive Summary</div></div>
+  <div class="num-huge" style="top:70px; right:40px; font-size:150px;">02</div>
+  <div class="content head2">
+    <div class="kicker">02 — Executive Summary</div>
+    <h1 class="h1" style="font-size:32px; margin-top:6px;">The missing connection between<br>learning and <span class="hl">career readiness</span></h1>
+    <div class="thesis" style="margin-top:14px; max-width:600px;">Students spend years learning without a system that connects what they know to what career they can realistically pursue.</div>
+  </div>
+  <div class="content lede2wrap">
+    <p class="lede2">QOYN is an AI-powered learning-to-career ecosystem connecting what a learner knows, builds, and performs — replacing self-reported claims with graded, auditable evidence.</p>
+    <div class="blocks2">
+      <div class="b2"><h4>The Problem</h4><p>Practical ability is hard to measure — a CV lists skills, but the claim is self-reported and unverifiable.</p></div>
+      <div class="b2"><h4>The Solution</h4><p>A continuous AI loop that assesses, personalizes, and evaluates real projects with graded, auditable evidence.</p></div>
+      <div class="b2"><h4>Objectives</h4><p>Every pilot learner receives a skill-gap report, completes a graded project, and builds a consolidated evidence profile.</p></div>
+      <div class="b2"><h4>Expected Value</h4><p>A stronger, more legible bridge between what a learner has done and what Jordan's labor market needs.</p></div>
+    </div>
+  </div>
+  <div class="content shotwrap2">
+    <div class="figframe">
+      <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+      <img class="figimg" style="height:416px;" src="__SHOT_PHASE2__">
+    </div>
+    <div class="figcap shotcap"><b>Real QOYN output —</b> a learner's recorded project evidence: AI score, company score, final score, and coins.</div>
+  </div>
+  <div class="content journeybar">
+    <div class="jbrow trad">
+      <div class="jbcell">Study</div><div class="jbcell">Course</div><div class="jbcell">Exam</div><div class="jbcell">Grade</div><div class="jbcell">Graduate</div>
+    </div>
+    <div class="jbrow qoyn">
+      <div class="jbcell">Assess</div><div class="jbcell">Discover</div><div class="jbcell">Learn</div><div class="jbcell">Build</div><div class="jbcell">Evaluate</div><div class="jbcell extra">Improve</div><div class="jbcell extra">Prove</div><div class="jbcell extra">Career</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================= PAGE 03 — PROBLEM STATEMENT & CONTEXT ============================= -->
+<section class="page p3">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Problem Statement &amp; Context</div></div>
+  <div class="content" style="top:80px; left:48px; right:48px;">
+    <div class="kicker">03 — Problem Statement &amp; Context</div>
+    <h1 class="h1" style="font-size:29px; margin-top:6px;">Jordan's challenge is not only access to learning.<br>It is the <span class="hl">translation</span> of learning into employable capability.</h1>
+  </div>
+  <div class="content stats3">
+    <div class="stat3"><div class="n">21.4<span>%</span></div><div class="d">Unemployment among Jordanians, Q3 2025 — real capacity, not a shortage of people.</div><div class="s">[1] Dept. of Statistics, Jordan</div></div>
+    <div class="stat3"><div class="n">51.0<span>%</span></div><div class="d">of the unemployed hold education higher than secondary level.</div><div class="s">[1] Dept. of Statistics, Jordan</div></div>
+    <div class="stat3"><div class="n">38.9<span>%</span></div><div class="d">Youth (15–24) unemployment, 2025 — school-to-work is where the gap bites.</div><div class="s">[2] World Bank, WDI 2025</div></div>
+  </div>
+  <div class="content gapflow">
+    <div class="gcell"><b>Academic Learning</b><span>Curricula cover fundamentals</span></div>
+    <div class="gx">GAP</div>
+    <div class="gcell"><b>Practical Capability</b><span>Limited hands-on evidence [3]</span></div>
+    <div class="gx">GAP</div>
+    <div class="gcell"><b>Labor-Market Readiness</b><span>Specific, evolving role needs</span></div>
+  </div>
+  <div class="content mid3">
+    <div class="navybar3"><b>QOYN</b><p>is the continuity layer across all three — personalized, practical, and evidence-based, without replacing any of them.</p></div>
+  </div>
+  <div class="content cons3">
+    <div class="clab">Left unaddressed</div>
+    <p>This gap compounds with every graduating cohort: credentials keep describing what a learner <i>knows</i>, while employers keep hiring for what a learner can <i>do</i> — widening the distance between the education system's output and the labor market's actual needs.</p>
+  </div>
+  <div class="content refs3">
+    <div class="refline"><span class="rn">[1]</span><span><b>Department of Statistics — Jordan.</b> "Unemployment Rate Declined in the Kingdom to 16.2%," Labor Force Survey, Q3 2025, published 2 Dec 2025.</span></div>
+    <div class="refline"><span class="rn">[2]</span><span><b>World Bank.</b> World Development Indicators, youth unemployment (modeled ILO estimate), Jordan, 2025.</span></div>
+    <div class="refline"><span class="rn">[3]</span><span><b>MoDEE &amp; The World Bank Group.</b> "Digital Skills Supply and Demand Gap Analysis," 2022 — curricula cover fundamentals "theoretically" but remain "deficient in hands-on or practical training."</span></div>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">03 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 04 — TARGET USERS ============================= -->
+<section class="page p4">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Target Users</div></div>
+  <div class="num-huge" style="top:70px; right:40px; font-size:150px;">04</div>
+  <div class="content" style="top:80px; left:48px; right:48px;">
+    <div class="kicker">04 — Target Users</div>
+    <h1 class="h1" style="font-size:29px; margin-top:6px;">The learner is stuck between<br>"what I studied" and "what I can <span class="hl">do</span>."</h1>
+  </div>
+  <div class="content personas4">
+    <div class="p4row">
+      <div class="p4tag">01<br>The Uncertain Learner</div>
+      <div class="p4body"><q>"I finished the course, but I don't know if I can actually perform the role."</q><p><b>QOYN:</b> an AI-generated project matched to the target role, evaluated with sandboxed evidence.</p></div>
+    </div>
+    <div class="p4row">
+      <div class="p4tag">02<br>The Unverified Learner</div>
+      <div class="p4body"><q>"My CV lists skills, but I have little evidence that proves them."</q><p><b>QOYN:</b> a graded, evidence-backed result recorded per project — not a self-declared skill tag.</p></div>
+    </div>
+    <div class="p4row">
+      <div class="p4tag">03<br>The Lost Learner</div>
+      <div class="p4body"><q>"I don't know which skill to learn next or which career direction fits me."</q><p><b>QOYN:</b> a skill-gap report tied to one target role, ranking exactly what to learn next.</p></div>
+    </div>
+  </div>
+  <div class="content respshot4">
+    <div class="figframe">
+      <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+      <img class="figimg" style="height:208px;" src="__SHOT_INTERESTS__">
+    </div>
+    <div class="figcap"><b>Real QOYN output —</b> the Lost Learner's actual response: career-interest selection feeding a live AI recommendation, ranked "High" fit.</div>
+  </div>
+  <div class="content stakemap4">
+    <div class="zonehdr">Secondary Users: Institutions &amp; Employers</div>
+    <div class="smrow" style="margin-top:14px;">
+      <div class="snode4"><b>Learner</b><span>Evidence of ability + a realistic direction</span></div>
+      <div class="sarrow4">↔</div>
+      <div class="snode4"><b>Institution</b><span>Practical evidence alongside coursework</span></div>
+      <div class="sarrow4">↔</div>
+      <div class="snode4"><b>Employer</b><span>Skill-verified candidates, not just a CV</span></div>
+    </div>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">04 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 05 — OBJECTIVES ============================= -->
+<section class="page p5">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Objectives</div></div>
+  <div class="num-huge" style="top:70px; right:40px; font-size:150px;">05</div>
+  <div class="content" style="top:80px; left:48px; right:48px;">
+    <div class="kicker">05 — Objectives</div>
+    <h1 class="h1" style="font-size:27px; margin-top:6px;">Six measurable objectives for the pilot</h1>
+  </div>
+  <div class="content objwrap5">
+    <div class="obj5">
+      <div class="obj5num">1</div>
+      <div class="obj5body">
+        <div class="stmt">Give every pilot learner a role-specific skill-gap report.</div>
+        <div class="obj5meta">
+          <div><div class="lab">Measure</div><div class="val">Share of learners with a completed report</div></div>
+          <div><div class="lab">Timeframe</div><div class="val">Within the pilot period</div></div>
+          <div><div class="lab">Expected Output</div><div class="val">ESCO / O*NET-sourced gap report, ranked missing skills</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obj5">
+      <div class="obj5num">2</div>
+      <div class="obj5body">
+        <div class="stmt">Ensure every learner completes at least one AI-graded, evidence-based project before advancing.</div>
+        <div class="obj5meta">
+          <div><div class="lab">Measure</div><div class="val">Share of learners with ≥1 graded submission</div></div>
+          <div><div class="lab">Timeframe</div><div class="val">Before completing their learning path</div></div>
+          <div><div class="lab">Expected Output</div><div class="val">AI + company + final score, recorded per project</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obj5">
+      <div class="obj5num">3</div>
+      <div class="obj5body">
+        <div class="stmt">Deliver a career-readiness result with an actionable improvement path per career interest.</div>
+        <div class="obj5meta">
+          <div><div class="lab">Measure</div><div class="val">Share of learners with a recorded readiness result</div></div>
+          <div><div class="lab">Timeframe</div><div class="val">By the end of each career pathway</div></div>
+          <div><div class="lab">Expected Output</div><div class="val">Ranked role fit + skill gap + a named "next step" skill</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obj5">
+      <div class="obj5num">4</div>
+      <div class="obj5body">
+        <div class="stmt">Maintain one consolidated evidence profile per learner — projects, certificates, verified skills, QPE.</div>
+        <div class="obj5meta">
+          <div><div class="lab">Measure</div><div class="val">Profile completeness across active learners</div></div>
+          <div><div class="lab">Timeframe</div><div class="val">Continuous, from first graded submission</div></div>
+          <div><div class="lab">Expected Output</div><div class="val">Live Portfolio page, shareable via a public link</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obj5">
+      <div class="obj5num">5</div>
+      <div class="obj5body">
+        <div class="stmt">Connect qualifying learners to real company-defined project opportunities.</div>
+        <div class="obj5meta">
+          <div><div class="lab">Measure</div><div class="val">Share of Phase-3-eligible learners matched to a task</div></div>
+          <div><div class="lab">Timeframe</div><div class="val">Upon Phase 3 unlock</div></div>
+          <div><div class="lab">Expected Output</div><div class="val">Role-gated team match + a real GitHub workspace</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="obj5" style="border-bottom:0;">
+      <div class="obj5num">6</div>
+      <div class="obj5body">
+        <div class="stmt">Keep matching and evaluation deterministic and auditable — never an invented score.</div>
+        <div class="obj5meta">
+          <div><div class="lab">Measure</div><div class="val">Share of decisions with a traceable rule</div></div>
+          <div><div class="lab">Timeframe</div><div class="val">Continuous</div></div>
+          <div><div class="lab">Expected Output</div><div class="val">Weighted-formula matching; evidence only lowers a score</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">05 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 06 — PROPOSED SOLUTION: ECOSYSTEM ============================= -->
+<section class="page p6">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Proposed Solution — QOYN Ecosystem</div></div>
+  <div class="content" style="top:80px; left:48px; right:48px;">
+    <div class="kicker">06 — Proposed Solution: QOYN Ecosystem</div>
+    <h1 class="h1" style="font-size:26px; margin-top:6px;">A continuous learning-to-<span class="hl">career</span> system</h1>
+    <p style="font-size:11px; color:var(--muted); line-height:1.5; margin-top:6px; max-width:698px;">Each stage below feeds the next: a learner's profile drives career and skill-gap discovery, which shape the courses and projects generated, evaluated, and consolidated into one evidence record.</p>
+  </div>
+  <div class="content heroframe6">
+    <div class="figframe">
+      <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+      <img class="figimg" style="height:485px;" src="__SHOT_CAPSTONE__">
+    </div>
+    <div class="figcap"><b>Real QOYN output —</b> the AI Architect breaks a real company opportunity into roles, requirements (FR-01…FR-06), and a technology stack inside the Phase 3 capstone pipeline.</div>
+  </div>
+  <div class="content" style="top:750px; left:48px; right:48px;">
+    <div class="stagegrid6" style="position:static; display:grid; grid-template-columns:1fr 1fr; gap:0;">
+      <div class="stage6"><div class="snum6">01</div><div class="stxt6"><b>Student Profile</b><span class="tag-live">Live</span><div>AI extracts &amp; structures skills, CV, projects.</div></div></div>
+      <div class="stage6"><div class="snum6">02</div><div class="stxt6"><b>Career Discovery</b><span class="tag-live">Live</span><div>AI matches the profile to real roles.</div></div></div>
+      <div class="stage6"><div class="snum6">03</div><div class="stxt6"><b>Skill Gap Analysis</b><span class="tag-live">Live</span><div>O*NET / ESCO comparison, have vs. need.</div></div></div>
+      <div class="stage6"><div class="snum6">04</div><div class="stxt6"><b>Courses &amp; Learning</b><span class="tag-live">Live</span><div>Video + quiz + sandboxed code problems.</div></div></div>
+      <div class="stage6"><div class="snum6">05</div><div class="stxt6"><b>Project Generation</b><span class="tag-live">Live</span><div>AI generates a brief matched to role &amp; level.</div></div></div>
+      <div class="stage6"><div class="snum6">06</div><div class="stxt6"><b>Project Evaluation</b><span class="tag-live">Live</span><div>Sandboxed execution — AI grades with evidence.</div></div></div>
+      <div class="stage6"><div class="snum6">07</div><div class="stxt6"><b>Improvement</b><span class="tag-live">Live</span><div>AI explains exactly what to fix.</div></div></div>
+      <div class="stage6"><div class="snum6">08</div><div class="stxt6"><b>Job Simulator</b><span class="tag-live">Live</span><div>AI produces a role-readiness verdict with a fix-it path.</div></div></div>
+      <div class="stage6"><div class="snum6">09</div><div class="stxt6"><b>Company Capstone</b><span class="tag-live">Live</span><div>Company opportunity, AI-matched team, real GitHub.</div></div></div>
+      <div class="stage6"><div class="snum6">10</div><div class="stxt6"><b>Portfolio &amp; Evidence</b><span class="tag-live">Live</span><div>Grades, certificates &amp; QPE score, consolidated in one Portfolio.</div></div></div>
+    </div>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">06 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 07 — PROPOSED SOLUTION: PHASE 2 & PHASE 3 ============================= -->
+<section class="page p7">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Proposed Solution — Phase 2 &amp; Phase 3</div></div>
+  <div class="content" style="top:70px; left:48px; right:48px;">
+    <div class="kicker">07 — Proposed Solution: Phase 2 &amp; Phase 3</div>
+    <h1 class="h1" style="font-size:24px; margin-top:5px;">From individual learning to <span class="hl">real-world application</span></h1>
+  </div>
+  <div class="content phaseblock" style="top:145px;">
+    <span class="plabel p2c">PHASE 2 — INDIVIDUAL DEVELOPMENT</span>
+    <div class="pdesc">The learner builds and submits AI-generated projects on their own. Each submission is graded and recorded — the learner develops a track record before any team or company work begins.</div>
+    <div class="pcols">
+      <div class="pshot">
+        <div class="figframe">
+          <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+          <img src="__SHOT_PHASE2__">
+        </div>
+      </div>
+      <div class="pfeat">
+        <div class="pf"><b>AI-generated project briefs</b><span>Matched to the learner's target role and level.</span></div>
+        <div class="pf"><b>AI + company review scoring</b><span>Each submission carries an AI score and a reviewer score.</span></div>
+        <div class="pf"><b>Coins &amp; unlock progression</b><span>29 real submissions shown — coins gate Phase 3 access.</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="arrowdown7" style="top:432px;">↓</div>
+  <div class="content phaseblock" style="top:460px;">
+    <span class="plabel p3c">PHASE 3 — COMPANY &amp; REAL-WORLD APPLICATION</span>
+    <div class="pdesc">A company opportunity is decomposed by AI into roles and requirements, then handed to a role-matched team with a real GitHub workspace. Phase 3 does not replace Phase 2 — it extends the same profile, skills, and project history into team-based, company-defined work.</div>
+  </div>
+  <div class="content cwflow" style="top:565px;">
+    <div class="cwnode">Company<br>Opportunity</div><div class="cwarr">→</div>
+    <div class="cwnode">Role /<br>Requirements</div><div class="cwarr">→</div>
+    <div class="cwnode">AI<br>Matching</div><div class="cwarr">→</div>
+    <div class="cwnode">Team /<br>Learner</div><div class="cwarr">→</div>
+    <div class="cwnode">Project</div><div class="cwarr">→</div>
+    <div class="cwnode">Evaluation</div><div class="cwarr">→</div>
+    <div class="cwnode" style="background:var(--yellow); border-color:var(--yellow);">Evidence</div>
+  </div>
+  <div class="content" style="top:650px; left:48px; right:48px;">
+    <div class="pcols" style="margin-top:0;">
+      <div class="pshot">
+        <div class="figframe">
+          <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+          <img src="__SHOT_COMPANYREQ__">
+        </div>
+        <div class="figcap" style="font-size:9px;"><b>Real QOYN output —</b> a company opportunity ("Company: qoyn," a self-registered company account) decomposed into FR-01…FR-06.</div>
+      </div>
+      <div class="pfeat">
+        <div class="pf"><b>Deterministic, role-gated matching</b><span>matching_engine.py hard-gates by role family before scoring skill overlap, performance, and coin history.</span></div>
+        <div class="pf"><b>Company accounts, not vetted "partners"</b><span>Any organization can self-register as a company account (like student signup). We call these <i>company opportunities</i>, never "official partners."</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="content ghnote" style="top:900px; height:90px;">
+    <p><b>GitHub — genuinely live, not a URL field.</b> QOYN runs a registered GitHub App (org <b>qoyn-team</b>): on task setup it creates the team's repository and branch and adds the learner as a real collaborator; once the learner pushes real commits, it opens an actual pull request for review.</p>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">07 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 08 — PROPOSED SOLUTION: AI INTELLIGENCE LAYER ============================= -->
+<section class="page p8">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Proposed Solution — AI Intelligence Layer</div></div>
+  <div class="content" style="top:70px; left:48px; right:48px;">
+    <div class="kicker">08 — Proposed Solution: AI Intelligence Layer</div>
+    <h1 class="h1" style="font-size:24px; margin-top:5px;">Nine specialized engines. <span class="hl">One</span> evidence pipeline.</h1>
+    <p style="font-size:10.5px; color:var(--muted); line-height:1.5; margin-top:5px; max-width:698px;">Each engine takes a narrow, well-defined input — a résumé, a role's required skills, a submitted project — and returns a structured result. Deterministic logic then validates that result before it reaches the learner as a recommendation, a graded score, or a roadmap; no engine output is shown to a learner unchecked.</p>
+  </div>
+  <div class="content databar8">
+    <div class="dchip8">Learner Data</div><div class="dchip8">Course Data</div><div class="dchip8">Career Data</div>
+    <div class="dchip8">Project Data</div><div class="dchip8">Company Data</div><div class="dchip8">Evidence</div>
+  </div>
+  <div class="arrow8" style="top:210px;">↓</div>
+  <div class="content enginegroups">
+    <div class="egroup">
+      <div class="eghdr">Understand &amp; Recommend</div>
+      <div class="erow"><b>CV Engine</b><span>Parses a resume (PDF/DOCX) into structured skills.</span></div>
+      <div class="erow"><b>Skill-Gap Engine</b><span>Profile vs. O*NET / ESCO role-skill data.</span></div>
+      <div class="erow"><b>Semantic Matching Engine</b><span>Embedding-based skill matching.</span></div>
+      <div class="erow"><b>Recommender Engine</b><span>Ranks career/role recommendations.</span></div>
+      <div class="erow"><b>Readiness Engine</b><span>Trained model scores role-readiness.</span></div>
+    </div>
+    <div class="egroup">
+      <div class="eghdr">Learn &amp; Build</div>
+      <div class="erow"><b>Roadmap Engine</b><span>Generates the next-skill learning roadmap.</span></div>
+      <div class="erow"><b>Project Engine</b><span>Handles project/GitHub submission data.</span></div>
+      <div class="erow"><b>Matching Engine</b><span>Deterministic, role-gated learner↔task matching.</span></div>
+    </div>
+    <div class="egroup">
+      <div class="eghdr">Evaluate &amp; Mentor</div>
+      <div class="erow"><b>Evidence Grader</b><span>Sandboxed execution + static/visual analysis; evidence only lowers a score.</span></div>
+      <div class="erow"><b>Mentor Engine</b><span>RAG-grounded AI Mentor chat over the learner's own data. Engine &amp; API live; chat UI is Next Phase — see page 09.</span></div>
+    </div>
+  </div>
+  <div class="arrow8" style="top:645px;">↓</div>
+  <div class="content outbar8" style="top:672px;">
+    <div class="ochip8">Personalized Learning</div><div class="ochip8">Projects</div><div class="ochip8">Evaluation</div>
+    <div class="ochip8">Mentoring</div><div class="ochip8">Career Readiness</div>
+  </div>
+  <div class="content props8" style="top:723px;">
+    <div class="prop8"><b>Auditable</b><span>every decision traceable</span></div>
+    <div class="prop8"><b>Deterministic</b><span>rules, not guesses</span></div>
+    <div class="prop8"><b>Evidence-gated</b><span>score only moves down</span></div>
+  </div>
+  <div class="content note8">
+    <p><b>Nine engines, verified in the codebase.</b> Earlier drafts of this proposal miscounted QOYN's AI layer — the accurate figure, confirmed against <code>ai-service/services/</code>, is nine specialized engines plus a dedicated evidence grader. All nine are implemented and running today.</p>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">08 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 09 — PROPOSED SOLUTION: PRODUCT EVIDENCE ============================= -->
+<section class="page p9">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Proposed Solution — Product Evidence</div></div>
+  <div class="content" style="top:70px; left:48px; right:48px;">
+    <div class="kicker">09 — Proposed Solution: Product Evidence</div>
+    <h1 class="h1" style="font-size:22px; margin-top:5px;">From learning activity to a <span class="hl">portable record of ability</span></h1>
+  </div>
+  <div class="content chain9">
+    <div class="cnode9">Course</div><div class="cnode9">Skill</div><div class="cnode9">Project</div><div class="cnode9">GitHub /<br>Submission</div>
+    <div class="cnode9">Evaluation</div><div class="cnode9">Score</div><div class="cnode9">Portfolio</div><div class="cnode9">Career<br>Readiness</div>
+  </div>
+  <div class="content evrow9">
+    <div class="evcol9">
+      <div class="evlab">Live — Courses</div>
+      <div class="figframe"><img src="__SHOT_COURSES__"></div>
+      <div class="evcap"><b>Real QOYN output —</b> real course catalog; every video requires a quiz or a sandboxed (Judge0-graded) coding problem.</div>
+    </div>
+    <div class="evcol9">
+      <div class="evlab">Live — QOYN Potential Engine (QPE)</div>
+      <div class="figframe"><img src="__SHOT_QPEFACTORS__"></div>
+      <div class="evcap"><b>Real QOYN output —</b> the 0–100 QPE score recomputes live from six weighted, real-activity factors: Learning Velocity, Consistency, Problem Solving, Skills &amp; Knowledge, Interview/CV Readiness, Projects Quality.</div>
+    </div>
+  </div>
+  <div class="content airesults9">
+    <div class="evlab">Live — AI Evaluation, Score &amp; Job Simulator</div>
+    <div class="figframe"><img src="__SHOT_AIRESULTS__"></div>
+    <div class="evcap"><b>Real QOYN output —</b> this AI Career Results screen is QOYN's readiness verdict / Job Simulator: ranked role fit with reasoning and a skill gap sourced from ESCO/O*NET, computed for this profile in real time. The company-opportunity pathway (Company → Requirements → AI Matching → Team → Project → Evaluation → Evidence) is detailed on page 07.</div>
+  </div>
+  <div class="content portfoliostrip9">
+    <div class="evlab">Live — Portfolio (consolidated + publicly shareable)</div>
+    <div class="figframe"><img src="__SHOT_PORTFOLIO__"></div>
+  </div>
+  <div class="content ghbox9">
+    <p><b>GitHub in the evidence chain.</b> Phase 3 submissions run on a real registered GitHub App (org <b>qoyn-team</b>): a real repository, branch, collaborator access, and pull request — not a pasted link.</p>
+    <p><b>AI Mentor.</b> A real, RAG-grounded mentor engine (<b>mentor_engine.py</b>, live at <b>/mentor/chat</b>) is implemented and callable today; a learner-facing chat UI for it is <b>Next Phase</b>.</p>
+  </div>
+  <div class="content honesty9">
+    Certificate generation is implemented (triggered on qualifying milestones); achievement badges are not yet populated — <b>Next Phase</b>. "Download CV" exists in the UI but is not yet wired to a generator — <b>Next Phase</b>.
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">09 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 10 — TRACK ALIGNMENT ============================= -->
+<section class="page p10">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Track Alignment</div></div>
+  <div class="num-huge" style="top:70px; right:40px; font-size:150px;">10</div>
+  <div class="content" style="top:80px; left:48px; right:48px;">
+    <div class="kicker">10 — Track Alignment</div>
+    <h1 class="h1" style="font-size:24px; margin-top:6px;">Why QOYN fits <span class="hl">AMMAN 2076</span> — Innovation in Education &amp; Learning Systems</h1>
+  </div>
+  <div class="content align10">
+    <div class="arow10"><div class="n10">1</div><div><b>How people learn</b><p>Personalized paths driven by real skill gaps, not a fixed curriculum.</p></div></div>
+    <div class="arow10"><div class="n10">2</div><div><b>How ability is developed</b><p>Project-based, practical learning — courses feed directly into AI-generated projects.</p></div></div>
+    <div class="arow10"><div class="n10">3</div><div><b>How progress is evaluated</b><p>Evidence-based assessment: sandboxed execution and AI + reviewer scoring, never self-declared.</p></div></div>
+    <div class="arow10"><div class="n10">4</div><div><b>How skills are demonstrated</b><p>Real projects, real GitHub repositories, and a consolidated, shareable portfolio.</p></div></div>
+    <div class="arow10" style="border-bottom:0;"><div class="n10">5</div><div><b>How education connects to careers</b><p>Career and skill-gap data plus real company opportunities and a role-readiness result.</p></div></div>
+  </div>
+  <div class="content" style="top:665px; left:48px; right:48px;">
+    <div class="kicker" style="font-size:9.5px;">Traditional Education vs. QOYN</div>
+  </div>
+  <table class="cmp10 content">
+    <colgroup><col style="width:30%"><col style="width:14%"><col style="width:20%"><col style="width:14%"><col style="width:22%"></colgroup>
+    <tr><th>Dimension</th><th>LMS</th><th>Career Platform</th><th>AI Tutor</th><th class="q">QOYN</th></tr>
+    <tr><td>Content delivery</td><td>Yes</td><td>—</td><td>Partial</td><td class="q">Yes</td></tr>
+    <tr><td>Personalization</td><td>—</td><td>Partial</td><td>Partial</td><td class="q">Yes</td></tr>
+    <tr><td>Skill-gap analysis</td><td>—</td><td>Partial</td><td>—</td><td class="q">Yes</td></tr>
+    <tr><td>Practical project generation</td><td>—</td><td>—</td><td>—</td><td class="q">Yes</td></tr>
+    <tr><td>Evidence-based evaluation</td><td>—</td><td>—</td><td>—</td><td class="q">Yes</td></tr>
+    <tr><td>Real company opportunities</td><td>—</td><td>Partial</td><td>—</td><td class="q">Yes</td></tr>
+    <tr><td>Evidence of ability</td><td>—</td><td>—</td><td>—</td><td class="q">Yes</td></tr>
+  </table>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">10 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 11 — EXPECTED OUTCOMES & IMPACT ============================= -->
+<section class="page p11">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Expected Outcomes &amp; Impact</div></div>
+  <div class="content" style="top:80px; left:48px; right:48px;">
+    <div class="kicker">11 — Expected Outcomes &amp; Impact</div>
+    <h1 class="h1" style="font-size:24px; margin-top:6px;">Reimagining how people learn, develop skills, and enter the <span class="hl">workforce</span></h1>
+  </div>
+  <div class="content impactgrid">
+    <div class="igroup">
+      <div class="ighdr" style="background:var(--navy);">Learner Impact</div>
+      <div class="irow"><b>Clearer direction</b><span>Ranked role fit + a named next skill, not guesswork.</span></div>
+      <div class="irow"><b>Real, portable evidence</b><span>Measured by profile completeness and graded submissions.</span></div>
+    </div>
+    <div class="igroup">
+      <div class="ighdr" style="background:var(--navy2);">Institution Impact</div>
+      <div class="irow"><b>Visibility into practical capability</b><span>Measured by share of learners with graded project evidence.</span></div>
+      <div class="irow"><b>A project-based evidence pipeline</b><span>Complements coursework instead of replacing it.</span></div>
+    </div>
+    <div class="igroup">
+      <div class="ighdr" style="background:var(--yellowDeep);">Employer / Company Impact</div>
+      <div class="irow"><b>Evidence-backed candidates</b><span>A graded artifact, not just a CV line.</span></div>
+      <div class="irow"><b>Direct exposure to real work</b><span>Measured by company-opportunity completion rate.</span></div>
+    </div>
+    <div class="igroup">
+      <div class="ighdr" style="background:var(--navy);">Jordan Workforce Impact</div>
+      <div class="irow"><b>Stronger school-to-work transition</b><span>Addresses the 38.9% youth unemployment gap [p.03].</span></div>
+      <div class="irow"><b>A replicable pilot model</b><span>Measured by learners retained through Phase 3.</span></div>
+    </div>
+  </div>
+  <div class="content roadmap11">
+    <div class="zonehdr" style="background:var(--muted);">FEASIBILITY ROADMAP</div>
+    <div class="rmrow11" style="margin-top:12px;">
+      <div class="rmstep11 now"><b>Current Foundation</b><span>All ten pipeline stages live today</span></div>
+      <div class="rmstep11 now"><b>Pilot</b><span>Real learners, real graded projects</span></div>
+      <div class="rmstep11"><b>Market Data Integration</b><span>Source-backed, geography-labeled demand data</span></div>
+      <div class="rmstep11"><b>Institutional Integration</b><span>Partner with universities &amp; training centers</span></div>
+      <div class="rmstep11"><b>Scaling</b><span>National rollout across career tracks</span></div>
+    </div>
+  </div>
+  <div class="content feaslabel"><b>Feasibility is demonstrated, not projected:</b> the first two roadmap stages — the full ten-stage pipeline and a real pilot cohort — are already live and running, not a concept awaiting funding.</div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">11 / 12</span></div>
+</section>
+
+<!-- ============================= PAGE 12 — CONCLUSION ============================= -->
+<section class="page p12">
+  <div class="hdr"><img class="logow" src="__LOGO_W__"><div class="sec">Conclusion</div></div>
+  <div class="content logo12"><img src="__LOGO__"></div>
+  <div class="content statement12">QOYN doesn't replace education.<br><span class="y">It transforms what education can produce.</span></div>
+  <div class="content eqn12">
+    <div class="eterm12">LEARNING</div><div class="eplus12">+</div>
+    <div class="eterm12">PRACTICE</div><div class="eplus12">+</div>
+    <div class="eterm12">INTELLIGENCE</div><div class="eplus12">+</div>
+    <div class="eterm12">EVIDENCE</div><div class="eplus12">+</div>
+    <div class="eterm12">CAREER READINESS</div>
+  </div>
+  <div class="content eeqrow">
+    <div class="eeq12">=</div><div class="eresult12">QOYN</div>
+  </div>
+  <div class="content closing12"><div class="l1">FROM LEARNING</div><div class="l2">TO POTENTIAL.</div></div>
+  <div class="content team12">
+    <div class="lab">Project Team</div>
+    <div class="names">Yousef Yasin &nbsp;·&nbsp; Ruaa Hussin</div>
+  </div>
+  <div class="content track12"><b>AMMAN 2076</b> — Innovation in Education &amp; Learning Systems</div>
+  <div class="content minishot">
+    <div class="figframe">
+      <div class="figbar"><div class="dot" style="background:#ff5f57;"></div><div class="dot" style="background:#febc2e;"></div><div class="dot" style="background:#28c840;"></div></div>
+      <img class="figimg" style="height:121px;" src="__SHOT_QPE__">
+    </div>
+  </div>
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">12 / 12</span></div>
+</section>
+
+</body>
+</html>

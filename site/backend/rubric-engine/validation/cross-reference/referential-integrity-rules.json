@@ -1,0 +1,75 @@
+{
+  "_meta": {
+    "purpose": "Referential-integrity validation rule definitions - checks that every identifier or section reference used in one place actually resolves to something that exists elsewhere. Rule definitions only - no executable validation logic. Owned by the cross-reference validator component (see cross-reference-validator.stub).",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "referential-integrity",
+    "ownerComponent": "validation/cross-reference/cross-reference-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §5, §9, §10", "QRS v1.0 Chapter 3 §3.20, §3.21", "QRS v1.0 Chapter 5 §5.12"]
+  },
+  "rules": [
+    {
+      "ruleId": "RI-01",
+      "appliesTo": "Criterion Object.criterionId + parent Domain Object.domainId",
+      "statement": "Every Criterion Object's criterionId must be a member of the QRS Chapter 3 §3.20 Criteria Traceability Matrix enumeration, and its parent Domain Object's domainId must match the domain that criterion belongs to in that same enumeration (e.g., criterionId 16 must appear only inside the Security Domain Object, never inside any other).",
+      "groundedIn": "reference-data/criteria/*.json's own domainId-to-criterionId grouping, verified consistent with QRS Chapter 3 §3.20 in Sprint 1 Phase 4",
+      "source": "Rubric_Configuration_Schema.md §10 rule 5"
+    },
+    {
+      "ruleId": "RI-02",
+      "appliesTo": "Criterion Object.provisionalReference",
+      "statement": "provisionalReference must resolve to one of the ten Open Design Questions actually enumerated in QRS Chapter 3 §3.21.",
+      "source": "Rubric_Configuration_Schema.md §5, §10 rule 10; QRS v1.0 Chapter 3 §3.21"
+    },
+    {
+      "ruleId": "RI-03",
+      "appliesTo": "Criterion Object.applicableProjectTypes",
+      "statement": "Every entry in applicableProjectTypes must be a member of the 9-value projectTypeId enumeration (see EN-01), and the set must include the configuration file's own projectType.projectTypeId (a criterion cannot appear inside a Project Type's configuration if that Project Type is not among the criterion's own declared applicable types).",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "RI-04",
+      "appliesTo": "Criterion Object.crossReferences",
+      "statement": "Every entry in crossReferences must be a criterionId that actually exists among the 74 criteria defined in reference-data/criteria/*.json.",
+      "groundedIn": "Verified existing crossReferences usage: criterionId 5 <-> 34 (Architecture/Reusability, per QRS Chapter 3 §3.2/§3.9 cross-reference note) and criterionId 14 <-> 19 <-> 26 (Reliability/Security/PerformanceEfficiency structural weakness detection, per QRS Chapter 4 §4.4 cross-reference note); both pairs resolve to existing criterionId values",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "RI-05",
+      "appliesTo": "Weight Placeholder Object.openNumericDecisionReference",
+      "statement": "openNumericDecisionReference must resolve to an actual item within QRS Chapter 5 §5.12's 17-item Open Numeric Decisions list, not an invented or renumbered item.",
+      "source": "Rubric_Configuration_Schema.md §9; QRS v1.0 Chapter 5 §5.12"
+    },
+    {
+      "ruleId": "RI-06",
+      "appliesTo": "chapter1Reference, chapter2Reference, chapter3Reference, chapter4Reference",
+      "statement": "Every chapter/section reference field must resolve to a section that actually exists in QRS_v1.0.md (e.g. \"QRS Chapter 3 §3.5\" must correspond to an actual §3.5 heading in that document).",
+      "source": "Rubric_Configuration_Schema.md §3, §4, §5"
+    },
+    {
+      "ruleId": "RI-07",
+      "appliesTo": "Weight Placeholder Object.assignmentReference",
+      "statement": "When placeholderStatus is \"Assigned\", assignmentReference must point to an actual, retrievable Chapter-6-conformant decision record; it must not be a bare placeholder string.",
+      "source": "Rubric_Configuration_Schema.md §9"
+    },
+    {
+      "ruleId": "RI-08",
+      "appliesTo": "Versioning.supersedes",
+      "statement": "When present and non-null, supersedes must reference a configurationVersion that actually, previously existed for the same configurationId.",
+      "source": "Rubric_Configuration_Schema.md §2, §12"
+    },
+    {
+      "ruleId": "RI-09",
+      "appliesTo": "Domain Object.chapter2Reference + groundingSources vs. reference-data/domains/domains.json",
+      "statement": "A configuration file's Domain Object entries must reproduce the same domainId-to-chapter2Reference-to-groundingSources mapping already recorded as authoritative in reference-data/domains/domains.json; a configuration file must not silently diverge from that base definition.",
+      "source": "Rubric_Configuration_Schema.md §4"
+    },
+    {
+      "ruleId": "RI-10",
+      "appliesTo": "Criterion Object fields vs. reference-data/criteria/*.json",
+      "statement": "A configuration file's Criterion Object entries for displayName, description, chapter3Reference, chapter4Reference, sourceClassification, status, gateCriterion, and criticalFailureEligible must reproduce the values already recorded as authoritative in reference-data/criteria/*.json for that criterionId; a configuration file must not silently diverge from that base definition.",
+      "groundedIn": "reference-data/criteria/*.json currently records gateCriterion=true for exactly one criterion (criterionId 4, Build & Execution Success) and criticalFailureEligible=true for exactly one criterion (criterionId 63, Academic Integrity / Originality of Work); any configuration file diverging from these two flags for those criterionIds fails this rule",
+      "source": "Rubric_Configuration_Schema.md §5"
+    }
+  ]
+}

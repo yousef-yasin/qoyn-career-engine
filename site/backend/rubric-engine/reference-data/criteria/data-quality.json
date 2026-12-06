@@ -1,0 +1,78 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Data Quality domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "DataQuality",
+    "sources": ["QRS v1.0 Chapter 3 §3.14", "QRS v1.0 Chapter 4 §4.14", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "52",
+      "displayName": "Data Accuracy",
+      "description": "The degree to which data values correctly represent the true value of the intended attribute.",
+      "chapter3Reference": "QRS Chapter 3 §3.14",
+      "chapter4Reference": "QRS Chapter 4 §4.14",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "53",
+      "displayName": "Data Completeness",
+      "description": "The degree to which subject data associated with an entity has values for all expected attributes and related instances.",
+      "chapter3Reference": "QRS Chapter 3 §3.14",
+      "chapter4Reference": "QRS Chapter 4 §4.14",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "54",
+      "displayName": "Data Consistency",
+      "description": "The degree to which data is free from contradiction and coherent with other data in a specific context of use.",
+      "chapter3Reference": "QRS Chapter 3 §3.14",
+      "chapter4Reference": "QRS Chapter 4 §4.14",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "55",
+      "displayName": "Data Currentness",
+      "description": "The degree to which data has attributes that are of the right age in a specific context of use.",
+      "chapter3Reference": "QRS Chapter 3 §3.14",
+      "chapter4Reference": "QRS Chapter 4 §4.14",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "56",
+      "displayName": "Labeling / Annotation Quality",
+      "description": "The degree to which labels or annotations applied to training or evaluation data are correct and consistent.",
+      "chapter3Reference": "QRS Chapter 3 §3.14",
+      "chapter4Reference": "QRS Chapter 4 §4.14",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "57",
+      "displayName": "Data Credibility / Provenance",
+      "description": "The degree to which data is regarded as true and believable, based on the trustworthiness of its source.",
+      "chapter3Reference": "QRS Chapter 3 §3.14",
+      "chapter4Reference": "QRS Chapter 4 §4.14",
+      "sourceClassification": ["ISO"],
+      "status": "RequiresDesignDecision",
+      "provisionalReference": "QRS Chapter 3 §3.21 Q8",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

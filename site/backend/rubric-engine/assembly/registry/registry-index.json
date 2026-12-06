@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "purpose": "Master index of Sprint 1 Phase 8's own deliverables (the Rubric Assembly Layer's registry files), and the verification checklist for 'every runtime/taxonomy/reference-data/validation-catalog component is registered, with no orphan registrations.' This file is itself a catalog, not executable logic.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["assembly/registry/*.json", "taxonomy/", "reference-data/", "validation/", "runtime/"]
+  },
+  "phase8Deliverables": [
+    { "item": 1, "name": "Rubric package manifest", "file": "assembly/registry/package-manifest.json" },
+    { "item": 2, "name": "Component registry", "file": "assembly/registry/component-registry.json" },
+    { "item": 3, "name": "Runtime registration", "file": "assembly/registry/runtime-registration.json" },
+    { "item": 4, "name": "Reference-data registration", "file": "assembly/registry/reference-data-registration.json" },
+    { "item": 5, "name": "Validation catalog registration", "file": "assembly/registry/validation-catalog-registration.json" },
+    { "item": 6, "name": "Runtime bootstrap contract", "file": "runtime/Contract/RuntimeBootstrapInterface.php" },
+    { "item": 7, "name": "Package version metadata", "file": "assembly/registry/package-version-metadata.json" }
+  ],
+  "verificationCounts": {
+    "taxonomy": { "expectedFileCount": 6, "registeredFileCount": 6 },
+    "referenceData": {
+      "domains": { "expectedFileCount": 1, "registeredFileCount": 1, "expectedCriterionDomainPairCount": 19 },
+      "criteria": { "expectedFileCount": 19, "registeredFileCount": 19, "expectedCriterionCount": 74, "registeredCriterionCount": 74 },
+      "projectTypesActive": { "expectedFileCount": 9, "registeredFileCount": 9 },
+      "projectTypesStalePlaceholder": { "actualFileCount": 9, "deliberatelyExcludedFromActiveRegistration": true }
+    },
+    "validation": {
+      "ruleDefinitionFiles": { "expectedFileCount": 8, "registeredFileCount": 8, "expectedRuleCount": 94, "registeredRuleCount": 94 },
+      "ruleIndex": { "expectedFileCount": 1, "registeredFileCount": 1 },
+      "validatorStubs": { "expectedFileCount": 3, "registeredFileCount": 3 }
+    },
+    "runtime": { "expectedFileCount": 17, "registeredFileCount": 17 }
+  },
+  "verificationChecklist": {
+    "everyRuntimeComponentRegistered": "PASS - all 17 files under runtime/ (5 enums, 4 models, 4 contracts, 2 exceptions, 2 validation value objects) appear in runtime-registration.json",
+    "everyTaxonomyComponentRegistered": "PASS - all 6 files under taxonomy/ appear in component-registry.json's taxonomy section",
+    "everyReferenceDataComponentRegistered": "PASS - domains.json (19 domains), all 19 criteria files (74 criteria), and all 9 active project-type files appear in reference-data-registration.json; the 9 stale placeholder files are explicitly listed and explicitly excluded from active registration, not silently omitted",
+    "everyValidationCatalogRegistered": "PASS - rule-index.json, all 8 rule-definition files (94 rules), and all 3 validator stubs appear in validation-catalog-registration.json",
+    "noOrphanRegistrations": "PASS - every file path referenced by any Phase 8 registry file corresponds to a file that actually exists on disk; verified programmatically (see Phase 8 completion report)"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Readability domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Readability",
+    "sources": ["QRS v1.0 Chapter 3 §3.10", "QRS v1.0 Chapter 4 §4.10", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "36",
+      "displayName": "Automated Readability Proxy",
+      "description": "A structural, code-feature-based measure correlated with human judgments of code comprehensibility.",
+      "chapter3Reference": "QRS Chapter 3 §3.10",
+      "chapter4Reference": "QRS Chapter 4 §4.10",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "37",
+      "displayName": "Human-Perceived Readability Corroboration",
+      "description": "Comparison of an automated readability proxy's output against human-centered judgment, to detect divergence between the proxy and actual human perception.",
+      "chapter3Reference": "QRS Chapter 3 §3.10",
+      "chapter4Reference": "QRS Chapter 4 §4.10",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+-- utbn-backend/db/migrations/2026_auth_emails_unique.sql
+--
+-- auth_emails.email was never actually declared UNIQUE, even though
+-- signup.php / signup_partner.php's own comments describe it as the thing
+-- that "blocks the same email being reserved for a second account type",
+-- and company_profile_update.php / company_ai_analyze.php / company_dashboard_get.php
+-- all document "email, enforced unique by auth_emails" as the link between
+-- `partners` and `users`. Without the constraint, that dedup relied only on
+-- users.email's own UNIQUE key, one INSERT later in the same transaction --
+-- a race between two concurrent signups (same email, same or different
+-- account type) could still land two rows in auth_emails for one email.
+-- Non-destructive: no existing duplicate emails at the time this was added.
+ALTER TABLE auth_emails ADD UNIQUE KEY uniq_email (email);

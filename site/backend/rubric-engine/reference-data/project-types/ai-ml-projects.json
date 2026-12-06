@@ -1,0 +1,3 @@
+Purpose: Root-Object-shaped configuration draft for the AI/ML Projects Project Type: Project Type Definition, all nineteen Domain applicability decisions, and applicable Criteria's Required/Bonus designations, per Rubric_Configuration_Schema.md §1, §3, §4, §5.
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Populate per QRS Chapter 1 §1.4 and QRS Chapter 5 §5.2 rules 1-3. All Weight Placeholders remain Unresolved (value/unit null). Depends on reference-data/domains/domains.json and reference-data/criteria/*.json.

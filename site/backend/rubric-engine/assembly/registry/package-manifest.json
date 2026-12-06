@@ -1,0 +1,50 @@
+{
+  "_meta": {
+    "purpose": "Top-level identity manifest for the QOYN Rubric Engine package: what it is, what it conforms to, and which Sprint 1 phases are complete as of this manifest. Introduced in Sprint 1 Phase 8 (Rubric Assembly Layer). This file connects and describes existing components only - it performs no loading, validation, evaluation, or weight assignment.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["QPES v1.0", "QRS v1.0 Chapters 1-5", "Weighting_Design_Principles.md", "Rubric_Configuration_Schema.md"]
+  },
+  "packageName": "qoyn-rubric-engine",
+  "displayName": "QOYN Rubric Engine",
+  "description": "Reference data and an in-memory PHP object model for the QOYN Rubric Specification (QRS v1.0): 19 Evaluation Domains, 74 candidate Evaluation Criteria, 9 Project Type Profiles, their validation rule definitions, and the Runtime Foundation that loads, represents, and exposes them. Does not itself evaluate, score, or weight any submission.",
+  "conformsTo": [
+    "QOYN Project Evaluation Standard (QPES) v1.0",
+    "QOYN Rubric Specification (QRS) v1.0, Chapters 1-5",
+    "Weighting_Design_Principles.md",
+    "Rubric_Configuration_Schema.md"
+  ],
+  "sprint": "Sprint 1",
+  "phasesCompleted": [
+    { "phase": 1, "name": "Directory structure and component stubs", "status": "complete" },
+    { "phase": 2, "name": "Taxonomy population", "status": "complete" },
+    { "phase": 3, "name": "Domain reference-data population", "status": "complete" },
+    { "phase": 4, "name": "Criteria reference-data population", "status": "complete" },
+    { "phase": 5, "name": "Project Type Profile population", "status": "complete" },
+    { "phase": 6, "name": "Validation rule definitions", "status": "complete" },
+    { "phase": 7, "name": "Runtime Foundation (object model + contracts)", "status": "complete" },
+    { "phase": 8, "name": "Rubric Assembly Layer (this manifest and its sibling registries)", "status": "complete" }
+  ],
+  "phasesNotYetStarted": [
+    "Loader implementation (a concrete RubricLoaderInterface)",
+    "Validator implementation (a concrete RubricValidatorInterface)",
+    "Runtime bootstrap implementation (a concrete RuntimeBootstrapInterface)",
+    "Content assembly (rubric-engine/assembly/project-type-profile-builder.stub)",
+    "Chapter 6: Open Numeric Decisions (weights, thresholds, aggregation formula)",
+    "Evaluation Engine",
+    "AI integration",
+    "APIs",
+    "Database persistence"
+  ],
+  "directoryMap": {
+    "taxonomy/": "Closed enumerations: 9 Project Types, 19 Domains, 4 Evaluator categories, 7 Evaluation Methods, 6 Evidence Types, 4 Confidence bands.",
+    "reference-data/domains/": "The 19 Domain Objects' base definitions.",
+    "reference-data/criteria/": "The 74 candidate Criterion Objects, grouped into 19 domain files.",
+    "reference-data/project-types/": "The 9 populated Project Type Profiles (Sprint 1 Phase 5), plus 9 unpopulated placeholder files predating Phase 5 under a different filename convention - see reference-data-registration.json for the explicit distinction between the two sets.",
+    "validation/": "94 validation rule definitions (Sprint 1 Phase 6) plus 3 pre-existing validator component stubs (Sprint 1 Phase 1) whose declared scope those 94 rules populate.",
+    "runtime/": "The PHP Runtime Foundation (Sprint 1 Phase 7, extended in Phase 8 with one additional contract): enums, model classes, and contract interfaces.",
+    "assembly/": "The Rubric Assembly Layer: this Phase 8 registry (assembly/registry/), plus the still-deferred content-assembly stub (assembly/project-type-profile-builder.stub).",
+    "versioning/": "Version-registry bookkeeping stub (Sprint 1 Phase 1), not yet implemented.",
+    "schema/": "Formal JSON-Schema translation of Rubric_Configuration_Schema.md, not yet populated (Sprint 1 Phase 1 stub)."
+  }
+}

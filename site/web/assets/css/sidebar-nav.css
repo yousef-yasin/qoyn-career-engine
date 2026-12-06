@@ -1,0 +1,139 @@
+/*
+  Shared student sidebar/nav — canonical source for the left navigation
+  used on index.php, student_ai_results.php and student_career_fit.php.
+  Values below are taken directly from index.php's live rendered sidebar
+  (the visual reference for all three pages), so this file is the single
+  place to update if that design ever changes again.
+
+  Scope: only the sidebar itself (.qoyn-sidebar and its children) plus the
+  structural coupling needed for it (.qoyn-layout, .qoyn-main width). Each
+  page keeps its own background/content styling untouched.
+*/
+
+.qoyn-layout{
+  display:flex;
+  gap:0;
+}
+
+.qoyn-sidebar{
+  width:238px;
+  min-width:238px;
+  background:#fff;
+  color:#081B33;
+  padding:26px 18px 22px;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:6px;
+  border-right:1px solid rgba(10,46,93,.08);
+  position:sticky;
+  top:0;
+  align-self:flex-start;
+}
+
+.qoyn-main{
+  width:calc(100% - 238px);
+}
+
+.sidebar-brand{
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  margin:0 6px 26px;
+  padding:0 0 0 10px;
+}
+
+.sidebar-logo-text{
+  display:block;
+  text-decoration:none;
+  color:#081B33;
+  font-family:"Montserrat", sans-serif;
+  font-weight:900;
+  font-size:32px;
+  line-height:32px;
+  letter-spacing:.7px;
+  text-align:center;
+}
+
+.sidebar-nav{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:6px;
+}
+
+.sidebar-link{
+  width:100%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+  gap:12px;
+  padding:12px 14px;
+  min-height:44px;
+  border-radius:12px;
+  background:transparent;
+  color:#506176;
+  text-decoration:none;
+  border:0;
+  font:inherit;
+  cursor:pointer;
+  transition:background .18s ease, color .18s ease;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active{
+  background:#EAF0FF;
+  color:#081B33;
+}
+
+.sidebar-icon{
+  width:28px;
+  height:28px;
+  display:grid;
+  place-items:center;
+  line-height:0;
+  flex:0 0 28px;
+}
+
+.sidebar-icon svg{
+  width:23px;
+  height:23px;
+  display:block;
+  stroke:currentColor;
+  stroke-width:2.2;
+}
+
+.sidebar-text{
+  display:block;
+  font-size:13.5px;
+  font-weight:700;
+  line-height:1;
+  letter-spacing:-.1px;
+  text-align:left;
+  white-space:nowrap;
+  color:inherit;
+}
+
+@media (max-width:980px){
+  .qoyn-layout{ flex-direction:column; }
+  .qoyn-sidebar{
+    position:relative;
+    width:100%;
+    min-width:0;
+    flex-direction:row;
+    align-items:center;
+    justify-content:flex-start;
+    overflow-x:auto;
+    gap:14px;
+    border-right:0;
+    border-bottom:1px solid rgba(10,46,93,.08);
+  }
+  .qoyn-main{ width:100%; }
+  .sidebar-brand{ width:auto; margin:0 12px 0 0; }
+  .sidebar-nav{ width:auto; flex-direction:row; gap:8px; }
+  .sidebar-link{ width:96px; flex:0 0 auto; }
+}

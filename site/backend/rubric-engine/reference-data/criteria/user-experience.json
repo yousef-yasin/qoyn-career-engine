@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the User Experience domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "UserExperience",
+    "sources": ["QRS v1.0 Chapter 3 §3.12", "QRS v1.0 Chapter 4 §4.12", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "44",
+      "displayName": "Usability Heuristic Conformance",
+      "description": "The degree to which a submission's interface conforms to recognized usability heuristics (e.g., visibility of system status, error prevention, consistency and standards).",
+      "chapter3Reference": "QRS Chapter 3 §3.12",
+      "chapter4Reference": "QRS Chapter 4 §4.12",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "45",
+      "displayName": "Accessibility Conformance",
+      "description": "The degree to which a submission's interface meets recognized accessibility success criteria across principles of perceivability, operability, understandability, and robustness.",
+      "chapter3Reference": "QRS Chapter 3 §3.12",
+      "chapter4Reference": "QRS Chapter 4 §4.12",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "46",
+      "displayName": "Interaction Design Consistency",
+      "description": "The degree to which interface behavior and terminology remain consistent across a submission.",
+      "chapter3Reference": "QRS Chapter 3 §3.12",
+      "chapter4Reference": "QRS Chapter 4 §4.12",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "47",
+      "displayName": "Content Accessibility Descriptors",
+      "description": "Presence and correctness of specific accessibility-supporting content features (e.g., text alternatives for non-text content, sufficient contrast, adequately sized interactive targets).",
+      "chapter3Reference": "QRS Chapter 3 §3.12",
+      "chapter4Reference": "QRS Chapter 4 §4.12",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

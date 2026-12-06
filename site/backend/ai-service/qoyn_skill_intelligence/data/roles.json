@@ -1,0 +1,358 @@
+{
+ "version": "0.1.0",
+ "importance_weights": {
+  "core": 3,
+  "important": 2,
+  "nice_to_have": 1
+ },
+ "roles": [
+  {
+   "key": "ml_engineer",
+   "title": "Machine Learning Engineer",
+   "requirements": [
+    {
+     "skill": "python",
+     "importance": "core"
+    },
+    {
+     "skill": "machine_learning",
+     "importance": "core"
+    },
+    {
+     "skill": "sql",
+     "importance": "important"
+    },
+    {
+     "skill": "pandas",
+     "importance": "important"
+    },
+    {
+     "skill": "numpy",
+     "importance": "important"
+    },
+    {
+     "skill": "scikit_learn",
+     "importance": "important"
+    },
+    {
+     "skill": "deep_learning",
+     "importance": "important"
+    },
+    {
+     "skill": "statistics",
+     "importance": "important"
+    },
+    {
+     "skill": "git",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "docker",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "api",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "algorithm_engineer",
+   "title": "Algorithm Engineer",
+   "requirements": [
+    {
+     "skill": "python",
+     "importance": "core"
+    },
+    {
+     "skill": "algorithms",
+     "importance": "core"
+    },
+    {
+     "skill": "data_structures",
+     "importance": "core"
+    },
+    {
+     "skill": "numpy",
+     "importance": "important"
+    },
+    {
+     "skill": "machine_learning",
+     "importance": "important"
+    },
+    {
+     "skill": "cpp",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "statistics",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "git",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "fullstack",
+   "title": "Full-Stack Web Developer",
+   "requirements": [
+    {
+     "skill": "html",
+     "importance": "core"
+    },
+    {
+     "skill": "css",
+     "importance": "core"
+    },
+    {
+     "skill": "javascript",
+     "importance": "core"
+    },
+    {
+     "skill": "php",
+     "importance": "important"
+    },
+    {
+     "skill": "mysql",
+     "importance": "important"
+    },
+    {
+     "skill": "api",
+     "importance": "important"
+    },
+    {
+     "skill": "react",
+     "importance": "important"
+    },
+    {
+     "skill": "git",
+     "importance": "important"
+    },
+    {
+     "skill": "nodejs",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "docker",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "testing",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "frontend_developer",
+   "title": "Frontend Developer",
+   "requirements": [
+    {
+     "skill": "html",
+     "importance": "core"
+    },
+    {
+     "skill": "css",
+     "importance": "core"
+    },
+    {
+     "skill": "javascript",
+     "importance": "core"
+    },
+    {
+     "skill": "react",
+     "importance": "core"
+    },
+    {
+     "skill": "typescript",
+     "importance": "important"
+    },
+    {
+     "skill": "git",
+     "importance": "important"
+    },
+    {
+     "skill": "api",
+     "importance": "important"
+    },
+    {
+     "skill": "tailwind",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "testing",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "backend_developer",
+   "title": "Backend Developer",
+   "requirements": [
+    {
+     "skill": "sql",
+     "importance": "core"
+    },
+    {
+     "skill": "api",
+     "importance": "core"
+    },
+    {
+     "skill": "python",
+     "importance": "important"
+    },
+    {
+     "skill": "nodejs",
+     "importance": "important"
+    },
+    {
+     "skill": "php",
+     "importance": "important"
+    },
+    {
+     "skill": "git",
+     "importance": "important"
+    },
+    {
+     "skill": "docker",
+     "importance": "important"
+    },
+    {
+     "skill": "linux",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "testing",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "cloud_computing",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "data_analyst",
+   "title": "Data Analyst",
+   "requirements": [
+    {
+     "skill": "sql",
+     "importance": "core"
+    },
+    {
+     "skill": "excel",
+     "importance": "core"
+    },
+    {
+     "skill": "data_analysis",
+     "importance": "core"
+    },
+    {
+     "skill": "statistics",
+     "importance": "important"
+    },
+    {
+     "skill": "data_visualization",
+     "importance": "important"
+    },
+    {
+     "skill": "python",
+     "importance": "important"
+    },
+    {
+     "skill": "pandas",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "power_bi",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "communication",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "pentester",
+   "title": "Penetration Tester",
+   "requirements": [
+    {
+     "skill": "networking",
+     "importance": "core"
+    },
+    {
+     "skill": "cybersecurity",
+     "importance": "core"
+    },
+    {
+     "skill": "linux",
+     "importance": "core"
+    },
+    {
+     "skill": "penetration_testing",
+     "importance": "important"
+    },
+    {
+     "skill": "web_security",
+     "importance": "important"
+    },
+    {
+     "skill": "sql",
+     "importance": "important"
+    },
+    {
+     "skill": "python",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "cryptography",
+     "importance": "nice_to_have"
+    }
+   ]
+  },
+  {
+   "key": "ai_engineer",
+   "title": "AI / LLM Engineer",
+   "requirements": [
+    {
+     "skill": "python",
+     "importance": "core"
+    },
+    {
+     "skill": "machine_learning",
+     "importance": "core"
+    },
+    {
+     "skill": "llm",
+     "importance": "core"
+    },
+    {
+     "skill": "nlp",
+     "importance": "important"
+    },
+    {
+     "skill": "deep_learning",
+     "importance": "important"
+    },
+    {
+     "skill": "api",
+     "importance": "important"
+    },
+    {
+     "skill": "pytorch",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "docker",
+     "importance": "nice_to_have"
+    },
+    {
+     "skill": "git",
+     "importance": "nice_to_have"
+    }
+   ]
+  }
+ ]
+}

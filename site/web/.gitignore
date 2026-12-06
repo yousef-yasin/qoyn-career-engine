@@ -1,0 +1,18 @@
+# Database dumps
+*.sql
+*.sql.bak
+*.BAK
+
+# Local/debug
+_ai_shots/
+*.log
+
+# Environment
+.env
+.env.*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

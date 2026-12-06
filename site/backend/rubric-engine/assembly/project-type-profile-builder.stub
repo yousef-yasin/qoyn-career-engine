@@ -1,0 +1,3 @@
+Purpose: Combines taxonomy/, reference-data/domains/, reference-data/criteria/*.json, and one reference-data/project-types/*.json into a single, fully-resolved Root Object (Rubric_Configuration_Schema.md §1) for that Project Type, then hands it to validation/ before it is considered a build artifact. Pure composition - produces no new data of its own.
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Implement assembly logic once all reference-data and validation components exist. Not implemented in this phase (Phase 1 is directory structure only). Last component to be built per the Sprint 1 build order.

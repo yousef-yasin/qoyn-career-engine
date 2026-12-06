@@ -1,0 +1,77 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Documentation domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Documentation",
+    "sources": ["QRS v1.0 Chapter 3 §3.11", "QRS v1.0 Chapter 4 §4.11", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "38",
+      "displayName": "Documentation Completeness",
+      "description": "The degree to which a submission includes the life-cycle documentation content items expected for its type.",
+      "chapter3Reference": "QRS Chapter 3 §3.11",
+      "chapter4Reference": "QRS Chapter 4 §4.11",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "39",
+      "displayName": "User Documentation Quality",
+      "description": "The clarity and usability of documentation intended for a submission's end users.",
+      "chapter3Reference": "QRS Chapter 3 §3.11",
+      "chapter4Reference": "QRS Chapter 4 §4.11",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "40",
+      "displayName": "Dataset / Model Documentation",
+      "description": "Structured disclosure of a dataset's or model's motivation, composition, collection process, intended use, and known limitations.",
+      "chapter3Reference": "QRS Chapter 3 §3.11",
+      "chapter4Reference": "QRS Chapter 4 §4.11",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "41",
+      "displayName": "Structured Disclosure Checklist Compliance",
+      "description": "Presence of a structured set of required disclosures (e.g., limitations, compute resources, licensing, ethical considerations) accompanying a submission.",
+      "chapter3Reference": "QRS Chapter 3 §3.11",
+      "chapter4Reference": "QRS Chapter 4 §4.11",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "42",
+      "displayName": "Security Assessment Report Structure",
+      "description": "Presence of a security-assessment report structured into the phases recognized by an established penetration-testing methodology, including a distinct executive summary and technical detail section.",
+      "chapter3Reference": "QRS Chapter 3 §3.11",
+      "chapter4Reference": "QRS Chapter 4 §4.11",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "43",
+      "displayName": "IoT Threat Model & Data-Flow Documentation",
+      "description": "Presence of documentation identifying a submission's system components, trust boundaries, data flows, and associated attack patterns for an IoT system.",
+      "chapter3Reference": "QRS Chapter 3 §3.11",
+      "chapter4Reference": "QRS Chapter 4 §4.11",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

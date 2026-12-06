@@ -1,0 +1,26 @@
+{
+  "_meta": {
+    "purpose": "Package-level version metadata for the QOYN Rubric Engine, distinct from schemaVersion/configurationVersion (Rubric_Configuration_Schema.md §2), which govern individual rubric configuration files once Chapter 6 begins producing them - none exist yet. Introduced in Sprint 1 Phase 8 (Rubric Assembly Layer). Pure metadata: assigns no rubric weight, score, or threshold.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["Rubric_Configuration_Schema.md §2"]
+  },
+  "packageVersion": "0.8.0",
+  "versioningNote": "packageVersion tracks the Rubric Engine build/package as a whole and is a QOYN Design Decision - no source document defines package-level versioning. It uses a 0.x series to signal that the package is not yet feature-complete (no Loader/Validator implementation, no Chapter 6 weights, no Evaluation Engine). It must not be confused with schemaVersion or configurationVersion, both of which apply per-configuration-file and remain unused until a Loader/assembly implementation exists.",
+  "conformance": {
+    "qpesVersion": "QOYN Project Evaluation Standard (QPES) v1.0",
+    "qrsVersion": "QOYN Rubric Specification (QRS) v1.0, Chapters 1-5, frozen per QRS_Chapter3_Approval.md, QRS_Chapter4_Approval.md, QRS_Chapter5_Approval.md",
+    "weightingDesignPrinciplesVersion": "Weighting_Design_Principles.md (Draft for Review; pre-Chapter-5 design-philosophy authority)",
+    "rubricConfigurationSchemaVersion": "Rubric_Configuration_Schema.md (Draft for Review; Structural Specification, Implementation-Preparation, Pre-Code)"
+  },
+  "phaseHistory": [
+    { "phase": 1, "packageVersion": "0.1.0", "summary": "Directory structure and component stubs (structural, cross-reference, and placeholder-integrity validators; assembly, versioning, and schema stubs)." },
+    { "phase": 2, "packageVersion": "0.2.0", "summary": "Taxonomy population: 9 Project Type IDs, 19 Domain IDs, 4 Evaluator types, 7 Evaluation Methods, 6 Evidence Types, 4 Confidence bands." },
+    { "phase": 3, "packageVersion": "0.3.0", "summary": "reference-data/domains/domains.json: base definitions for all 19 Evaluation Domains." },
+    { "phase": 4, "packageVersion": "0.4.0", "summary": "reference-data/criteria/*.json: all 74 candidate criteria across 19 domain files." },
+    { "phase": 5, "packageVersion": "0.5.0", "summary": "reference-data/project-types/*.json: 9 populated Project Type Profiles (domain/criterion applicability only, no weights)." },
+    { "phase": 6, "packageVersion": "0.6.0", "summary": "validation/: 94 validation rule definitions across 7 categories, populating the 3 Phase-1 validator stubs' declared scope plus a new version-compatibility component." },
+    { "phase": 7, "packageVersion": "0.7.0", "summary": "runtime/: PHP Runtime Foundation - object model (Domain/Criterion/ProjectType/Rubric), and Loader/Validator/Repository contract interfaces." },
+    { "phase": 8, "packageVersion": "0.8.0", "summary": "assembly/registry/: package manifest, component/runtime/reference-data/validation-catalog registries, package version metadata, and one new runtime contract (RuntimeBootstrapInterface)." }
+  ]
+}

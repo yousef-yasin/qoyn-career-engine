@@ -1,0 +1,59 @@
+{
+  "_meta": {
+    "purpose": "Master registry of every component in the QOYN Rubric Engine package, across taxonomy/, reference-data/, validation/, and runtime/. Introduced in Sprint 1 Phase 8 (Rubric Assembly Layer). This registry connects and describes existing components only; it performs no loading, validation, evaluation, or weight assignment. Detailed, category-specific registries live alongside this file: runtime-registration.json, reference-data-registration.json, validation-catalog-registration.json.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["taxonomy/", "reference-data/", "validation/", "runtime/"]
+  },
+  "taxonomy": {
+    "directory": "taxonomy/",
+    "detailedRegistration": "(covered fully in this file; no separate taxonomy-registration.json - see verification note in registry-index.json)",
+    "components": [
+      { "file": "taxonomy/project-type-ids.json", "registers": "9 projectTypeId values", "phase": 2, "status": "populated" },
+      { "file": "taxonomy/domain-ids.json", "registers": "19 domainId values, incl. isUniversalCriterion flags", "phase": 2, "status": "populated" },
+      { "file": "taxonomy/evaluator-types.json", "registers": "4 evaluatorType values", "phase": 2, "status": "populated" },
+      { "file": "taxonomy/evaluation-methods.json", "registers": "7 evaluationMethod values (A-G)", "phase": 2, "status": "populated" },
+      { "file": "taxonomy/evidence-types.json", "registers": "6 evidenceType values", "phase": 2, "status": "populated" },
+      { "file": "taxonomy/confidence-bands.json", "registers": "4 confidenceBand values + evaluator-pairing rule", "phase": 2, "status": "populated" }
+    ]
+  },
+  "referenceData": {
+    "directory": "reference-data/",
+    "detailedRegistration": "reference-data-registration.json",
+    "summary": {
+      "domains": { "fileCount": 1, "componentCount": 19, "phase": 3 },
+      "criteria": { "fileCount": 19, "componentCount": 74, "phase": 4 },
+      "projectTypesActive": { "fileCount": 9, "phase": 5 },
+      "projectTypesStalePlaceholder": { "fileCount": 9, "phase": 1, "status": "unpopulated TODO stub, excluded from registration as an active component - see reference-data-registration.json" }
+    }
+  },
+  "validation": {
+    "directory": "validation/",
+    "detailedRegistration": "validation-catalog-registration.json",
+    "summary": {
+      "ruleDefinitionFiles": { "fileCount": 8, "ruleCount": 94, "phase": 6 },
+      "ruleIndex": { "fileCount": 1, "phase": 6 },
+      "validatorStubs": { "fileCount": 3, "phase": 1, "status": "not yet implemented" }
+    }
+  },
+  "runtime": {
+    "directory": "runtime/",
+    "detailedRegistration": "runtime-registration.json",
+    "summary": {
+      "enums": { "fileCount": 5, "phase": 7 },
+      "models": { "fileCount": 4, "phase": 7 },
+      "contracts": { "fileCount": 4, "phase": "7 (3 files) + 8 (1 file: RuntimeBootstrapInterface)" },
+      "exceptions": { "fileCount": 2, "phase": 7 },
+      "validationValueObjects": { "fileCount": 2, "phase": 7 }
+    }
+  },
+  "deferredOutOfScopeForPhase8Verification": {
+    "note": "These exist in rubric-engine/ but are not part of the four categories Phase 8's verification checklist covers (runtime, taxonomy, reference-data, validation catalog). Listed here only so the registry is not silently incomplete about what exists in the package.",
+    "components": [
+      { "file": "assembly/project-type-profile-builder.stub", "phase": 1, "status": "not yet implemented; deferred content-assembly logic" },
+      { "file": "versioning/version-registry.stub", "phase": 1, "status": "not yet implemented" },
+      { "file": "schema/enumerations.schema.json", "phase": 1, "status": "unpopulated TODO stub" },
+      { "file": "schema/rubric-configuration.schema.json", "phase": 1, "status": "unpopulated TODO stub" }
+    ]
+  }
+}

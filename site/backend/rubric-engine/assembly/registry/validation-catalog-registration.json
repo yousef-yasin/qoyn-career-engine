@@ -1,0 +1,30 @@
+{
+  "_meta": {
+    "purpose": "Detailed registration of every validation catalog component under rubric-engine/validation/ (Sprint 1 Phases 1 and 6). Introduced in Sprint 1 Phase 8 (Rubric Assembly Layer). This file connects and describes existing validation components only - it performs no loading, validation, evaluation, or weight assignment, and it does not evaluate any of the rules it registers.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["validation/"]
+  },
+  "ruleIndex": {
+    "file": "validation/rule-index.json",
+    "phase": 6,
+    "role": "Master catalog-of-catalogs: lists every rule-definition file, its category, its owning validator component, and cross-checks total rule counts and internal cross-references."
+  },
+  "ruleDefinitionFiles": [
+    { "file": "validation/structural/required-field-rules.json", "category": "required-field", "ruleIdPrefix": "RF", "ruleCount": 20, "phase": 6, "ownerComponent": "validation/structural/structural-validator.stub" },
+    { "file": "validation/structural/type-rules.json", "category": "type", "ruleIdPrefix": "TY", "ruleCount": 17, "phase": 6, "ownerComponent": "validation/structural/structural-validator.stub" },
+    { "file": "validation/structural/enumeration-rules.json", "category": "enumeration", "ruleIdPrefix": "EN", "ruleCount": 13, "phase": 6, "ownerComponent": "validation/structural/structural-validator.stub" },
+    { "file": "validation/cross-reference/uniqueness-rules.json", "category": "uniqueness", "ruleIdPrefix": "UQ", "ruleCount": 7, "phase": 6, "ownerComponent": "validation/cross-reference/cross-reference-validator.stub" },
+    { "file": "validation/cross-reference/referential-integrity-rules.json", "category": "referential-integrity", "ruleIdPrefix": "RI", "ruleCount": 10, "phase": 6, "ownerComponent": "validation/cross-reference/cross-reference-validator.stub" },
+    { "file": "validation/cross-reference/configuration-consistency-rules.json", "category": "configuration-consistency", "ruleIdPrefix": "CC", "ruleCount": 11, "phase": 6, "ownerComponent": "validation/cross-reference/cross-reference-validator.stub" },
+    { "file": "validation/placeholder-integrity/placeholder-integrity-rules.json", "category": "configuration-consistency", "ruleIdPrefix": "PI", "ruleCount": 2, "phase": 6, "ownerComponent": "validation/placeholder-integrity/placeholder-integrity-validator.stub" },
+    { "file": "validation/version-compatibility/version-compatibility-rules.json", "category": "version-compatibility", "ruleIdPrefix": "VC", "ruleCount": 14, "phase": 6, "ownerComponent": "validation/version-compatibility/ (new in Phase 6, no prior stub)" }
+  ],
+  "validatorStubs": [
+    { "file": "validation/structural/structural-validator.stub", "phase": 1, "status": "not yet implemented", "rulesPopulatingItsScope": ["validation/structural/required-field-rules.json", "validation/structural/type-rules.json", "validation/structural/enumeration-rules.json"] },
+    { "file": "validation/cross-reference/cross-reference-validator.stub", "phase": 1, "status": "not yet implemented", "rulesPopulatingItsScope": ["validation/cross-reference/uniqueness-rules.json", "validation/cross-reference/referential-integrity-rules.json", "validation/cross-reference/configuration-consistency-rules.json"] },
+    { "file": "validation/placeholder-integrity/placeholder-integrity-validator.stub", "phase": 1, "status": "not yet implemented", "rulesPopulatingItsScope": ["validation/placeholder-integrity/placeholder-integrity-rules.json"] }
+  ],
+  "totalRuleDefinitionFileCount": 8,
+  "totalRuleCount": 94
+}

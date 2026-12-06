@@ -1,0 +1,89 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Security domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Security",
+    "sources": ["QRS v1.0 Chapter 3 §3.5", "QRS v1.0 Chapter 4 §4.5", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "16",
+      "displayName": "Confidentiality",
+      "description": "The degree to which a submission ensures data are accessible only to those authorized to have access.",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "17",
+      "displayName": "Integrity",
+      "description": "The degree to which a submission prevents unauthorized access to, or modification of, data.",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "18",
+      "displayName": "Authenticity / Access Control",
+      "description": "The degree to which the identity of a subject or resource can be proved to be the one claimed, and access constrained accordingly.",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["ISO", "QOYNDesignDecision"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "19",
+      "displayName": "Structural Security Weakness Detection",
+      "description": "Identification of source-structure weaknesses (mapped to a recognized weakness taxonomy) known to create exploitable security defects.",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false,
+      "crossReferences": ["14", "26"]
+    },
+    {
+      "criterionId": "20",
+      "displayName": "Security Control Coverage",
+      "description": "The degree to which a submission's design or documentation addresses a recognized set of information-security management controls.",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["ISO", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "21",
+      "displayName": "Known Vulnerability Pattern Absence",
+      "description": "Absence of specific, named categories of insecure practice (e.g., hardcoded credentials, insecure network services, insecure ecosystem interfaces).",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "22",
+      "displayName": "Dynamic Vulnerability Remediation / Challenge Completion Verification",
+      "description": "Verification of a submission's ability to identify and remediate live security weaknesses in a running system, or to complete defined security challenges, as distinct from static/structural weakness detection.",
+      "chapter3Reference": "QRS Chapter 3 §3.5",
+      "chapter4Reference": "QRS Chapter 4 §4.5",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

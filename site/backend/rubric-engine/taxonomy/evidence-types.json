@@ -1,0 +1,40 @@
+{
+  "_meta": {
+    "purpose": "Authoritative closed enumeration of the six Evidence Types.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 2",
+    "sources": ["QRS v1.0 Chapter 4 §4.0.2", "Rubric_Configuration_Schema.md §6"]
+  },
+  "evidenceTypes": [
+    {
+      "evidenceType": "StructuralEvidence",
+      "displayName": "Structural Evidence",
+      "description": "Static analysis of source, configuration, data, or artifact structure."
+    },
+    {
+      "evidenceType": "BehavioralExecutionEvidence",
+      "displayName": "Behavioral / Execution Evidence",
+      "description": "Outcomes of running the submission or a defined test/benchmark suite."
+    },
+    {
+      "evidenceType": "DocumentaryEvidence",
+      "displayName": "Documentary Evidence",
+      "description": "Presence and content of required written artifacts (reports, documentation, disclosures)."
+    },
+    {
+      "evidenceType": "ProcessProvenanceEvidence",
+      "displayName": "Process / Provenance Evidence",
+      "description": "Records of how a submission was produced (commit history, peer-review records, data lineage)."
+    },
+    {
+      "evidenceType": "HumanObservedEvidence",
+      "displayName": "Human-Observed Evidence",
+      "description": "A reviewer's or panel's direct observation (interview, live demonstration, physical inspection)."
+    },
+    {
+      "evidenceType": "ComparativeBenchmarkEvidence",
+      "displayName": "Comparative / Benchmark Evidence",
+      "description": "Results of comparison against a reference dataset, held-out benchmark, or independent re-execution."
+    }
+  ]
+}

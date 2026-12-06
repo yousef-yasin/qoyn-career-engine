@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>QOYN — 04 Market Opportunity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0A2E5D; --navy2:#0d3a73; --ink:#171f2e; --muted:#5c6472;
+    --line:#e7e1d2; --yellow:#FFC24A; --yellowDeep:#8f5c04; --cream:#FBF6EC; --paper:#FFFFFF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:#333;}
+  body{font-family:"Poppins",Arial,sans-serif; color:var(--ink); font-weight:400;}
+  @page{ size:794px 1123px; margin:0; }
+  @media print{ html,body{background:#fff;} *{ -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
+  .page{width:794px; height:1123px; position:relative; overflow:hidden; background:var(--cream);}
+
+  /* shared chrome (identical to deck_source.html) */
+  .hdr{position:absolute; top:0; left:0; right:0; height:52px; padding:0 48px; display:flex; align-items:center; justify-content:space-between; background:var(--navy);}
+  .hdr .logow{height:16px;}
+  .hdr .sec{font-family:"Montserrat",sans-serif; font-weight:700; font-size:9px; letter-spacing:1.8px; text-transform:uppercase; color:#cfe0f5;}
+  .ftr{position:absolute; bottom:0; left:0; right:0; height:30px; padding:0 48px; display:flex; align-items:center; justify-content:space-between; font-family:"Montserrat",sans-serif; font-weight:700; font-size:9px; color:var(--muted); letter-spacing:.5px;}
+  .ftr .fp{color:var(--navy); font-weight:800;}
+  .content{position:absolute; z-index:2; left:48px; right:48px;}
+  .h1{font-family:"Montserrat",sans-serif; font-weight:900; color:var(--navy); line-height:1.02; letter-spacing:-.5px;}
+  .h1 .hl{color:var(--yellowDeep);}
+  .kicker{font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--yellowDeep);}
+  .zonehdr{display:inline-block; font-family:"Montserrat",sans-serif; font-weight:800; font-size:10px; letter-spacing:1.5px; color:#fff; background:var(--navy); padding:5px 12px; text-transform:uppercase;}
+  .ref{font-family:"Montserrat",sans-serif; font-weight:800; font-size:11px; color:var(--yellowDeep); vertical-align:super; margin-left:3px; letter-spacing:0;}
+
+  .num{font-family:"Montserrat",sans-serif; font-weight:900; line-height:1; letter-spacing:-1px;}
+
+  /* ===== 01 — WHO WE SERVE ===== */
+  .who{top:216px;}
+  .who .grid{margin-top:14px; display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .seg{background:#fff; border:1px solid var(--line); border-top:5px solid var(--navy); padding:28px 28px 26px;}
+  .seg.b2b{border-top-color:var(--yellow);}
+  .seg .num{font-size:64px; color:var(--navy);}
+  .seg .name{font-family:"Montserrat",sans-serif; font-weight:800; font-size:15px; line-height:1.3; color:var(--navy); margin-top:16px;}
+  .seg .d{font-size:11.5px; font-weight:500; color:var(--muted); line-height:1.5; margin-top:6px;}
+
+  /* ===== 02 — HOW BIG ===== */
+  .big{top:500px;}
+  .big .band{margin-top:14px; background:#fff; border:1px solid var(--line); border-left:6px solid var(--yellow); padding:28px 30px; display:flex; align-items:center; gap:30px;}
+  .big .num{font-size:64px; color:var(--navy); white-space:nowrap;}
+  .big .num small{font-size:20px; font-weight:800; letter-spacing:.5px; color:var(--yellowDeep); margin-left:6px;}
+  .big .d{font-family:"Montserrat",sans-serif; font-size:15px; font-weight:800; line-height:1.35; color:var(--navy);}
+
+  /* ===== 03 — WHY NOW ===== */
+  .why3{top:690px;}
+  .why3 .panel{margin-top:14px; background:var(--navy); color:#fff;}
+  .why3 .stats{display:grid; grid-template-columns:1fr 1fr;}
+  .why3 .st{padding:30px 30px 28px;}
+  .why3 .st + .st{border-left:1px solid rgba(255,255,255,.14);}
+  .why3 .st .num{font-size:64px; color:var(--yellow);}
+  .why3 .st .d{font-size:13px; font-weight:500; color:#dce6f6; margin-top:12px; line-height:1.45;}
+  .why3 .ref{color:var(--yellow);}
+  .why3 .take{border-top:1px solid rgba(255,255,255,.14); padding:22px 30px;}
+  .why3 .take p{font-family:"Montserrat",sans-serif; font-size:16px; font-weight:800; color:#fff; line-height:1.45;}
+  .why3 .take p span{color:var(--yellow);}
+
+  .refs{bottom:40px; font-size:9px; line-height:1.7; color:var(--muted);}
+  .refs b{color:var(--yellowDeep); font-family:"Montserrat",sans-serif; font-weight:800;}
+</style>
+</head>
+<body>
+
+<!-- ============================= PAGE 04 — MARKET OPPORTUNITY ============================= -->
+<section class="page p4m">
+  <div class="hdr"><img class="logow" src="qoyn_logo_white_small.png" alt="QOYN"><div class="sec">Market Opportunity</div></div>
+
+  <div class="content" style="top:80px;">
+    <div class="kicker">04 — Market Opportunity</div>
+    <h1 class="h1" style="font-size:29px; margin-top:6px;">A large talent pool — and a clear gap<br>between <span class="hl">skills and employment</span>.</h1>
+  </div>
+
+  <!-- 01 — Who we serve -->
+  <div class="content who">
+    <div class="zonehdr">Who we serve</div>
+    <div class="grid">
+      <div class="seg">
+        <div class="num">480K<span class="ref">[1]</span></div>
+        <div class="name">University students &amp; early-career talent</div>
+        <div class="d">Students enrolled in Jordanian higher education, 2025–26.</div>
+      </div>
+      <div class="seg b2b">
+        <div class="num">316<span class="ref">[2]</span></div>
+        <div class="name">ICT companies represented by int@j</div>
+        <div class="d">Initial B2B market.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 — How big -->
+  <div class="content big">
+    <div class="zonehdr">How big</div>
+    <div class="band">
+      <div class="num">~12,000<small>/ YEAR</small></div>
+      <div class="d">New ICT graduates entering Jordan’s job market annually.<span class="ref">[3]</span></div>
+    </div>
+  </div>
+
+  <!-- 03 — Why now -->
+  <div class="content why3">
+    <div class="zonehdr">Why now</div>
+    <div class="panel">
+      <div class="stats">
+        <div class="st">
+          <div class="num">35–40%<span class="ref">[3]</span></div>
+          <div class="d">Find ICT work within their first year.</div>
+        </div>
+        <div class="st">
+          <div class="num">&lt;20%<span class="ref">[3]</span></div>
+          <div class="d">Of entry-level candidates meet employers’ hiring criteria.</div>
+        </div>
+      </div>
+      <div class="take"><p>Degrees aren’t scarce — <span>verified ability is.</span><br>QOYN turns learning into proof.</p></div>
+    </div>
+  </div>
+
+  <div class="content refs">
+    <b>[1]</b> Ministry of Higher Education via Petra, 2026 &nbsp;·&nbsp; <b>[2]</b> int@j via Petra, 2026 &nbsp;·&nbsp; <b>[3]</b> MoDEE &amp; DigiSkills, Digital Skills Supply &amp; Demand Gap Analysis, 2025
+  </div>
+
+  <div class="ftr"><span class="fp">QOYN</span><span>From Learning to Potential</span><span class="fp">04 / 12</span></div>
+</section>
+
+</body>
+</html>

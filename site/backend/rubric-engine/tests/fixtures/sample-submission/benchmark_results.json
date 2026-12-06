@@ -1,0 +1,4 @@
+{
+  "_fixture": "Sprint 4 Phase 6 synthetic benchmark output, expected to classify as ComparativeBenchmarkEvidence by filename pattern (\"benchmark\"), which takes priority over the generic .json extension rule (StructuralEvidence). Not real performance data.",
+  "metric": "fixture-only"
+}

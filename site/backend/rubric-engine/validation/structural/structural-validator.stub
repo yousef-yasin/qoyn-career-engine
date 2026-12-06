@@ -1,0 +1,3 @@
+Purpose: Checks every reference-data and assembled configuration file against rubric-engine/schema/rubric-configuration.schema.json - required fields present, types correct, enumeration membership valid (Rubric_Configuration_Schema.md §10 rules 1, 2, 5, 8, 9, 12).
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Implement structural validation logic once rubric-configuration.schema.json is populated. Not implemented in this phase (Phase 1 is directory structure only).

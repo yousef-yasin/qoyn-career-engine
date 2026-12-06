@@ -1,0 +1,3 @@
+Purpose: Checks business rules spanning multiple objects - Universal Criteria never excluded, exclusion justifications present, Required/Bonus/Gate mutual exclusivity, confidence-band/evaluator-type pairing, Critical-Failure escalation path presence, provisional-reference presence (Rubric_Configuration_Schema.md §10 rules 3, 4, 6, 7, 9, 10, 11, 13).
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Implement cross-reference validation logic once reference-data/domains and reference-data/criteria are populated. Not implemented in this phase (Phase 1 is directory structure only).

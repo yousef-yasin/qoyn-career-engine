@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Teamwork & Process domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "TeamworkProcess",
+    "sources": ["QRS v1.0 Chapter 3 §3.18", "QRS v1.0 Chapter 4 §4.18", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "69",
+      "displayName": "Collaborative Process Evidence",
+      "description": "Evidence of an effective collaborative development process (e.g., task tracking, iterative check-ins, distributed contribution).",
+      "chapter3Reference": "QRS Chapter 3 §3.18",
+      "chapter4Reference": "QRS Chapter 4 §4.18",
+      "sourceClassification": ["ABET", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "70",
+      "displayName": "Role / Leadership Distribution",
+      "description": "Evidence that team members shared leadership responsibility and collaboratively established goals and plans.",
+      "chapter3Reference": "QRS Chapter 3 §3.18",
+      "chapter4Reference": "QRS Chapter 4 §4.18",
+      "sourceClassification": ["ABET"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "71",
+      "displayName": "Peer Evaluation Input",
+      "description": "Structured input from team members evaluating one another's contribution to a submission.",
+      "chapter3Reference": "QRS Chapter 3 §3.18",
+      "chapter4Reference": "QRS Chapter 4 §4.18",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

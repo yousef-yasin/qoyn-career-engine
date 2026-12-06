@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Functional Correctness domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "FunctionalCorrectness",
+    "sources": ["QRS v1.0 Chapter 3 §3.1", "QRS v1.0 Chapter 4 §4.1", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "1",
+      "displayName": "Requirements Coverage (Functional Completeness)",
+      "description": "The degree to which the set of implemented functions covers all specified tasks and user objectives.",
+      "chapter3Reference": "QRS Chapter 3 §3.1",
+      "chapter4Reference": "QRS Chapter 4 §4.1",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "2",
+      "displayName": "Output Correctness",
+      "description": "The degree to which a submission's functions provide results that are correct given specified conditions.",
+      "chapter3Reference": "QRS Chapter 3 §3.1",
+      "chapter4Reference": "QRS Chapter 4 §4.1",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "3",
+      "displayName": "Functional Appropriateness",
+      "description": "The degree to which implemented functions facilitate accomplishment of the specified tasks and objectives, as opposed to merely existing.",
+      "chapter3Reference": "QRS Chapter 3 §3.1",
+      "chapter4Reference": "QRS Chapter 4 §4.1",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "4",
+      "displayName": "Build & Execution Success",
+      "description": "Whether the submission is structurally receivable and can be executed or run at all, prior to any further judgment.",
+      "chapter3Reference": "QRS Chapter 3 §3.1",
+      "chapter4Reference": "QRS Chapter 4 §4.1",
+      "sourceClassification": ["QOYNDesignDecision", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": true,
+      "criticalFailureEligible": false
+    }
+  ]
+}

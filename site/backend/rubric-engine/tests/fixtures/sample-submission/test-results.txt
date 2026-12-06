@@ -1,0 +1,8 @@
+Sprint 4 Phase 6 fixture: synthetic test-execution output. Expected to
+classify as BehavioralExecutionEvidence by filename pattern
+("test-results"), which takes priority over the generic .txt extension
+rule (DocumentaryEvidence) per ExtensionBasedEvidenceClassifier's own
+documented priority order. Not a real test run.
+
+PASS  fixtureSuite::testAlwaysPasses
+1 passed, 0 failed

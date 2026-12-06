@@ -1,0 +1,52 @@
+{
+  "_meta": {
+    "purpose": "Authoritative closed enumeration of the seven reference Evaluation Methods (A-G) and their evaluator associations.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 2",
+    "sources": ["QRS v1.0 Chapter 4 §4.0.3", "Rubric_Configuration_Schema.md §7"]
+  },
+  "evaluationMethods": [
+    {
+      "evaluationMethod": "A",
+      "displayName": "Deterministic Structural Analysis",
+      "description": "Automated, rule-based inspection of static artifacts against a defined technical rule set or computed metric.",
+      "evaluatorsInvolved": ["ObjectiveEngine"]
+    },
+    {
+      "evaluationMethod": "B",
+      "displayName": "Deterministic Execution Verification",
+      "description": "Automated execution of the submission or a defined test/benchmark suite, with recorded outcomes.",
+      "evaluatorsInvolved": ["ObjectiveEngine"]
+    },
+    {
+      "evaluationMethod": "C",
+      "displayName": "Evidence-Grounded AI Judgment",
+      "description": "An AI Evaluator reviews specific, pre-collected Evidence against the criterion description and produces a scoped judgment with a declared Confidence value.",
+      "evaluatorsInvolved": ["AIEvaluator"]
+    },
+    {
+      "evaluationMethod": "D",
+      "displayName": "Structured Human Review",
+      "description": "A Human Reviewer examines specific cited artifacts against the criterion description and records a judgment referencing what was examined.",
+      "evaluatorsInvolved": ["HumanReviewer"]
+    },
+    {
+      "evaluationMethod": "E",
+      "displayName": "Sequential Hybrid (Objective to AI)",
+      "description": "Objective Engine measurement or evidence collection feeds an AI Evaluator's interpretive judgment on the same criterion.",
+      "evaluatorsInvolved": ["ObjectiveEngine", "AIEvaluator"]
+    },
+    {
+      "evaluationMethod": "F",
+      "displayName": "Sequential Hybrid (Objective/AI to Human)",
+      "description": "A preliminary Objective or AI-Assisted finding is confirmed, adjudicated, or overridden by a Human Reviewer, either by standing design for the criterion or upon Confidence-threshold escalation.",
+      "evaluatorsInvolved": ["ObjectiveEngine", "AIEvaluator", "HumanReviewer"]
+    },
+    {
+      "evaluationMethod": "G",
+      "displayName": "Comparative / Benchmark Verification",
+      "description": "Independent re-execution, cross-environment comparison, or comparison against a held-out reference/benchmark.",
+      "evaluatorsInvolved": ["ObjectiveEngine"]
+    }
+  ]
+}

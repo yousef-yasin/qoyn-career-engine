@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "purpose": "Authoritative closed enumeration of the nine QRS Chapter 1 Project Type identifiers (projectTypeId) and their display names. Referenced by every Domain, Criterion, and Project-Type reference-data file.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 2",
+    "sources": ["QRS v1.0 Chapter 1 §1.1-§1.9", "Rubric_Configuration_Schema.md §3"]
+  },
+  "projectTypes": [
+    {
+      "projectTypeId": "WebApplications",
+      "displayName": "Web Applications",
+      "chapter1Reference": "QRS Chapter 1 §1.1"
+    },
+    {
+      "projectTypeId": "MobileApplications",
+      "displayName": "Mobile Applications",
+      "chapter1Reference": "QRS Chapter 1 §1.2"
+    },
+    {
+      "projectTypeId": "DesktopApplications",
+      "displayName": "Desktop Applications",
+      "chapter1Reference": "QRS Chapter 1 §1.3"
+    },
+    {
+      "projectTypeId": "AIMLProjects",
+      "displayName": "AI / Machine Learning Projects",
+      "chapter1Reference": "QRS Chapter 1 §1.4"
+    },
+    {
+      "projectTypeId": "DataScienceProjects",
+      "displayName": "Data Science Projects",
+      "chapter1Reference": "QRS Chapter 1 §1.5"
+    },
+    {
+      "projectTypeId": "IoTProjects",
+      "displayName": "IoT Projects",
+      "chapter1Reference": "QRS Chapter 1 §1.6"
+    },
+    {
+      "projectTypeId": "RoboticsProjects",
+      "displayName": "Robotics Projects",
+      "chapter1Reference": "QRS Chapter 1 §1.7"
+    },
+    {
+      "projectTypeId": "CybersecurityProjects",
+      "displayName": "Cybersecurity Projects",
+      "chapter1Reference": "QRS Chapter 1 §1.8"
+    },
+    {
+      "projectTypeId": "GameDevelopmentProjects",
+      "displayName": "Game Development Projects",
+      "chapter1Reference": "QRS Chapter 1 §1.9"
+    }
+  ]
+}

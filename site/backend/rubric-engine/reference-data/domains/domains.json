@@ -1,0 +1,143 @@
+{
+  "_meta": {
+    "purpose": "The nineteen Domain Object base definitions (domainId, displayName, chapter2Reference, groundingSources, isUniversalCriterion), per Rubric_Configuration_Schema.md §4. Does not contain per-Project-Type applicabilityStatus, applicabilityJustification, domainWeightPlaceholder, or criteria - those are populated per Project Type in reference-data/project-types/.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 3",
+    "sources": ["taxonomy/domain-ids.json", "QRS v1.0 Chapters 2-5", "Rubric_Configuration_Schema.md §4"]
+  },
+  "domains": [
+    {
+      "domainId": "FunctionalCorrectness",
+      "displayName": "Functional Correctness",
+      "chapter2Reference": "QRS Chapter 2 §2.1",
+      "groundingSources": ["ISO", "ABET", "LiteratureReview"],
+      "isUniversalCriterion": true
+    },
+    {
+      "domainId": "Architecture",
+      "displayName": "Architecture",
+      "chapter2Reference": "QRS Chapter 2 §2.2",
+      "groundingSources": ["ISO", "LiteratureReview"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Maintainability",
+      "displayName": "Maintainability",
+      "chapter2Reference": "QRS Chapter 2 §2.3",
+      "groundingSources": ["ISO", "LiteratureReview"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Reliability",
+      "displayName": "Reliability",
+      "chapter2Reference": "QRS Chapter 2 §2.4",
+      "groundingSources": ["ISO"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Security",
+      "displayName": "Security",
+      "chapter2Reference": "QRS Chapter 2 §2.5",
+      "groundingSources": ["ISO", "LiteratureReview"],
+      "isUniversalCriterion": true
+    },
+    {
+      "domainId": "PerformanceEfficiency",
+      "displayName": "Performance Efficiency",
+      "chapter2Reference": "QRS Chapter 2 §2.6",
+      "groundingSources": ["ISO"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Compatibility",
+      "displayName": "Compatibility",
+      "chapter2Reference": "QRS Chapter 2 §2.7",
+      "groundingSources": ["ISO", "LiteratureReview"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "TestingTestability",
+      "displayName": "Testing / Testability",
+      "chapter2Reference": "QRS Chapter 2 §2.8",
+      "groundingSources": ["ISO"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Reusability",
+      "displayName": "Reusability",
+      "chapter2Reference": "QRS Chapter 2 §2.9",
+      "groundingSources": ["ISO"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Readability",
+      "displayName": "Readability",
+      "chapter2Reference": "QRS Chapter 2 §2.10",
+      "groundingSources": ["LiteratureReview"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Documentation",
+      "displayName": "Documentation",
+      "chapter2Reference": "QRS Chapter 2 §2.11",
+      "groundingSources": ["ISO", "LiteratureReview"],
+      "isUniversalCriterion": true
+    },
+    {
+      "domainId": "UserExperience",
+      "displayName": "User Experience",
+      "chapter2Reference": "QRS Chapter 2 §2.12",
+      "groundingSources": ["ISO", "LiteratureReview"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Reproducibility",
+      "displayName": "Reproducibility",
+      "chapter2Reference": "QRS Chapter 2 §2.13",
+      "groundingSources": ["ACMIEEE", "LiteratureReview"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "DataQuality",
+      "displayName": "Data Quality",
+      "chapter2Reference": "QRS Chapter 2 §2.14",
+      "groundingSources": ["ISO"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "Safety",
+      "displayName": "Safety",
+      "chapter2Reference": "QRS Chapter 2 §2.15",
+      "groundingSources": ["ISO"],
+      "isUniversalCriterion": false
+    },
+    {
+      "domainId": "ProfessionalEthicalResponsibility",
+      "displayName": "Professional & Ethical Responsibility (Ethics)",
+      "chapter2Reference": "QRS Chapter 2 §2.16",
+      "groundingSources": ["ABET", "ISO", "LiteratureReview"],
+      "isUniversalCriterion": true
+    },
+    {
+      "domainId": "ProfessionalCommunication",
+      "displayName": "Professional Communication",
+      "chapter2Reference": "QRS Chapter 2 §2.17",
+      "groundingSources": ["ABET", "LiteratureReview"],
+      "isUniversalCriterion": true
+    },
+    {
+      "domainId": "TeamworkProcess",
+      "displayName": "Teamwork & Process",
+      "chapter2Reference": "QRS Chapter 2 §2.18",
+      "groundingSources": ["ABET", "LiteratureReview"],
+      "isUniversalCriterion": true
+    },
+    {
+      "domainId": "InnovationDesignQuality",
+      "displayName": "Innovation / Design Quality",
+      "chapter2Reference": "QRS Chapter 2 §2.19",
+      "groundingSources": ["LiteratureReview"],
+      "isUniversalCriterion": true
+    }
+  ]
+}

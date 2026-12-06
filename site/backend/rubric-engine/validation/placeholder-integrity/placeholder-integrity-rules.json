@@ -1,0 +1,25 @@
+{
+  "_meta": {
+    "purpose": "The single numeric-leakage guardrail rule definition: no Weight Placeholder Object may carry a real numeric value or unit while its placeholderStatus is Unresolved. Rule definition only - no executable validation logic. Owned by the placeholder-integrity validator component (see placeholder-integrity-validator.stub), which the stub itself describes as 'the sprint's most important guardrail.'",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "configuration-consistency",
+    "ownerComponent": "validation/placeholder-integrity/placeholder-integrity-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §9, §10", "QPES v1.0 §4.2", "Weighting_Design_Principles.md §12"]
+  },
+  "rules": [
+    {
+      "ruleId": "PI-001",
+      "appliesTo": "Weight Placeholder Object (value, unit)",
+      "statement": "Every Weight Placeholder Object's value and unit fields must be null wherever placeholderStatus is \"Unresolved\". A non-null value or unit with placeholderStatus set to \"Unresolved\" is non-conformant. This rule applies uniformly to every Weight Placeholder Object in the schema: domainWeightPlaceholder, criterionWeightPlaceholder, bonusContributionPlaceholder, subPartWeightPlaceholder, confidenceThresholdPlaceholder, and confidenceDifferentialPlaceholder.",
+      "groundedIn": "No reference-data or reference-data/project-types file produced through Sprint 1 Phase 5 contains any Weight Placeholder Object at all yet; this rule pre-emptively guards the point at which Chapter 6 begins assigning values, per QPES §4.2's prohibition on this specification authorizing any weight, score, or formula before a conforming subordinate specification exists",
+      "source": "Rubric_Configuration_Schema.md §9, §10 rule 8; QPES v1.0 §4.2; Weighting_Design_Principles.md §12 (Non-Goals: 'Assign any numeric weight to any domain, criterion, or project type' is explicitly out of scope until Chapter 6)"
+    },
+    {
+      "ruleId": "PI-002",
+      "appliesTo": "Weight Placeholder Object (placeholderStatus == Assigned)",
+      "statement": "A Weight Placeholder Object may carry a non-null value and unit only once placeholderStatus has transitioned to \"Assigned\" under a Chapter-6-conformant process, and only together with a non-null assignmentReference (see RI-07). This transition, per the Schema's own backward-compatibility rules, never itself constitutes a breaking schema change (see VC-05).",
+      "source": "Rubric_Configuration_Schema.md §9; §13 rule 3"
+    }
+  ]
+}

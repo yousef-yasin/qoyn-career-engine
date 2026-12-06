@@ -1,0 +1,91 @@
+{
+  "_meta": {
+    "purpose": "Master index of every validation rule definition produced in Sprint 1 Phase 6, across all seven requested rule categories (required field, type, enumeration, uniqueness, referential integrity, version compatibility, configuration consistency). This file is itself a catalog, not executable logic - it exists so the total rule set can be audited (duplicate-free, orphan-free, fully schema-grounded) without opening every file individually.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "sources": ["Rubric_Configuration_Schema.md", "QPES v1.0", "QRS v1.0 Chapters 1-5", "Weighting_Design_Principles.md", "taxonomy/", "reference-data/"]
+  },
+  "ruleFiles": [
+    {
+      "file": "structural/required-field-rules.json",
+      "category": "required-field",
+      "ownerComponent": "structural-validator.stub",
+      "ruleIdPrefix": "RF",
+      "ruleCount": 20
+    },
+    {
+      "file": "structural/type-rules.json",
+      "category": "type",
+      "ownerComponent": "structural-validator.stub",
+      "ruleIdPrefix": "TY",
+      "ruleCount": 17
+    },
+    {
+      "file": "structural/enumeration-rules.json",
+      "category": "enumeration",
+      "ownerComponent": "structural-validator.stub",
+      "ruleIdPrefix": "EN",
+      "ruleCount": 13
+    },
+    {
+      "file": "cross-reference/uniqueness-rules.json",
+      "category": "uniqueness",
+      "ownerComponent": "cross-reference-validator.stub",
+      "ruleIdPrefix": "UQ",
+      "ruleCount": 7
+    },
+    {
+      "file": "cross-reference/referential-integrity-rules.json",
+      "category": "referential-integrity",
+      "ownerComponent": "cross-reference-validator.stub",
+      "ruleIdPrefix": "RI",
+      "ruleCount": 10
+    },
+    {
+      "file": "cross-reference/configuration-consistency-rules.json",
+      "category": "configuration-consistency",
+      "ownerComponent": "cross-reference-validator.stub",
+      "ruleIdPrefix": "CC",
+      "ruleCount": 11
+    },
+    {
+      "file": "placeholder-integrity/placeholder-integrity-rules.json",
+      "category": "configuration-consistency",
+      "ownerComponent": "placeholder-integrity-validator.stub",
+      "ruleIdPrefix": "PI",
+      "ruleCount": 2
+    },
+    {
+      "file": "version-compatibility/version-compatibility-rules.json",
+      "category": "version-compatibility",
+      "ownerComponent": "version-compatibility/ (new)",
+      "ruleIdPrefix": "VC",
+      "ruleCount": 14
+    }
+  ],
+  "categoryCoverage": {
+    "required field rules": "structural/required-field-rules.json (RF-01..RF-20)",
+    "type rules": "structural/type-rules.json (TY-01..TY-17)",
+    "enumeration rules": "structural/enumeration-rules.json (EN-01..EN-13)",
+    "uniqueness rules": "cross-reference/uniqueness-rules.json (UQ-01..UQ-07)",
+    "referential integrity rules": "cross-reference/referential-integrity-rules.json (RI-01..RI-10)",
+    "version compatibility rules": "version-compatibility/version-compatibility-rules.json (VC-01..VC-14)",
+    "configuration consistency rules": "cross-reference/configuration-consistency-rules.json (CC-01..CC-11) + placeholder-integrity/placeholder-integrity-rules.json (PI-001..PI-002)"
+  },
+  "existingValidatorComponentTraceability": {
+    "note": "Sprint 1 Phase 1 already created three validator stub files describing which Rubric_Configuration_Schema.md §10 rule numbers each component owns. This Phase 6 rule set was authored to populate exactly those same components' stated scope, rather than introducing a parallel structure. One additional component (version-compatibility) was introduced because no existing stub covered Schema §2/§13/§14 version rules within validation/.",
+    "structural-validator.stub (declares Schema §10 rules 1, 2, 5, 8, 9, 12)": "Populated by required-field-rules.json, type-rules.json, enumeration-rules.json",
+    "cross-reference-validator.stub (declares Schema §10 rules 3, 4, 6, 7, 9, 10, 11, 13)": "Populated by uniqueness-rules.json, referential-integrity-rules.json, configuration-consistency-rules.json",
+    "placeholder-integrity-validator.stub (declares Schema §9, §10 rule 8)": "Populated by placeholder-integrity-rules.json",
+    "version-compatibility (new; no prior stub)": "Populated by version-compatibility-rules.json, covering Schema §2, §13, §14"
+  },
+  "totalRuleCount": 94,
+  "crossFileReferences": [
+    { "from": "structural/enumeration-rules.json#EN-11", "to": "cross-reference/configuration-consistency-rules.json#CC-05", "relationship": "distinctionNote - same underlying pairing rule (Schema §10 rule 9), validated at two different levels (single-field enum validity vs. cross-field consistency)" },
+    { "from": "cross-reference/configuration-consistency-rules.json#CC-05", "to": "structural/enumeration-rules.json#EN-11", "relationship": "distinctionNote - reciprocal of the above" },
+    { "from": "cross-reference/configuration-consistency-rules.json#CC-04", "to": "placeholder-integrity/placeholder-integrity-rules.json#PI-001", "relationship": "adjacent rule - CC-04 governs which placeholder field is populated; PI-001 governs the populated field's internal value/unit nullness" },
+    { "from": "cross-reference/configuration-consistency-rules.json#CC-11", "to": "cross-reference/configuration-consistency-rules.json#CC-04", "relationship": "restates the same mutual-exclusivity constraint at the whole-profile level rather than the single-object level" },
+    { "from": "placeholder-integrity/placeholder-integrity-rules.json#PI-002", "to": "cross-reference/referential-integrity-rules.json#RI-07", "relationship": "PI-002's assignmentReference requirement is the same field RI-07 governs referentially" },
+    { "from": "placeholder-integrity/placeholder-integrity-rules.json#PI-002", "to": "version-compatibility/version-compatibility-rules.json#VC-05", "relationship": "PI-002 states the transition is permitted; VC-05 states the transition is never a breaking schema change" }
+  ]
+}

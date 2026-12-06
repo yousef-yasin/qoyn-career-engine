@@ -1,0 +1,70 @@
+/* Phone layout for the top header (.nav-wrap > .nav), shared by the pages
+   that carry a copy of it (and includes/header.php).
+   Problem (2026-12-05 audit, 390px wide): the desktop grid
+   (190px | 1fr | 250px) was kept on phones, so the language switch, nav links,
+   avatar or coins were pushed outside the fixed header and could not be
+   reached (up to 600px cut off on role-select).
+   Fix: logo, language switch and the avatar/coins group keep their natural
+   size; only the links strip shrinks, and it scrolls sideways inside itself.
+   The header itself is not a scroll box, so the avatar / achievements
+   dropdowns are not clipped.
+   Selectors are prefixed with "html body" so they win over each page's own
+   (later or equally specific) header rules without !important. */
+@media (max-width: 760px) {
+  html body .nav-wrap { padding-left: 12px; padding-right: 12px; }
+  /* One row: every item keeps its natural size, except the block holding the
+     links (.nav-center, or .nav-links on pages without one), which takes the
+     remaining width and scrolls sideways. */
+  /* Single row, as before. Some pages carry an old ".nav{flex-direction:
+     column}" phone rule written for a flex nav; it never applied while .nav
+     was a grid, and must not start applying now. */
+  html body .nav-wrap .nav { display: flex; flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 8px; }
+  html body .nav-wrap .nav > * { flex: none; }
+  html body .nav-wrap .nav > .nav-spacer { display: none; }
+  html body .nav-wrap .nav > .nav-center,
+  html body .nav-wrap .nav > .nav-links {
+    flex: 1 1 auto;
+    min-width: 96px; /* always wide enough to show the language switch */
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  html body .nav-wrap .nav > .nav-center::-webkit-scrollbar,
+  html body .nav-wrap .nav > .nav-links::-webkit-scrollbar { display: none; }
+  /* Start-aligned: with end/centre alignment the overflow went to the start
+     side, where a scroll box cannot reach it (role-select hid 4 links). */
+  html body .nav-wrap .nav > .nav-center,
+  html body .nav-wrap .nav > .nav-links { justify-content: flex-start; }
+  html body .nav-wrap .nav-center { gap: 10px; }
+  html body .nav-wrap .nav-center > * { flex: none; }
+  /* width:auto undoes page rules like my_courses' ".nav-links{width:100%}",
+     which slid the links underneath the language switch. */
+  html body .nav-wrap .nav-links { flex-wrap: nowrap; gap: 4px; width: auto; }
+  html body .nav-wrap .nav-links a { white-space: nowrap; padding: 8px 10px; }
+  html body .nav-wrap .nav-right { gap: 8px; }
+  /* The coin counter (~80px) sits centred over the 40px monkey, overhanging
+     it by ~20px on each side: keep that much room next to the avatar and the
+     screen edge. */
+  html body .nav-wrap .nav-monkey-wrap { margin-left: 0; margin-inline-start: 22px; margin-inline-end: 14px; }
+  html body .nav-wrap .nav > .logo { font-size: 20px; }
+  /* Nav dropdowns (Phases / Courses) live inside the scrolling strip, which
+     would clip them. A fixed box is not clipped by the strip (its containing
+     block is the viewport, or the fixed header itself once it gets its
+     blur): open them as a full-width panel just under the header. */
+  html body .nav-wrap .nav-links .phases-menu {
+    position: fixed;
+    top: var(--qoyn-mobile-header-h, 78px);
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+  }
+}
+
+/* All widths: the avatar and achievements menus were anchored with right:0.
+   In a right-to-left header those buttons sit at the left edge of the screen,
+   so the menus opened partly off-screen. Anchor them to the inline-end side
+   of the button instead: identical to right:0 in left-to-right headers (some
+   pages keep the header LTR in Arabic), left:0 in right-to-left ones. */
+html body .nav-wrap .avatar-menu { inset-inline-start: auto; inset-inline-end: 0; }

@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Professional Communication domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "ProfessionalCommunication",
+    "sources": ["QRS v1.0 Chapter 3 §3.17", "QRS v1.0 Chapter 4 §4.17", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "66",
+      "displayName": "Written Report Clarity & Structure",
+      "description": "The clarity, organization, and completeness of a submission's accompanying written report relative to its stated objectives.",
+      "chapter3Reference": "QRS Chapter 3 §3.17",
+      "chapter4Reference": "QRS Chapter 4 §4.17",
+      "sourceClassification": ["ABET", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "67",
+      "displayName": "Oral / Presentation Communication",
+      "description": "The clarity and effectiveness with which a submission is presented and explained verbally.",
+      "chapter3Reference": "QRS Chapter 3 §3.17",
+      "chapter4Reference": "QRS Chapter 4 §4.17",
+      "sourceClassification": ["ABET", "LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "68",
+      "displayName": "Audience-Appropriate Communication",
+      "description": "The degree to which communication about a submission is adapted to the knowledge and needs of its intended audience.",
+      "chapter3Reference": "QRS Chapter 3 §3.17",
+      "chapter4Reference": "QRS Chapter 4 §4.17",
+      "sourceClassification": ["ABET"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

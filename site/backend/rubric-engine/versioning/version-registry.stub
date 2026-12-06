@@ -1,0 +1,3 @@
+Purpose: Tracks schemaVersion and each configurationId/configurationVersion pair (Rubric_Configuration_Schema.md §2), enforcing the immutability rule - a published configurationVersion is never mutated in place; corrections are new versions (QPES §8.5, §14 mitigation 5).
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Implement version-registry bookkeeping logic once schema/rubric-configuration.schema.json exists. Not implemented in this phase (Phase 1 is directory structure only).

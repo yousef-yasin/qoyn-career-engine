@@ -1,0 +1,140 @@
+{
+  "_meta": {
+    "purpose": "Required-field validation rule definitions for every object shape defined in Rubric_Configuration_Schema.md. Rule definitions only - no executable validation logic. Owned by the structural validator component (see structural-validator.stub).",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "required-field",
+    "ownerComponent": "validation/structural/structural-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §1, §2, §3, §4, §5, §6, §7, §8, §9, §11", "QPES v1.0 §8.5, §13"]
+  },
+  "rules": [
+    {
+      "ruleId": "RF-01",
+      "appliesTo": "Root Object",
+      "statement": "A rubric configuration file's Root Object must contain: schemaVersion, qrsVersion, configurationId, configurationVersion, documentType, projectType, domains, bonusProfile, metadata.",
+      "source": "Rubric_Configuration_Schema.md §1, §11"
+    },
+    {
+      "ruleId": "RF-02",
+      "appliesTo": "Project Type Definition",
+      "statement": "A Project Type Definition must contain: projectTypeId, displayName, chapter1Reference.",
+      "source": "Rubric_Configuration_Schema.md §3, §11"
+    },
+    {
+      "ruleId": "RF-03",
+      "appliesTo": "Domain Object",
+      "statement": "A Domain Object must contain: domainId, displayName, chapter2Reference, groundingSources, isUniversalCriterion, applicabilityStatus, domainWeightPlaceholder, criteria.",
+      "source": "Rubric_Configuration_Schema.md §4, §11"
+    },
+    {
+      "ruleId": "RF-04",
+      "appliesTo": "Domain Object",
+      "statement": "A Domain Object must contain a non-empty applicabilityJustification whenever applicabilityStatus is not \"Included\".",
+      "condition": "applicabilityStatus != Included",
+      "source": "Rubric_Configuration_Schema.md §4"
+    },
+    {
+      "ruleId": "RF-05",
+      "appliesTo": "Criterion Object",
+      "statement": "A Criterion Object must contain: criterionId, displayName, description, chapter3Reference, chapter4Reference, sourceClassification, status, requiredOrBonus, gateCriterion, criticalFailureEligible, applicableProjectTypes, evidence, evaluator, confidence.",
+      "source": "Rubric_Configuration_Schema.md §5, §11"
+    },
+    {
+      "ruleId": "RF-06",
+      "appliesTo": "Criterion Object",
+      "statement": "A Criterion Object must contain a non-null provisionalReference whenever status is \"RequiresDesignDecision\". Currently applies to five criteria: criterionId 7 (Design-Implementation Alignment), 35 (Interface Generality), 51 (Pretrained Artifact Availability, cross-type scope), 57 (Data Credibility / Provenance), 60 (Physical / Operational Constraint Compliance).",
+      "condition": "status == RequiresDesignDecision",
+      "source": "Rubric_Configuration_Schema.md §5; QRS v1.0 Chapter 3 §3.21; Chapter 4 §4.0.8"
+    },
+    {
+      "ruleId": "RF-07",
+      "appliesTo": "Criterion Object",
+      "statement": "A Criterion Object must contain a criterionWeightPlaceholder whenever requiredOrBonus is \"Required\" and gateCriterion is false.",
+      "condition": "requiredOrBonus == Required AND gateCriterion == false",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "RF-08",
+      "appliesTo": "Criterion Object",
+      "statement": "A Criterion Object must contain a bonusContributionPlaceholder whenever requiredOrBonus is \"Bonus\".",
+      "condition": "requiredOrBonus == Bonus",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "RF-09",
+      "appliesTo": "Evidence Definition",
+      "statement": "An Evidence Definition must contain: evidenceTypes, requiredEvidenceDescription, evidencePriorityOrder, minimumEvidenceRequired, notEvaluableHandling.",
+      "source": "Rubric_Configuration_Schema.md §6, §11"
+    },
+    {
+      "ruleId": "RF-10",
+      "appliesTo": "Not-Evaluable Handling Object",
+      "statement": "A Not-Evaluable Handling Object must contain: structuralInapplicabilityPossible, evidentiaryInsufficiencyFlaggable.",
+      "source": "Rubric_Configuration_Schema.md §6"
+    },
+    {
+      "ruleId": "RF-11",
+      "appliesTo": "Evaluator Definition",
+      "statement": "An Evaluator Definition must contain: evaluatorType, evaluationMethod, isQOYNDesignDecision.",
+      "source": "Rubric_Configuration_Schema.md §7, §11"
+    },
+    {
+      "ruleId": "RF-12",
+      "appliesTo": "Evaluator Definition",
+      "statement": "An Evaluator Definition must contain a non-empty subParts array when evaluatorType is \"Hybrid\", and must not contain a subParts field at all when evaluatorType is not \"Hybrid\".",
+      "condition": "evaluatorType == Hybrid (required) / evaluatorType != Hybrid (forbidden)",
+      "source": "Rubric_Configuration_Schema.md §7"
+    },
+    {
+      "ruleId": "RF-13",
+      "appliesTo": "Sub-Part Object",
+      "statement": "A Sub-Part Object must contain: subPartId, evaluatorType, confidenceBand, subPartWeightPlaceholder.",
+      "source": "Rubric_Configuration_Schema.md §7"
+    },
+    {
+      "ruleId": "RF-14",
+      "appliesTo": "Confidence Definition",
+      "statement": "A Confidence Definition must contain: confidenceBand, escalationRule.",
+      "source": "Rubric_Configuration_Schema.md §8, §11"
+    },
+    {
+      "ruleId": "RF-15",
+      "appliesTo": "Confidence Definition",
+      "statement": "A Confidence Definition must contain a confidenceThresholdPlaceholder whenever confidenceBand is \"Moderate\", or whenever the parent criterion is Hybrid with an AIEvaluator sub-part.",
+      "condition": "confidenceBand == Moderate OR (evaluator.evaluatorType == Hybrid AND any subPart.evaluatorType == AIEvaluator)",
+      "source": "Rubric_Configuration_Schema.md §8"
+    },
+    {
+      "ruleId": "RF-16",
+      "appliesTo": "Confidence Definition",
+      "statement": "A Confidence Definition must contain a confidenceDifferentialPlaceholder whenever confidenceBand is \"Moderate\".",
+      "condition": "confidenceBand == Moderate",
+      "source": "Rubric_Configuration_Schema.md §8"
+    },
+    {
+      "ruleId": "RF-17",
+      "appliesTo": "Weight Placeholder Object",
+      "statement": "A Weight Placeholder Object must contain: placeholderStatus, openNumericDecisionReference, value, unit.",
+      "source": "Rubric_Configuration_Schema.md §9, §11"
+    },
+    {
+      "ruleId": "RF-18",
+      "appliesTo": "Weight Placeholder Object",
+      "statement": "A Weight Placeholder Object must contain a non-null assignmentReference whenever placeholderStatus is \"Assigned\".",
+      "condition": "placeholderStatus == Assigned",
+      "source": "Rubric_Configuration_Schema.md §9"
+    },
+    {
+      "ruleId": "RF-19",
+      "appliesTo": "Metadata Object",
+      "statement": "A Metadata Object must contain: author, createdDate, approvalStatus.",
+      "source": "Rubric_Configuration_Schema.md §11"
+    },
+    {
+      "ruleId": "RF-20",
+      "appliesTo": "Root Object (Versioning)",
+      "statement": "A Root Object must contain non-null schemaVersion and configurationVersion, and a Versioning record must contain a non-null effectiveFrom date. supersedes is optional and may be null only for a configurationId's first-ever configurationVersion.",
+      "source": "Rubric_Configuration_Schema.md §2"
+    }
+  ]
+}

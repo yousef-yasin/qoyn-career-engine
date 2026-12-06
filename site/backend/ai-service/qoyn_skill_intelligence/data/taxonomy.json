@@ -1,0 +1,1014 @@
+{
+ "version": "0.1.0",
+ "skills": [
+  {
+   "id": "python",
+   "name": "Python",
+   "category": "programming_language",
+   "aliases": [
+    "py",
+    "python3"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "javascript",
+   "name": "JavaScript",
+   "category": "programming_language",
+   "aliases": [
+    "js",
+    "ecmascript",
+    "es6"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "typescript"
+   ]
+  },
+  {
+   "id": "typescript",
+   "name": "TypeScript",
+   "category": "programming_language",
+   "aliases": [],
+   "ambiguous_aliases": [
+    "ts"
+   ],
+   "implies": [
+    "javascript"
+   ],
+   "related": []
+  },
+  {
+   "id": "java",
+   "name": "Java",
+   "category": "programming_language",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "kotlin"
+   ]
+  },
+  {
+   "id": "kotlin",
+   "name": "Kotlin",
+   "category": "programming_language",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "java"
+   ]
+  },
+  {
+   "id": "c",
+   "name": "C",
+   "category": "programming_language",
+   "aliases": [
+    "c language",
+    "ansi c"
+   ],
+   "ambiguous_aliases": [
+    "c"
+   ],
+   "implies": [],
+   "related": [
+    "cpp"
+   ]
+  },
+  {
+   "id": "cpp",
+   "name": "C++",
+   "category": "programming_language",
+   "aliases": [
+    "c++",
+    "cplusplus"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "c"
+   ]
+  },
+  {
+   "id": "csharp",
+   "name": "C#",
+   "category": "programming_language",
+   "aliases": [
+    "c#",
+    "c sharp"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "php",
+   "name": "PHP",
+   "category": "programming_language",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "go",
+   "name": "Go",
+   "category": "programming_language",
+   "aliases": [
+    "golang"
+   ],
+   "ambiguous_aliases": [
+    "go"
+   ],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "r",
+   "name": "R",
+   "category": "programming_language",
+   "aliases": [
+    "r language",
+    "r programming"
+   ],
+   "ambiguous_aliases": [
+    "r"
+   ],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "sql",
+   "name": "SQL",
+   "category": "data",
+   "aliases": [
+    "sql db",
+    "structured query language"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "mysql",
+   "name": "MySQL",
+   "category": "data",
+   "aliases": [
+    "mysql database"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "sql"
+   ],
+   "related": [
+    "postgresql"
+   ]
+  },
+  {
+   "id": "postgresql",
+   "name": "PostgreSQL",
+   "category": "data",
+   "aliases": [
+    "postgres"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "sql"
+   ],
+   "related": [
+    "mysql"
+   ]
+  },
+  {
+   "id": "mongodb",
+   "name": "MongoDB",
+   "category": "data",
+   "aliases": [
+    "mongo"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "nosql"
+   ],
+   "related": []
+  },
+  {
+   "id": "nosql",
+   "name": "NoSQL",
+   "category": "data",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "html",
+   "name": "HTML",
+   "category": "web",
+   "aliases": [
+    "html5"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "css",
+   "name": "CSS",
+   "category": "web",
+   "aliases": [
+    "css3"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "tailwind"
+   ]
+  },
+  {
+   "id": "tailwind",
+   "name": "Tailwind CSS",
+   "category": "web",
+   "aliases": [
+    "tailwindcss",
+    "tailwind css"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "css"
+   ],
+   "related": []
+  },
+  {
+   "id": "react",
+   "name": "React",
+   "category": "web",
+   "aliases": [
+    "reactjs",
+    "react.js"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "javascript"
+   ],
+   "related": [
+    "vue",
+    "angular"
+   ]
+  },
+  {
+   "id": "react_native",
+   "name": "React Native",
+   "category": "mobile",
+   "aliases": [
+    "react-native"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "react"
+   ],
+   "related": [
+    "flutter"
+   ]
+  },
+  {
+   "id": "nextjs",
+   "name": "Next.js",
+   "category": "web",
+   "aliases": [
+    "next.js",
+    "next js"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "react"
+   ],
+   "related": []
+  },
+  {
+   "id": "vue",
+   "name": "Vue.js",
+   "category": "web",
+   "aliases": [
+    "vuejs",
+    "vue.js"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "javascript"
+   ],
+   "related": [
+    "react",
+    "angular"
+   ]
+  },
+  {
+   "id": "angular",
+   "name": "Angular",
+   "category": "web",
+   "aliases": [
+    "angularjs"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "typescript"
+   ],
+   "related": [
+    "react",
+    "vue"
+   ]
+  },
+  {
+   "id": "nodejs",
+   "name": "Node.js",
+   "category": "web",
+   "aliases": [
+    "node.js",
+    "node js",
+    "node"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "javascript"
+   ],
+   "related": []
+  },
+  {
+   "id": "express",
+   "name": "Express.js",
+   "category": "web",
+   "aliases": [
+    "expressjs",
+    "express.js"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "nodejs"
+   ],
+   "related": []
+  },
+  {
+   "id": "laravel",
+   "name": "Laravel",
+   "category": "web",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "php"
+   ],
+   "related": []
+  },
+  {
+   "id": "django",
+   "name": "Django",
+   "category": "web",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "python"
+   ],
+   "related": [
+    "flask",
+    "fastapi"
+   ]
+  },
+  {
+   "id": "flask",
+   "name": "Flask",
+   "category": "web",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "python"
+   ],
+   "related": [
+    "django",
+    "fastapi"
+   ]
+  },
+  {
+   "id": "fastapi",
+   "name": "FastAPI",
+   "category": "web",
+   "aliases": [
+    "fast api"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "python",
+    "api"
+   ],
+   "related": [
+    "flask",
+    "django"
+   ]
+  },
+  {
+   "id": "api",
+   "name": "REST APIs",
+   "category": "web",
+   "aliases": [
+    "rest api",
+    "restful api",
+    "rest apis",
+    "restful apis",
+    "web api",
+    "apis"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "graphql"
+   ]
+  },
+  {
+   "id": "graphql",
+   "name": "GraphQL",
+   "category": "web",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "api"
+   ]
+  },
+  {
+   "id": "flutter",
+   "name": "Flutter",
+   "category": "mobile",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "react_native"
+   ]
+  },
+  {
+   "id": "git",
+   "name": "Git",
+   "category": "tooling",
+   "aliases": [
+    "version control"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "github"
+   ]
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "category": "tooling",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "git"
+   ],
+   "related": []
+  },
+  {
+   "id": "docker",
+   "name": "Docker",
+   "category": "devops",
+   "aliases": [
+    "containerization"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "kubernetes"
+   ]
+  },
+  {
+   "id": "kubernetes",
+   "name": "Kubernetes",
+   "category": "devops",
+   "aliases": [
+    "k8s"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "docker"
+   ],
+   "related": []
+  },
+  {
+   "id": "linux",
+   "name": "Linux",
+   "category": "devops",
+   "aliases": [
+    "unix",
+    "bash",
+    "shell scripting"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "ci_cd",
+   "name": "CI/CD",
+   "category": "devops",
+   "aliases": [
+    "ci/cd",
+    "ci cd",
+    "continuous integration",
+    "github actions"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "aws",
+   "name": "AWS",
+   "category": "cloud",
+   "aliases": [
+    "amazon web services"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "cloud_computing"
+   ],
+   "related": [
+    "azure",
+    "gcp"
+   ]
+  },
+  {
+   "id": "azure",
+   "name": "Azure",
+   "category": "cloud",
+   "aliases": [
+    "microsoft azure"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "cloud_computing"
+   ],
+   "related": [
+    "aws",
+    "gcp"
+   ]
+  },
+  {
+   "id": "gcp",
+   "name": "Google Cloud",
+   "category": "cloud",
+   "aliases": [
+    "google cloud platform",
+    "google cloud"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "cloud_computing"
+   ],
+   "related": [
+    "aws",
+    "azure"
+   ]
+  },
+  {
+   "id": "cloud_computing",
+   "name": "Cloud Computing",
+   "category": "cloud",
+   "aliases": [
+    "cloud"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "machine_learning",
+   "name": "Machine Learning",
+   "category": "ai",
+   "aliases": [
+    "ml",
+    "machine-learning"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "deep_learning",
+    "statistics"
+   ]
+  },
+  {
+   "id": "deep_learning",
+   "name": "Deep Learning",
+   "category": "ai",
+   "aliases": [
+    "dl",
+    "neural networks",
+    "neural network",
+    "nn"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "machine_learning"
+   ],
+   "related": []
+  },
+  {
+   "id": "nlp",
+   "name": "Natural Language Processing",
+   "category": "ai",
+   "aliases": [
+    "natural language processing"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "machine_learning"
+   ],
+   "related": [
+    "llm"
+   ]
+  },
+  {
+   "id": "computer_vision",
+   "name": "Computer Vision",
+   "category": "ai",
+   "aliases": [
+    "opencv"
+   ],
+   "ambiguous_aliases": [
+    "cv"
+   ],
+   "implies": [
+    "machine_learning"
+   ],
+   "related": []
+  },
+  {
+   "id": "llm",
+   "name": "Large Language Models",
+   "category": "ai",
+   "aliases": [
+    "llms",
+    "large language models",
+    "large language model",
+    "generative ai",
+    "genai",
+    "rag",
+    "prompt engineering"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "nlp"
+   ]
+  },
+  {
+   "id": "artificial_intelligence",
+   "name": "Artificial Intelligence",
+   "category": "ai",
+   "aliases": [
+    "ai"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "machine_learning"
+   ]
+  },
+  {
+   "id": "tensorflow",
+   "name": "TensorFlow",
+   "category": "ai",
+   "aliases": [
+    "keras"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "deep_learning",
+    "python"
+   ],
+   "related": [
+    "pytorch"
+   ]
+  },
+  {
+   "id": "pytorch",
+   "name": "PyTorch",
+   "category": "ai",
+   "aliases": [
+    "torch"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "deep_learning",
+    "python"
+   ],
+   "related": [
+    "tensorflow"
+   ]
+  },
+  {
+   "id": "scikit_learn",
+   "name": "scikit-learn",
+   "category": "ai",
+   "aliases": [
+    "scikit-learn",
+    "scikit learn",
+    "sklearn"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "python"
+   ],
+   "related": [
+    "machine_learning"
+   ]
+  },
+  {
+   "id": "pandas",
+   "name": "pandas",
+   "category": "data",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "python"
+   ],
+   "related": [
+    "data_analysis"
+   ]
+  },
+  {
+   "id": "numpy",
+   "name": "NumPy",
+   "category": "data",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "python"
+   ],
+   "related": []
+  },
+  {
+   "id": "statistics",
+   "name": "Statistics",
+   "category": "data",
+   "aliases": [
+    "statistical analysis",
+    "probability"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "data_analysis"
+   ]
+  },
+  {
+   "id": "data_analysis",
+   "name": "Data Analysis",
+   "category": "data",
+   "aliases": [
+    "data analytics"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "statistics",
+    "pandas"
+   ]
+  },
+  {
+   "id": "data_visualization",
+   "name": "Data Visualization",
+   "category": "data",
+   "aliases": [
+    "data viz",
+    "matplotlib",
+    "seaborn"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "power_bi",
+    "tableau"
+   ]
+  },
+  {
+   "id": "power_bi",
+   "name": "Power BI",
+   "category": "data",
+   "aliases": [
+    "powerbi"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "data_visualization"
+   ],
+   "related": [
+    "tableau"
+   ]
+  },
+  {
+   "id": "tableau",
+   "name": "Tableau",
+   "category": "data",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [
+    "data_visualization"
+   ],
+   "related": [
+    "power_bi"
+   ]
+  },
+  {
+   "id": "excel",
+   "name": "Excel",
+   "category": "data",
+   "aliases": [
+    "microsoft excel",
+    "ms excel",
+    "spreadsheets"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "algorithms",
+   "name": "Algorithms",
+   "category": "cs_fundamentals",
+   "aliases": [
+    "algorithm design"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "data_structures"
+   ]
+  },
+  {
+   "id": "data_structures",
+   "name": "Data Structures",
+   "category": "cs_fundamentals",
+   "aliases": [
+    "dsa"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "algorithms"
+   ]
+  },
+  {
+   "id": "oop",
+   "name": "Object-Oriented Programming",
+   "category": "cs_fundamentals",
+   "aliases": [
+    "object oriented programming",
+    "object-oriented programming"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "networking",
+   "name": "Networking",
+   "category": "security",
+   "aliases": [
+    "computer networks",
+    "tcp/ip",
+    "network fundamentals"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "cybersecurity",
+   "name": "Cybersecurity",
+   "category": "security",
+   "aliases": [
+    "security",
+    "information security",
+    "cyber security"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "penetration_testing"
+   ]
+  },
+  {
+   "id": "penetration_testing",
+   "name": "Penetration Testing",
+   "category": "security",
+   "aliases": [
+    "pentesting",
+    "pen testing",
+    "ethical hacking"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "cybersecurity"
+   ],
+   "related": []
+  },
+  {
+   "id": "web_security",
+   "name": "Web Application Security",
+   "category": "security",
+   "aliases": [
+    "owasp",
+    "web security",
+    "owasp top 10"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [
+    "cybersecurity"
+   ],
+   "related": []
+  },
+  {
+   "id": "cryptography",
+   "name": "Cryptography",
+   "category": "security",
+   "aliases": [],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "cybersecurity"
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "Software Testing",
+   "category": "engineering_practice",
+   "aliases": [
+    "unit testing",
+    "pytest",
+    "jest",
+    "automated testing",
+    "tdd"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "agile",
+   "name": "Agile / Scrum",
+   "category": "engineering_practice",
+   "aliases": [
+    "scrum",
+    "kanban"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  },
+  {
+   "id": "communication",
+   "name": "Communication",
+   "category": "soft_skill",
+   "aliases": [
+    "communication skills",
+    "presentation skills"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "teamwork"
+   ]
+  },
+  {
+   "id": "teamwork",
+   "name": "Teamwork",
+   "category": "soft_skill",
+   "aliases": [
+    "collaboration",
+    "team work"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": [
+    "communication"
+   ]
+  },
+  {
+   "id": "problem_solving",
+   "name": "Problem Solving",
+   "category": "soft_skill",
+   "aliases": [
+    "problem-solving",
+    "analytical thinking",
+    "critical thinking"
+   ],
+   "ambiguous_aliases": [],
+   "implies": [],
+   "related": []
+  }
+ ]
+}

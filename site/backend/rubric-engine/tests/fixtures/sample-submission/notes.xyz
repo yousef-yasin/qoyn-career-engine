@@ -1,0 +1,4 @@
+Sprint 4 Phase 6 fixture: an artifact whose extension (.xyz) matches no
+ExtensionBasedEvidenceClassifier rule, deliberately included to exercise
+the "discovered but unclassified" path
+(EvidenceCollection::getUnclassifiedArtifacts()) end-to-end.

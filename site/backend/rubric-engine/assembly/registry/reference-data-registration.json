@@ -1,0 +1,76 @@
+{
+  "_meta": {
+    "purpose": "Detailed registration of every reference-data component under rubric-engine/reference-data/ (Sprint 1 Phases 3-5). Introduced in Sprint 1 Phase 8 (Rubric Assembly Layer). This file connects and describes existing reference-data components only - it performs no loading, validation, evaluation, or weight assignment, and it does not parse any of the files it registers.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 8",
+    "sources": ["reference-data/"]
+  },
+  "domains": {
+    "file": "reference-data/domains/domains.json",
+    "phase": 3,
+    "componentCount": 19,
+    "registers": "Base definitions (domainId, displayName, chapter2Reference, groundingSources, isUniversalCriterion) for all 19 Evaluation Domains."
+  },
+  "criteria": {
+    "directory": "reference-data/criteria/",
+    "phase": 4,
+    "fileCount": 19,
+    "criterionCount": 74,
+    "files": [
+      { "file": "reference-data/criteria/functional-correctness.json", "domainId": "FunctionalCorrectness", "criterionIds": ["1","2","3","4"] },
+      { "file": "reference-data/criteria/architecture.json", "domainId": "Architecture", "criterionIds": ["5","6","7"] },
+      { "file": "reference-data/criteria/maintainability.json", "domainId": "Maintainability", "criterionIds": ["8","9","10","11"] },
+      { "file": "reference-data/criteria/reliability.json", "domainId": "Reliability", "criterionIds": ["12","13","14","15"] },
+      { "file": "reference-data/criteria/security.json", "domainId": "Security", "criterionIds": ["16","17","18","19","20","21","22"] },
+      { "file": "reference-data/criteria/performance-efficiency.json", "domainId": "PerformanceEfficiency", "criterionIds": ["23","24","25","26"] },
+      { "file": "reference-data/criteria/compatibility.json", "domainId": "Compatibility", "criterionIds": ["27","28","29"] },
+      { "file": "reference-data/criteria/testing-testability.json", "domainId": "TestingTestability", "criterionIds": ["30","31","32","33"] },
+      { "file": "reference-data/criteria/reusability.json", "domainId": "Reusability", "criterionIds": ["34","35"] },
+      { "file": "reference-data/criteria/readability.json", "domainId": "Readability", "criterionIds": ["36","37"] },
+      { "file": "reference-data/criteria/documentation.json", "domainId": "Documentation", "criterionIds": ["38","39","40","41","42","43"] },
+      { "file": "reference-data/criteria/user-experience.json", "domainId": "UserExperience", "criterionIds": ["44","45","46","47"] },
+      { "file": "reference-data/criteria/reproducibility.json", "domainId": "Reproducibility", "criterionIds": ["48","49","50","51"] },
+      { "file": "reference-data/criteria/data-quality.json", "domainId": "DataQuality", "criterionIds": ["52","53","54","55","56","57"] },
+      { "file": "reference-data/criteria/safety.json", "domainId": "Safety", "criterionIds": ["58","59","60"] },
+      { "file": "reference-data/criteria/professional-ethical-responsibility.json", "domainId": "ProfessionalEthicalResponsibility", "criterionIds": ["61","62","63","64","65"] },
+      { "file": "reference-data/criteria/professional-communication.json", "domainId": "ProfessionalCommunication", "criterionIds": ["66","67","68"] },
+      { "file": "reference-data/criteria/teamwork-process.json", "domainId": "TeamworkProcess", "criterionIds": ["69","70","71"] },
+      { "file": "reference-data/criteria/innovation-design-quality.json", "domainId": "InnovationDesignQuality", "criterionIds": ["72","73","74"] }
+    ]
+  },
+  "projectTypes": {
+    "directory": "reference-data/project-types/",
+    "phase": 5,
+    "active": {
+      "fileCount": 9,
+      "status": "registered",
+      "files": [
+        { "file": "reference-data/project-types/web-application.json", "projectTypeId": "WebApplications" },
+        { "file": "reference-data/project-types/mobile-application.json", "projectTypeId": "MobileApplications" },
+        { "file": "reference-data/project-types/desktop-application.json", "projectTypeId": "DesktopApplications" },
+        { "file": "reference-data/project-types/ai-ml.json", "projectTypeId": "AIMLProjects" },
+        { "file": "reference-data/project-types/data-science.json", "projectTypeId": "DataScienceProjects" },
+        { "file": "reference-data/project-types/iot.json", "projectTypeId": "IoTProjects" },
+        { "file": "reference-data/project-types/robotics.json", "projectTypeId": "RoboticsProjects" },
+        { "file": "reference-data/project-types/cybersecurity.json", "projectTypeId": "CybersecurityProjects" },
+        { "file": "reference-data/project-types/game-development.json", "projectTypeId": "GameDevelopmentProjects" }
+      ]
+    },
+    "stalePlaceholder": {
+      "fileCount": 9,
+      "status": "excluded from registration as an active component",
+      "note": "These 9 files (web-applications.json, mobile-applications.json, desktop-applications.json, ai-ml-projects.json, data-science-projects.json, iot-projects.json, robotics-projects.json, cybersecurity-projects.json, game-development-projects.json) predate Sprint 1 Phase 5 and remain unpopulated 'TODO' stubs under a different filename convention (plural/-projects suffix) than the active Phase 5 deliverables above. They were flagged for cleanup when Phase 5 was completed and were left untouched per that phase's 'do not modify existing files' instruction. This registration deliberately does not treat them as active reference-data components; a future Loader implementation must read from the 9 active files listed above, not these.",
+      "files": [
+        "reference-data/project-types/web-applications.json",
+        "reference-data/project-types/mobile-applications.json",
+        "reference-data/project-types/desktop-applications.json",
+        "reference-data/project-types/ai-ml-projects.json",
+        "reference-data/project-types/data-science-projects.json",
+        "reference-data/project-types/iot-projects.json",
+        "reference-data/project-types/robotics-projects.json",
+        "reference-data/project-types/cybersecurity-projects.json",
+        "reference-data/project-types/game-development-projects.json"
+      ]
+    }
+  }
+}

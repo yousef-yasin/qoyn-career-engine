@@ -1,0 +1,45 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Safety domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Safety",
+    "sources": ["QRS v1.0 Chapter 3 §3.15", "QRS v1.0 Chapter 4 §4.15", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "58",
+      "displayName": "Hazard Identification & Risk Assessment Documentation",
+      "description": "Presence of documentation identifying foreseeable hazards a submission's physical system may present, and the risk-reduction measures taken in response.",
+      "chapter3Reference": "QRS Chapter 3 §3.15",
+      "chapter4Reference": "QRS Chapter 4 §4.15",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "59",
+      "displayName": "Harm Avoidance",
+      "description": "The degree to which a submission avoids states leading to harm to people, property, or the environment under intended and reasonably foreseeable use.",
+      "chapter3Reference": "QRS Chapter 3 §3.15",
+      "chapter4Reference": "QRS Chapter 4 §4.15",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "60",
+      "displayName": "Physical / Operational Constraint Compliance",
+      "description": "Compliance with defined physical or operational limits (e.g., dimensional or power constraints) applicable to a robotic system's operating context.",
+      "chapter3Reference": "QRS Chapter 3 §3.15",
+      "chapter4Reference": "QRS Chapter 4 §4.15",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "RequiresDesignDecision",
+      "provisionalReference": "QRS Chapter 3 §3.21 Q1",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

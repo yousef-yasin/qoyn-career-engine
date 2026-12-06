@@ -1,0 +1,102 @@
+{
+  "_meta": {
+    "purpose": "Closed-enumeration membership validation rule definitions. Every enumerated value set below is grounded in an already-populated taxonomy/ or reference-data/ file, not merely in the abstract schema text. Rule definitions only - no executable validation logic. Owned by the structural validator component (see structural-validator.stub).",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 6",
+    "category": "enumeration",
+    "ownerComponent": "validation/structural/structural-validator.stub",
+    "sources": ["Rubric_Configuration_Schema.md §3-§9", "taxonomy/*.json", "reference-data/domains/domains.json", "reference-data/criteria/*.json", "QRS v1.0 Chapter 5 §5.12"]
+  },
+  "rules": [
+    {
+      "ruleId": "EN-01",
+      "appliesTo": "projectTypeId",
+      "statement": "Must be exactly one of the 9 values enumerated in taxonomy/project-type-ids.json: WebApplications, MobileApplications, DesktopApplications, AIMLProjects, DataScienceProjects, IoTProjects, RoboticsProjects, CybersecurityProjects, GameDevelopmentProjects.",
+      "groundedIn": "taxonomy/project-type-ids.json (9 entries, verified populated)",
+      "source": "Rubric_Configuration_Schema.md §3"
+    },
+    {
+      "ruleId": "EN-02",
+      "appliesTo": "domainId",
+      "statement": "Must be exactly one of the 19 values enumerated in taxonomy/domain-ids.json: FunctionalCorrectness, Architecture, Maintainability, Reliability, Security, PerformanceEfficiency, Compatibility, TestingTestability, Reusability, Readability, Documentation, UserExperience, Reproducibility, DataQuality, Safety, ProfessionalEthicalResponsibility, ProfessionalCommunication, TeamworkProcess, InnovationDesignQuality.",
+      "groundedIn": "taxonomy/domain-ids.json (19 entries, verified populated); reference-data/domains/domains.json",
+      "source": "Rubric_Configuration_Schema.md §4"
+    },
+    {
+      "ruleId": "EN-03",
+      "appliesTo": "criterionId",
+      "statement": "Must be one of the 74 criterionId values actually present across reference-data/criteria/*.json (1 through 74 inclusive, per QRS Chapter 3 §3.20's Criteria Traceability Matrix).",
+      "groundedIn": "reference-data/criteria/*.json (19 files, 74 criteria total, verified in Sprint 1 Phase 4)",
+      "source": "Rubric_Configuration_Schema.md §5; QRS v1.0 Chapter 3 §3.20"
+    },
+    {
+      "ruleId": "EN-04",
+      "appliesTo": "groundingSources (Domain Object), sourceClassification (Criterion Object)",
+      "statement": "Each entry must be one of: ISO, ABET, ACMIEEE, LiteratureReview, QOYNDesignDecision.",
+      "groundedIn": "reference-data/domains/domains.json and reference-data/criteria/*.json use only these five values",
+      "source": "Rubric_Configuration_Schema.md §4, §5"
+    },
+    {
+      "ruleId": "EN-05",
+      "appliesTo": "applicabilityStatus",
+      "statement": "Must be one of: Included, ExcludedInapplicable, ExcludedNegligible.",
+      "groundedIn": "reference-data/project-types/*.json (9 profiles, Sprint 1 Phase 5) use only Included and ExcludedInapplicable to date; ExcludedNegligible is a valid but not-yet-used enumeration member",
+      "source": "Rubric_Configuration_Schema.md §4"
+    },
+    {
+      "ruleId": "EN-06",
+      "appliesTo": "status (Criterion Object)",
+      "statement": "Must be one of: Supported, RequiresDesignDecision.",
+      "groundedIn": "reference-data/criteria/*.json use only these two values",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "EN-07",
+      "appliesTo": "requiredOrBonus",
+      "statement": "Must be one of: Required, Bonus.",
+      "source": "Rubric_Configuration_Schema.md §5"
+    },
+    {
+      "ruleId": "EN-08",
+      "appliesTo": "evidenceTypes, evidencePriorityOrder",
+      "statement": "Each entry must be one of the 6 values enumerated in taxonomy/evidence-types.json: StructuralEvidence, BehavioralExecutionEvidence, DocumentaryEvidence, ProcessProvenanceEvidence, HumanObservedEvidence, ComparativeBenchmarkEvidence.",
+      "groundedIn": "taxonomy/evidence-types.json (6 entries, verified populated)",
+      "source": "Rubric_Configuration_Schema.md §6"
+    },
+    {
+      "ruleId": "EN-09",
+      "appliesTo": "evaluatorType (Evaluator Definition and Sub-Part Object)",
+      "statement": "Must be one of the 4 values enumerated in taxonomy/evaluator-types.json: ObjectiveEngine, AIEvaluator, HumanReviewer, Hybrid. Within a Sub-Part Object specifically, the value must additionally never be \"Hybrid\" (no nested Hybrids).",
+      "groundedIn": "taxonomy/evaluator-types.json (4 entries, verified populated)",
+      "source": "Rubric_Configuration_Schema.md §7"
+    },
+    {
+      "ruleId": "EN-10",
+      "appliesTo": "evaluationMethod",
+      "statement": "Must be one of the 7 values enumerated in taxonomy/evaluation-methods.json: A, B, C, D, E, F, G.",
+      "groundedIn": "taxonomy/evaluation-methods.json (7 entries, verified populated)",
+      "source": "Rubric_Configuration_Schema.md §7"
+    },
+    {
+      "ruleId": "EN-11",
+      "appliesTo": "confidenceBand (Confidence Definition and Sub-Part Object)",
+      "statement": "Must be one of the 4 values enumerated in taxonomy/confidence-bands.json: High, Moderate, NotApplicable, Blended. As a field-level enum-validity check, the permitted value is additionally constrained by the sibling evaluatorType field per the evaluatorConfidencePairingRule recorded in taxonomy/confidence-bands.json: High only with ObjectiveEngine; Moderate only with AIEvaluator; NotApplicable only with HumanReviewer; Blended only with Hybrid (each sub-part non-Blended).",
+      "groundedIn": "taxonomy/confidence-bands.json (4 entries plus evaluatorConfidencePairingRule, verified populated)",
+      "distinctionNote": "This rule validates a single field's permitted value set. See CC-05 in configuration-consistency-rules.json for the corresponding cross-field consistency check between a Criterion Object's evaluator and confidence sub-objects taken together; both rules trace to the same underlying pairing rule (Rubric_Configuration_Schema.md §10 rule 9 is cited by both the structural and cross-reference validator components for this reason).",
+      "source": "Rubric_Configuration_Schema.md §8"
+    },
+    {
+      "ruleId": "EN-12",
+      "appliesTo": "placeholderStatus",
+      "statement": "Must be one of: Unresolved, Assigned.",
+      "groundedIn": "reference-data/project-types/*.json contain no Weight Placeholder Objects yet (weights are out of scope through Sprint 1 Phase 5); this enumeration is validated against the Schema text pending Chapter 6",
+      "source": "Rubric_Configuration_Schema.md §9"
+    },
+    {
+      "ruleId": "EN-13",
+      "appliesTo": "openNumericDecisionReference",
+      "statement": "Must resolve to one of the 17 Open Numeric Decision items enumerated in QRS Chapter 5 §5.12.",
+      "source": "Rubric_Configuration_Schema.md §9; QRS v1.0 Chapter 5 §5.12"
+    }
+  ]
+}

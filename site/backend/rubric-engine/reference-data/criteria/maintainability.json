@@ -1,0 +1,55 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Maintainability domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "Maintainability",
+    "sources": ["QRS v1.0 Chapter 3 §3.3", "QRS v1.0 Chapter 4 §4.3", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "8",
+      "displayName": "Analysability",
+      "description": "The degree to which a submission's structure allows its behavior and defects to be diagnosed.",
+      "chapter3Reference": "QRS Chapter 3 §3.3",
+      "chapter4Reference": "QRS Chapter 4 §4.3",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "9",
+      "displayName": "Modifiability",
+      "description": "The degree to which a submission can be effectively and efficiently modified without introducing defects or degrading existing quality.",
+      "chapter3Reference": "QRS Chapter 3 §3.3",
+      "chapter4Reference": "QRS Chapter 4 §4.3",
+      "sourceClassification": ["ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "10",
+      "displayName": "Computed Maintainability Proxy",
+      "description": "A structural, automatically computable proxy measure (e.g., a maintainability index or cyclomatic-complexity-derived measure) correlated with human judgments of maintainability.",
+      "chapter3Reference": "QRS Chapter 3 §3.3",
+      "chapter4Reference": "QRS Chapter 4 §4.3",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "11",
+      "displayName": "Technical Debt Ratio",
+      "description": "A structural measure expressing the estimated remediation cost of accumulated maintainability weaknesses relative to submission size.",
+      "chapter3Reference": "QRS Chapter 3 §3.3",
+      "chapter4Reference": "QRS Chapter 4 §4.3",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

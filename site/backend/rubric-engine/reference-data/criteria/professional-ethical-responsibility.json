@@ -1,0 +1,66 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Professional & Ethical Responsibility (Ethics) domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "ProfessionalEthicalResponsibility",
+    "sources": ["QRS v1.0 Chapter 3 §3.16", "QRS v1.0 Chapter 4 §4.16", "QRS v1.0 Chapter 5 §5.5.1", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "61",
+      "displayName": "Licensing Compliance",
+      "description": "Evidence that a submission's use of third-party components, code, or assets complies with applicable licensing terms.",
+      "chapter3Reference": "QRS Chapter 3 §3.16",
+      "chapter4Reference": "QRS Chapter 4 §4.16",
+      "sourceClassification": ["ABET"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "62",
+      "displayName": "Data Handling & Privacy Practice",
+      "description": "Evidence of legally and ethically sound handling of any personal or sensitive data processed by a submission.",
+      "chapter3Reference": "QRS Chapter 3 §3.16",
+      "chapter4Reference": "QRS Chapter 4 §4.16",
+      "sourceClassification": ["ABET", "ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "63",
+      "displayName": "Academic Integrity / Originality of Work",
+      "description": "Evidence that a submission represents the submitter's own work or appropriately attributes the work of others.",
+      "chapter3Reference": "QRS Chapter 3 §3.16",
+      "chapter4Reference": "QRS Chapter 4 §4.16",
+      "sourceClassification": ["ABET"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": true
+    },
+    {
+      "criterionId": "64",
+      "displayName": "Fairness & Bias Disclosure",
+      "description": "Disclosure of a submission's performance across relevant subgroups, where applicable, to surface potential disparate impact.",
+      "chapter3Reference": "QRS Chapter 3 §3.16",
+      "chapter4Reference": "QRS Chapter 4 §4.16",
+      "sourceClassification": ["LiteratureReview", "ISO"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "65",
+      "displayName": "Broader Impact / Ethical Risk Disclosure",
+      "description": "A narrative disclosure of a submission's potential ethical risks or broader societal impact.",
+      "chapter3Reference": "QRS Chapter 3 §3.16",
+      "chapter4Reference": "QRS Chapter 4 §4.16",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

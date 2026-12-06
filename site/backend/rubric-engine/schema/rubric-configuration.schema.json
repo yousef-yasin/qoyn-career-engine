@@ -1,0 +1,3 @@
+Purpose: Formal structural definition of the Root Object and all nested objects (Project Type Definition, Domain Object, Criterion Object, Evidence Definition, Evaluator Definition, Confidence Definition, Weight Placeholder Object) as specified in Rubric_Configuration_Schema.md §1-§9. The single source of structural truth all reference data and assembled profiles are validated against.
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Translate Rubric_Configuration_Schema.md §1-§9 into a formal schema definition, depends on rubric-engine/schema/enumerations.schema.json.

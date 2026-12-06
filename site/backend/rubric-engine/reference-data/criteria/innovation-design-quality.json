@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "purpose": "Criterion Objects for the Innovation / Design Quality domain, per Rubric_Configuration_Schema.md §5. Excludes evaluator, evidence, confidence, weight placeholders, and project-type applicability/requiredOrBonus - reserved for a later phase.",
+    "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+    "status": "Populated per Sprint 1 Phase 4",
+    "domainId": "InnovationDesignQuality",
+    "sources": ["QRS v1.0 Chapter 3 §3.19", "QRS v1.0 Chapter 4 §4.19", "Rubric_Configuration_Schema.md §5"]
+  },
+  "criteria": [
+    {
+      "criterionId": "72",
+      "displayName": "Novelty Relative to Existing Solutions",
+      "description": "The degree to which a submission's approach is original relative to existing, known solutions to the same problem.",
+      "chapter3Reference": "QRS Chapter 3 §3.19",
+      "chapter4Reference": "QRS Chapter 4 §4.19",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "73",
+      "displayName": "Problem-Solution Fit / Usefulness",
+      "description": "The degree to which a submission's approach appropriately addresses the real need or problem it targets.",
+      "chapter3Reference": "QRS Chapter 3 §3.19",
+      "chapter4Reference": "QRS Chapter 4 §4.19",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    },
+    {
+      "criterionId": "74",
+      "displayName": "Creative / Design Approach Quality",
+      "description": "The degree to which a submission's design approach reflects creative, non-formulaic problem-solving.",
+      "chapter3Reference": "QRS Chapter 3 §3.19",
+      "chapter4Reference": "QRS Chapter 4 §4.19",
+      "sourceClassification": ["LiteratureReview"],
+      "status": "Supported",
+      "gateCriterion": false,
+      "criticalFailureEligible": false
+    }
+  ]
+}

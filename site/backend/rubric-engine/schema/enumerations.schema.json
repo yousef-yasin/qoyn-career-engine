@@ -1,0 +1,3 @@
+Purpose: Formal, machine-checkable form of the closed enumerations defined in rubric-engine/taxonomy/ (projectTypeId, domainId, criterionId, evaluatorType, evaluationMethod, evidenceTypes, confidenceBand).
+Owner: Rubric Engine Team (Lead Software Architect, QOYN Platform)
+TODO: Translate rubric-engine/taxonomy/*.json into formal enumeration definitions once taxonomy content is populated, per Rubric_Configuration_Schema.md §3-§8.

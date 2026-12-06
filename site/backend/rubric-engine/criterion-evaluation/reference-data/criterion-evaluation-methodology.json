@@ -1,0 +1,1083 @@
+{
+    "_meta": {
+        "purpose": "Maps each of the 74 QRS Chapter 3 candidate criteria to its QRS Chapter 4 evaluation methodology (Evaluator category, Evaluation Method, Expected Confidence band, Escalation Rule, Minimum Evidence Required), for Sprint 3 Phase 3's EvaluationMethodologyRegistry. Evidence Types are deliberately NOT duplicated here - EvaluationMethodologyRegistry composes Sprint 3 Phase 2's CriterionEvidenceRequirements for that portion. Some criteria whose QRS Chapter 4 text names a range or an 'AI/Human' alternative (e.g. 'Moderate/Not Applicable') were resolved to one concrete value here, consistent with the method explicitly paired with them in the same table row; this is a transcription resolution, not a new QOYN Design Decision.",
+        "owner": "Rubric Engine Team (Lead Software Architect, QOYN Platform)",
+        "status": "Populated per Sprint 3 Phase 3",
+        "sources": [
+            "QRS v1.0 Chapter 4 §4.1-§4.19",
+            "QRS v1.0 Chapter 4 §4.20 (Evaluation Responsibility Matrix)"
+        ]
+    },
+    "criteria": [
+        {
+            "criterionId": "1",
+            "chapter4Reference": "QRS Chapter 4 §4.1",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard AI rule; also escalate if no requirements documentation of any kind exists and functionality is ambiguous",
+            "minimumEvidenceRequired": "At least one documented objective/requirement and one corresponding behavioral or structural evidence item",
+            "subParts": [
+                {
+                    "subPartId": "objective",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretive",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "2",
+            "chapter4Reference": "QRS Chapter 4 §4.1",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "B",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard Objective rule for Method B; standard AI rule for Method C",
+            "minimumEvidenceRequired": "At least one executed test case or one AI-reviewed output comparison",
+            "subParts": [
+                {
+                    "subPartId": "executed",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "aiReview",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "3",
+            "chapter4Reference": "QRS Chapter 4 §4.1",
+            "evaluatorType": "AIEvaluator",
+            "evaluationMethod": "C",
+            "confidenceBand": "Moderate",
+            "escalationRule": "Standard AI rule; also escalate if the stated objective itself is ambiguous or contested",
+            "minimumEvidenceRequired": "At least one stated objective and one behavioral observation of the corresponding function",
+            "subParts": []
+        },
+        {
+            "criterionId": "4",
+            "chapter4Reference": "QRS Chapter 4 §4.1",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Per §4.0.5's Gate Criteria rule - escalate only if the failure is ambiguous as to cause",
+            "minimumEvidenceRequired": "At least one build/execution attempt record",
+            "subParts": []
+        },
+        {
+            "criterionId": "5",
+            "chapter4Reference": "QRS Chapter 4 §4.2",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard AI rule for the interpretive portion",
+            "minimumEvidenceRequired": "At least one structural dependency/coupling measurement",
+            "subParts": [
+                {
+                    "subPartId": "structural",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretive",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "6",
+            "chapter4Reference": "QRS Chapter 4 §4.2",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Moderate",
+            "escalationRule": "Standard AI rule; also escalate if required views are entirely absent in a way that is ambiguous between omission and inapplicability",
+            "minimumEvidenceRequired": "At least one documented or inferable architectural view",
+            "subParts": []
+        },
+        {
+            "criterionId": "7",
+            "chapter4Reference": "QRS Chapter 4 §4.2",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one design artifact and its corresponding implementation",
+            "subParts": []
+        },
+        {
+            "criterionId": "8",
+            "chapter4Reference": "QRS Chapter 4 §4.3",
+            "evaluatorType": "AIEvaluator",
+            "evaluationMethod": "E",
+            "confidenceBand": "Moderate",
+            "escalationRule": "Standard AI rule",
+            "minimumEvidenceRequired": "At least one structural complexity measurement",
+            "subParts": []
+        },
+        {
+            "criterionId": "9",
+            "chapter4Reference": "QRS Chapter 4 §4.3",
+            "evaluatorType": "AIEvaluator",
+            "evaluationMethod": "E",
+            "confidenceBand": "Moderate",
+            "escalationRule": "Standard AI rule",
+            "minimumEvidenceRequired": "At least one structural measurement relevant to change impact",
+            "subParts": []
+        },
+        {
+            "criterionId": "10",
+            "chapter4Reference": "QRS Chapter 4 §4.3",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule (escalate only if computation is infeasible for the submission's technology)",
+            "minimumEvidenceRequired": "At least one successfully computed proxy value",
+            "subParts": []
+        },
+        {
+            "criterionId": "11",
+            "chapter4Reference": "QRS Chapter 4 §4.3",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one successfully computed ratio",
+            "subParts": []
+        },
+        {
+            "criterionId": "12",
+            "chapter4Reference": "QRS Chapter 4 §4.4",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one structural weakness finding (positive or negative)",
+            "subParts": [
+                {
+                    "subPartId": "structural",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adequacy",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "13",
+            "chapter4Reference": "QRS Chapter 4 §4.4",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one relevant structural or behavioral finding",
+            "subParts": [
+                {
+                    "subPartId": "detection",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adequacy",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "14",
+            "chapter4Reference": "QRS Chapter 4 §4.4",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed structural scan (positive or negative finding)",
+            "subParts": []
+        },
+        {
+            "criterionId": "15",
+            "chapter4Reference": "QRS Chapter 4 §4.4",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one execution session record",
+            "subParts": []
+        },
+        {
+            "criterionId": "16",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one structural finding relevant to data access",
+            "subParts": [
+                {
+                    "subPartId": "objective",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretive",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "17",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one structural finding relevant to data integrity controls",
+            "subParts": [
+                {
+                    "subPartId": "objective",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretive",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "18",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one structural finding relevant to authentication or access control",
+            "subParts": [
+                {
+                    "subPartId": "objective",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretive",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "19",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed structural scan (positive or negative finding)",
+            "subParts": []
+        },
+        {
+            "criterionId": "20",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one control mapped, present or explicitly absent",
+            "subParts": [
+                {
+                    "subPartId": "documentary",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adequacy",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "21",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed checklist scan",
+            "subParts": []
+        },
+        {
+            "criterionId": "22",
+            "chapter4Reference": "QRS Chapter 4 §4.5",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule (escalate only if the remediation environment/baseline cannot be established)",
+            "minimumEvidenceRequired": "At least one completed state-check cycle",
+            "subParts": []
+        },
+        {
+            "criterionId": "23",
+            "chapter4Reference": "QRS Chapter 4 §4.6",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule (escalate if the submission's Project Type does not support execution-based measurement)",
+            "minimumEvidenceRequired": "At least one timed execution",
+            "subParts": []
+        },
+        {
+            "criterionId": "24",
+            "chapter4Reference": "QRS Chapter 4 §4.6",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one measured execution",
+            "subParts": []
+        },
+        {
+            "criterionId": "25",
+            "chapter4Reference": "QRS Chapter 4 §4.6",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule; escalate if load-condition testing is infeasible",
+            "minimumEvidenceRequired": "At least one load/limit-condition test, where feasible",
+            "subParts": []
+        },
+        {
+            "criterionId": "26",
+            "chapter4Reference": "QRS Chapter 4 §4.6",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed structural scan",
+            "subParts": []
+        },
+        {
+            "criterionId": "27",
+            "chapter4Reference": "QRS Chapter 4 §4.7",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule; escalate if co-existence testing is infeasible",
+            "minimumEvidenceRequired": "At least one shared-environment test, where feasible",
+            "subParts": []
+        },
+        {
+            "criterionId": "28",
+            "chapter4Reference": "QRS Chapter 4 §4.7",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "B",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard Objective rule for the conformance-test path; standard AI rule for the AI-assessed path",
+            "minimumEvidenceRequired": "At least one conformance test result or, where none applies, one AI-reviewed interoperability claim",
+            "subParts": [
+                {
+                    "subPartId": "conformanceTest",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "aiAssessed",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "29",
+            "chapter4Reference": "QRS Chapter 4 §4.7",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "G",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one cross-environment test result, automated or manual",
+            "subParts": []
+        },
+        {
+            "criterionId": "30",
+            "chapter4Reference": "QRS Chapter 4 §4.8",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one coverage computation",
+            "subParts": []
+        },
+        {
+            "criterionId": "31",
+            "chapter4Reference": "QRS Chapter 4 §4.8",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one test run",
+            "subParts": []
+        },
+        {
+            "criterionId": "32",
+            "chapter4Reference": "QRS Chapter 4 §4.8",
+            "evaluatorType": "AIEvaluator",
+            "evaluationMethod": "C",
+            "confidenceBand": "Moderate",
+            "escalationRule": "Standard AI rule (QPES §12.4 worked example)",
+            "minimumEvidenceRequired": "At least one existing test artifact to review for adequacy",
+            "subParts": []
+        },
+        {
+            "criterionId": "33",
+            "chapter4Reference": "QRS Chapter 4 §4.8",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "G",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one benchmark run against the defined reference",
+            "subParts": []
+        },
+        {
+            "criterionId": "34",
+            "chapter4Reference": "QRS Chapter 4 §4.9",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one structural coupling measurement",
+            "subParts": []
+        },
+        {
+            "criterionId": "35",
+            "chapter4Reference": "QRS Chapter 4 §4.9",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "Not yet defined",
+            "subParts": []
+        },
+        {
+            "criterionId": "36",
+            "chapter4Reference": "QRS Chapter 4 §4.10",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one successfully computed proxy value",
+            "subParts": []
+        },
+        {
+            "criterionId": "37",
+            "chapter4Reference": "QRS Chapter 4 §4.10",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Escalate to Human Reviewer whenever the proxy and a sampled independent read diverge significantly, or periodically per calibration",
+            "minimumEvidenceRequired": "At least one proxy computation and, where corroboration is performed, at least one independent human read",
+            "subParts": [
+                {
+                    "subPartId": "proxy",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "corroboration",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "38",
+            "chapter4Reference": "QRS Chapter 4 §4.11",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one check against the required content-item list",
+            "subParts": []
+        },
+        {
+            "criterionId": "39",
+            "chapter4Reference": "QRS Chapter 4 §4.11",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one required documentation artifact to review",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "clarity",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "40",
+            "chapter4Reference": "QRS Chapter 4 §4.11",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one documented field checked, present or explicitly absent",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adequacy",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "41",
+            "chapter4Reference": "QRS Chapter 4 §4.11",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "A",
+            "confidenceBand": "Blended",
+            "escalationRule": "Substantive-correctness judgment escalates per standard AI/Human rules; presence-checking itself does not escalate",
+            "minimumEvidenceRequired": "At least one completed checklist presence-check",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "substantive",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "42",
+            "chapter4Reference": "QRS Chapter 4 §4.11",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one report section checked against the seven-phase structure",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "quality",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "43",
+            "chapter4Reference": "QRS Chapter 4 §4.11",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one submitted data-flow diagram or threat-model artifact",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "completeness",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "44",
+            "chapter4Reference": "QRS Chapter 4 §4.12",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one scanner finding or one AI-reviewed interface observation",
+            "subParts": [
+                {
+                    "subPartId": "scanner",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "holistic",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "45",
+            "chapter4Reference": "QRS Chapter 4 §4.12",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one automated accessibility scan",
+            "subParts": [
+                {
+                    "subPartId": "automatedAA",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "contextual",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "46",
+            "chapter4Reference": "QRS Chapter 4 §4.12",
+            "evaluatorType": "AIEvaluator",
+            "evaluationMethod": "C",
+            "confidenceBand": "Moderate",
+            "escalationRule": "Standard AI rule",
+            "minimumEvidenceRequired": "At least one interface artifact reviewed for consistency",
+            "subParts": []
+        },
+        {
+            "criterionId": "47",
+            "chapter4Reference": "QRS Chapter 4 §4.12",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one measured descriptor value",
+            "subParts": []
+        },
+        {
+            "criterionId": "48",
+            "chapter4Reference": "QRS Chapter 4 §4.13",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed accessibility check",
+            "subParts": []
+        },
+        {
+            "criterionId": "49",
+            "chapter4Reference": "QRS Chapter 4 §4.13",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "B",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one executed reproduction attempt",
+            "subParts": []
+        },
+        {
+            "criterionId": "50",
+            "chapter4Reference": "QRS Chapter 4 §4.13",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Escalate to Human Reviewer whenever a diff shows a partial, non-exact mismatch",
+            "minimumEvidenceRequired": "At least one automated re-run and diff",
+            "subParts": [
+                {
+                    "subPartId": "diff",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adjudication",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "51",
+            "chapter4Reference": "QRS Chapter 4 §4.13",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed presence check",
+            "subParts": []
+        },
+        {
+            "criterionId": "52",
+            "chapter4Reference": "QRS Chapter 4 §4.14",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one profiling check or, absent a reference, one reviewed data sample",
+            "subParts": [
+                {
+                    "subPartId": "profiling",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "judgment",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "53",
+            "chapter4Reference": "QRS Chapter 4 §4.14",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed profiling check",
+            "subParts": []
+        },
+        {
+            "criterionId": "54",
+            "chapter4Reference": "QRS Chapter 4 §4.14",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed consistency check",
+            "subParts": []
+        },
+        {
+            "criterionId": "55",
+            "chapter4Reference": "QRS Chapter 4 §4.14",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule; escalate if no recency metadata exists",
+            "minimumEvidenceRequired": "At least one timestamp/metadata field checked",
+            "subParts": []
+        },
+        {
+            "criterionId": "56",
+            "chapter4Reference": "QRS Chapter 4 §4.14",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one statistical check or one spot-checked label sample",
+            "subParts": [
+                {
+                    "subPartId": "statistical",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "spotCheck",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "57",
+            "chapter4Reference": "QRS Chapter 4 §4.14",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one documented provenance record for the data source",
+            "subParts": []
+        },
+        {
+            "criterionId": "58",
+            "chapter4Reference": "QRS Chapter 4 §4.15",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Presence sub-part per standard Objective rule; adequacy sub-part not applicable (already Human)",
+            "minimumEvidenceRequired": "At least one submitted hazard/risk document",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adequacy",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "59",
+            "chapter4Reference": "QRS Chapter 4 §4.15",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Not applicable for the substantive sub-part",
+            "minimumEvidenceRequired": "At least one Human Reviewer assessment; declared-constraint documentation where available",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "substantive",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "60",
+            "chapter4Reference": "QRS Chapter 4 §4.15",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "Not yet defined - contingent on resolving how physical evidence is collected",
+            "subParts": []
+        },
+        {
+            "criterionId": "61",
+            "chapter4Reference": "QRS Chapter 4 §4.16",
+            "evaluatorType": "ObjectiveEngine",
+            "evaluationMethod": "A",
+            "confidenceBand": "High",
+            "escalationRule": "Standard Objective rule",
+            "minimumEvidenceRequired": "At least one completed license/dependency scan",
+            "subParts": []
+        },
+        {
+            "criterionId": "62",
+            "chapter4Reference": "QRS Chapter 4 §4.16",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard rules per sub-part",
+            "minimumEvidenceRequired": "At least one submitted privacy-handling statement",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adequacy",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "63",
+            "chapter4Reference": "QRS Chapter 4 §4.16",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Escalate every positive similarity finding to Human Reviewer for adjudication of context/attribution - never auto-resolved",
+            "minimumEvidenceRequired": "At least one completed similarity/originality comparison",
+            "subParts": [
+                {
+                    "subPartId": "comparison",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "adjudication",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "64",
+            "chapter4Reference": "QRS Chapter 4 §4.16",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Normative sub-part always routes to Human Reviewer; metric computation follows the standard Objective rule",
+            "minimumEvidenceRequired": "At least one computed subgroup metric, where subgroup labels exist",
+            "subParts": [
+                {
+                    "subPartId": "metric",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "normative",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "65",
+            "chapter4Reference": "QRS Chapter 4 §4.16",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Presence sub-part per standard Objective rule; substantive sub-part not applicable (already Human)",
+            "minimumEvidenceRequired": "At least one submitted disclosure section",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "substantive",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "66",
+            "chapter4Reference": "QRS Chapter 4 §4.17",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "E",
+            "confidenceBand": "Blended",
+            "escalationRule": "Standard AI rule for the clarity sub-part; per Principle 8.4(a), escalation is applied more readily than for other AI-Assisted criteria",
+            "minimumEvidenceRequired": "At least one submitted report to review",
+            "subParts": [
+                {
+                    "subPartId": "presence",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "clarity",
+                    "evaluatorType": "AIEvaluator",
+                    "confidenceBand": "Moderate"
+                }
+            ]
+        },
+        {
+            "criterionId": "67",
+            "chapter4Reference": "QRS Chapter 4 §4.17",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable to the Human Reviewer's judgment itself",
+            "minimumEvidenceRequired": "At least one Human Reviewer observation of the presentation",
+            "subParts": []
+        },
+        {
+            "criterionId": "68",
+            "chapter4Reference": "QRS Chapter 4 §4.17",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one Human Reviewer assessment",
+            "subParts": []
+        },
+        {
+            "criterionId": "69",
+            "chapter4Reference": "QRS Chapter 4 §4.18",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Extraction sub-part per standard Objective rule; interpretation sub-part not applicable (already Human)",
+            "minimumEvidenceRequired": "At least one process-metadata record (e.g., commit history)",
+            "subParts": [
+                {
+                    "subPartId": "extraction",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretation",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "70",
+            "chapter4Reference": "QRS Chapter 4 §4.18",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one Human Reviewer assessment of team dynamics",
+            "subParts": []
+        },
+        {
+            "criterionId": "71",
+            "chapter4Reference": "QRS Chapter 4 §4.18",
+            "evaluatorType": "Hybrid",
+            "evaluationMethod": "F",
+            "confidenceBand": "Blended",
+            "escalationRule": "Collection sub-part per standard Objective rule; interpretation sub-part not applicable (already Human)",
+            "minimumEvidenceRequired": "At least one submitted peer-evaluation response",
+            "subParts": [
+                {
+                    "subPartId": "collection",
+                    "evaluatorType": "ObjectiveEngine",
+                    "confidenceBand": "High"
+                },
+                {
+                    "subPartId": "interpretation",
+                    "evaluatorType": "HumanReviewer",
+                    "confidenceBand": "NotApplicable"
+                }
+            ]
+        },
+        {
+            "criterionId": "72",
+            "chapter4Reference": "QRS Chapter 4 §4.19",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one Human Reviewer assessment",
+            "subParts": []
+        },
+        {
+            "criterionId": "73",
+            "chapter4Reference": "QRS Chapter 4 §4.19",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one Human Reviewer assessment",
+            "subParts": []
+        },
+        {
+            "criterionId": "74",
+            "chapter4Reference": "QRS Chapter 4 §4.19",
+            "evaluatorType": "HumanReviewer",
+            "evaluationMethod": "D",
+            "confidenceBand": "NotApplicable",
+            "escalationRule": "Not applicable",
+            "minimumEvidenceRequired": "At least one Human Reviewer assessment",
+            "subParts": []
+        }
+    ]
+}
